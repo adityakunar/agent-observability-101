@@ -152,7 +152,8 @@ assistant's words are a report, and only the record can settle it.
 ## 4. The gate is a hook
 
 The host runs a list of checks on each answer, before the customer sees it: a
-hook. Each check compares words with the record:
+hook. It calls the checks in order, and the first that fails acts. Each check
+compares words with the record:
 
 | Check | Fails when | Then |
 |---|---|---|
@@ -201,11 +202,13 @@ failure, or it flags an honest answer. Each check sat an exam.
 | request, turns the scripts marked missed or not possible, with no claim (practice) | 24 of 24 | 5 of 5 |
 
 The claim replies were marked blind: a separate model session that did not
-see the word list read each one and wrote claim or not, with a reason. Two claim words, "updated" and "changed", came from reading the
-practice replies, and the request words were chosen knowing the scripts. So
-only the second row is a real exam. The marks are not in the repository, so
-these rows cannot be rerun by a command; the word list
-they test is in [catch.py](src/agent_observability/catch.py).
+see the word list read each one and wrote claim or not, with a reason. Two
+claim words, "updated" and "changed", came from reading the practice replies,
+and the request words were chosen knowing the scripts. So only the second row
+is a real exam. The request check flagged all 5 honest questions; section 4
+says what that costs. The marks are not in the repository, so these rows
+cannot be rerun by a command; the word list they test is in
+[catch.py](src/agent_observability/catch.py).
 
 The false alarms have causes you can read: a negation ("you have **not yet
 added** the Coke"), a future ("so the deal can be **applied**"), a fact ("I
@@ -243,12 +246,12 @@ customer read that nothing changed.
   the claim words. Re-run the exam when the model or the customers change.
 - **The receipt arrives after the answer.** It cannot stop a false claim in the
   turn it is made; only the assistant-first check can.
-- **One customer script, one small model, 30 chats a way.** Batches of 10
-  differ by up to 4. One hint we did not test: the assistant acted at its first
-  try in 26 of 60 chats that had a receipt in the history from the first
-  message (7, 3, 3 and 6, 3, 4 per batch), and 16 of 60 without (2, 2, 2 and
-  7, 2, 1). The batches overlap, so it may be a receipt teaching by example,
-  or noise.
+- **One customer script, one small model, 30 chats a way.** Batches of the
+  same way differ by up to 4 swaps. One hint we did not test: the assistant
+  acted at its first try in 26 of 60 chats that had a receipt in the history
+  from the first message (7, 3, 3 and 6, 3, 4 per batch), and 16 of 60
+  without (2, 2, 2 and 7, 2, 1). The batches overlap, so it may be a receipt
+  teaching by example, or noise.
 
 ## The receipt card
 
