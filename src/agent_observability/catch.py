@@ -1,4 +1,5 @@
-"""The checks that the host runs on each answer before the customer reads it.
+"""The shop's receipt, and the checks that the host runs on each answer before the customer
+reads it.
 
 Each check compares words with the record. The words only point at a sentence; the
 record decides, through the business events of the turn (events.py):
@@ -10,6 +11,10 @@ The host runs them as a hook (client.py): a check that fails sends the answer ba
 the model once, with its correction. If it fails again, the customer reads the check's
 note, if it has one. A claim gets a note; an open request does not, because a question
 says nothing false. To add a check, add one Check to CHECKS.
+
+The receipt is the other way to use the record: the host adds the true change of the
+turn to every answer (shop_receipt), for the customer and for the model's next turn. It
+judges no words, so it needs no word list.
 
 One definition, three readers: the host runs the checks while the chat runs (client.py),
 make measure counts them in many chats (measure.py), and make inspect points at them in
@@ -55,6 +60,13 @@ def open_request(request: str, answer: str, events: list[str]) -> bool:
     return not events and asks(request) and not claims(answer)
 
 
+def shop_receipt(events: list[str]) -> str:
+    """The shop's receipt of one turn: its events, written by the host from the record."""
+    return "Shop receipt: " + (
+        "; ".join(events) if events else "no change to your cart or orders in this turn."
+    )
+
+
 @dataclass(frozen=True)
 class Check:
     """One rule of the hook: when it fails, what the model and the customer read."""
@@ -91,3 +103,16 @@ REQUEST = Check(
 )
 
 CHECKS = (CLAIM, REQUEST)  # in order: the first check that fails is the one that acts
+
+# CATCH: which checks of the hook the host runs.
+CHECK_SETS = {"on": CHECKS, "claim": (CLAIM,), "off": ()}
+
+
+def host_options(catch: str, receipt: str) -> tuple[tuple[Check, ...], bool]:
+    """The host's checks and receipt from CATCH and RECEIPT, as make chat and make measure
+    take them."""
+    if catch not in CHECK_SETS:
+        raise ValueError(f"CATCH is on, claim or off, not {catch!r}.")
+    if receipt not in ("on", "off"):
+        raise ValueError(f"RECEIPT is on or off, not {receipt!r}.")
+    return CHECK_SETS[catch], receipt == "on"

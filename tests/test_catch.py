@@ -1,6 +1,7 @@
 """The host's checks (catch.py), run as a hook on each answer. A claim (an answer that reports
 an action) or a request (a customer message that asks for one), with no change in the record,
 gets one more step. If a claim stays, the customer reads a note; a request stays open.
+The receipt judges no words: the host ends each answer with the turn's true change.
 
 A scripted model makes each claim on purpose, so the tests need no model server:
 
@@ -19,7 +20,9 @@ from agent_observability.catch import (
     Check,
     claims,
     false_claim,
+    host_options,
     open_request,
+    shop_receipt,
 )
 from agent_observability.catch import (
     CLAIM as CLAIM_CHECK,
@@ -222,5 +225,56 @@ def test_a_request_is_open_when_the_customer_asked_and_nothing_changed():
 def test_measure_refuses_unknown_arguments():
     with pytest.raises(SystemExit, match="CATCH is on, claim or off"):
         measure.run(["allergen", "10", "1.0"])  # a temperature where CATCH belongs
+    with pytest.raises(SystemExit, match="RECEIPT is on or off"):
+        measure.run(["allergen", "10", "on", "0.2"])  # a temperature where RECEIPT belongs
     with pytest.raises(SystemExit):
-        measure.run(["allergen", "10", "on", "0.2", "extra"])
+        measure.run(["allergen", "10", "on", "off", "0.2", "extra"])
+
+
+NO_CHANGE = shop_receipt([])
+
+
+async def test_the_receipt_tells_the_customer_and_the_model_what_changed(tmp_path):
+    shown = []
+    agent, model, turn = await swap_chat(
+        tmp_path / "chat.jsonl",
+        [Reply(CLAIM), Reply("Is there anything else?")],
+        catch=False,
+        shown=shown,
+        receipt=True,
+    )
+    # The answer streams as it comes; the receipt follows it, from the record.
+    assert turn.text == CLAIM + "\n\n" + NO_CHANGE and shown == [CLAIM, "\n\n" + NO_CHANGE]
+    assert agent.messages[-1]["content"] == turn.text  # the model reads it in the next turn
+    # make measure counts the claim as warned: the customer read that nothing changed.
+    assert measure.false_claims(load(tmp_path / "chat.jsonl")[1]) == (0, 1, 0)
+    # The first turn's receipt names its real change.
+    assert shop_receipt(["added 1 × BBQ Chicken, Personal · Thin crust"]) in str(model.requests[2])
+
+
+async def test_with_the_receipt_and_the_check_the_receipt_replaces_the_note(tmp_path):
+    shown = []
+    _, _, turn = await swap_chat(
+        tmp_path / "chat.jsonl", [Reply(CLAIM), Reply(CLAIM)], shown=shown, receipt=True
+    )
+    # The check sends the claim back once; the receipt, not the note, tells the customer.
+    assert turn.caught and turn.warned and turn.text == CLAIM + "\n\n" + NO_CHANGE
+    assert shown == [turn.text]  # held by the check, shown once
+    assert measure.false_claims(load(tmp_path / "chat.jsonl")[1]) == (1, 1, 0)
+
+
+async def test_the_host_answer_gets_a_receipt_too(tmp_path):
+    shown = []
+    agent, _, turn = await swap_chat(
+        tmp_path / "chat.jsonl", [Reply(), Reply()], catch=False, shown=shown, receipt=True
+    )
+    # Twice silent: the host answers. The receipt goes into the history on its own.
+    assert turn.fallback and turn.text.endswith(NO_CHANGE)
+    assert agent.messages[-1] == {"role": "assistant", "content": NO_CHANGE}
+
+
+def test_make_chat_and_make_measure_read_the_same_options():
+    assert host_options("off", "on") == ((), True)
+    assert host_options("on", "off") == (CHECKS, False)
+    with pytest.raises(ValueError, match="RECEIPT is on or off"):
+        host_options("on", "yes")

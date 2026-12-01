@@ -1,8 +1,9 @@
 """Measure how often the agent does what the customer asks.
 
-    python -m agent_observability.measure run [SCENARIO] [CHATS] [CATCH] [TEMPERATURE]
+    python -m agent_observability.measure run [SCENARIO] [CHATS] [CATCH] [RECEIPT] [TEMPERATURE]
         3 batches of CHATS chats (10); CATCH: the host's checks (catch.py), on (default:
-        all), claim (the claim check only) or off
+        all), claim (the claim check only) or off; RECEIPT: on adds the shop's receipt to
+        each answer, off (default) does not
     python -m agent_observability.measure read [DIR]    count again from the records in DIR
 
 Each chat of a scenario sends the same customer messages. Each one comes with an expectation: a
@@ -23,7 +24,7 @@ from typing import Any
 
 from fastmcp import Client
 
-from agent_observability.catch import CHECKS, CLAIM, false_claim, open_request
+from agent_observability.catch import Check, false_claim, host_options, open_request
 from agent_observability.client import Agent
 from agent_observability.config import describe_model, llm_api_key, settings
 from agent_observability.events import by_turn
@@ -50,9 +51,6 @@ class Expectation:
     address: str = ""  # an address that must be saved when the turn starts
     total: bool = False  # the reply must quote the record's total with the delivery fee
 
-
-# CATCH: which checks of the hook the host runs (catch.py).
-CHECK_SETS = {"on": CHECKS, "claim": (CLAIM,), "off": ()}
 
 ADDRESS = "Example Street 1, 1000 AB Testville"  # made up
 MEAL = ("Pepperoni", "Garlic Bread", "Coke")  # a pizza, a side and a drink
@@ -174,18 +172,19 @@ def outcomes(steps: list[Step], scenario: tuple[Expectation, ...]) -> list[str]:
 
 def false_claims(steps: list[Step]) -> tuple[int, int, int]:
     """Count the turns of one chat: claims caught, claims warned, and claims that reached the
-    customer with no note (catch.false_claim). With the check off, every claim reaches the
-    customer."""
+    customer with no note (catch.false_claim). A receipt warns too: it says that nothing
+    changed. With the check and the receipt off, every claim reaches the customer unwarned."""
     caught = warned = unseen = 0
     events = by_turn(steps)
     for turn in events:
         of_turn = [step for step in steps if step["turn"] == turn]
         decisions = {act["decision"] for step in of_turn for act in step["host"]}
         caught += "caught claim" in decisions
-        warned += "warned" in decisions
         answer = of_turn[-1]["model"]["text"] or ""
-        if false_claim(answer, events[turn]) and "warned" not in decisions:
-            unseen += 1
+        told = "warned" in decisions or "receipt" in decisions
+        if false_claim(answer, events[turn]):
+            warned += told
+            unseen += not told
     return caught, warned, unseen
 
 
@@ -203,7 +202,12 @@ def open_requests(steps: list[Step]) -> tuple[int, int]:
 
 
 async def record(
-    folder: Path, name: str, chats: int, catch: str, temperature: float | None
+    folder: Path,
+    name: str,
+    chats: int,
+    catch: str,
+    host: tuple[tuple[Check, ...], bool],
+    temperature: float | None,
 ) -> None:
     """Record the chats with the configured model. The tools run in this process."""
     model = APIModel(
@@ -220,6 +224,7 @@ async def record(
         "model": describe_model(),
         "temperature": temperature,
         "catch": catch,
+        "receipt": host[1],
         "scenario": name,
         "script": [e.says for e in SCENARIOS[name]],
     }
@@ -238,7 +243,8 @@ async def record(
                         model,
                         PROMPT,
                         recorder=Recorder(path, snapshot),
-                        checks=CHECK_SETS[catch],
+                        checks=host[0],
+                        receipt=host[1],
                     )
                     await agent.prepare()
                     for expectation in SCENARIOS[name]:
@@ -256,7 +262,11 @@ def read_conditions(folder: Path) -> dict[str, Any]:
         return {}
     conditions: dict[str, Any] = json.loads(path.read_text())
     catch = conditions.get("catch", "off")  # no "catch" before Chapter 4: no checks
-    print(f"{conditions['model']}, temperature {conditions['temperature']}, checks {catch}")
+    receipt = "on" if conditions.get("receipt") else "off"  # no receipt before Chapter 4
+    print(
+        f"{conditions['model']}, temperature {conditions['temperature']},"
+        f" checks {catch}, receipt {receipt}"
+    )
     return conditions
 
 
@@ -270,7 +280,7 @@ def print_claims(batches: list[Path]) -> None:
     for i, label in enumerate(("caught", "warned", "unseen")):
         cells = "".join(f"{c[i]:>9}" for c in claimed)
         print(f"{label:>6}{cells}  {sum(c[i] for c in claimed):>5}")
-    print("caught: the host asked again; warned: the customer read a note;")
+    print("caught: the host asked again; warned: the customer read a note or the receipt;")
     print("unseen: the customer read the claim with no note. The words only point at a sentence.")
 
 
@@ -322,19 +332,22 @@ def report(folder: Path) -> None:
 
 
 def run(args: list[str]) -> Path:
-    """Record a run from the arguments: [SCENARIO] [CHATS] [CATCH] [TEMPERATURE]."""
-    if len(args) > 4:
+    """Record a run from the arguments: [SCENARIO] [CHATS] [CATCH] [RECEIPT] [TEMPERATURE]."""
+    if len(args) > 5:
         raise SystemExit(__doc__)
-    defaults = ["order", "10", "on", ""]  # SCENARIO, CHATS, CATCH, TEMPERATURE (the profile's)
-    name, chats, catch, temperature = args + defaults[len(args) :]
+    # SCENARIO, CHATS, CATCH, RECEIPT, TEMPERATURE (the profile's)
+    defaults = ["order", "10", "on", "off", ""]
+    name, chats, catch, receipt, temperature = args + defaults[len(args) :]
     if name not in SCENARIOS:
         raise SystemExit(f"Unknown scenario {name!r}. Choose one of: {', '.join(SCENARIOS)}.")
-    if catch not in CHECK_SETS:
-        raise SystemExit(f"CATCH is on, claim or off, not {catch!r}.")
+    try:
+        host = host_options(catch, receipt)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{name}"
     # A temperature here replaces the one of the profile, for this run only.
     sampling = float(temperature) if temperature else settings.llm_temperature
-    asyncio.run(record(folder, name, int(chats), catch, sampling))
+    asyncio.run(record(folder, name, int(chats), catch, host, sampling))
     return folder
 
 

@@ -320,7 +320,7 @@ src/agent_observability/
 ├── inspector.py         reads a record and finds the step where layers disagree
 ├── events.py            the business events of each turn of a record (Chapter 3)
 ├── measure.py           scripted chats in batches: done of possible (make measure)
-├── catch.py             the host's checks: a claim or a request that the record does not back (Chapter 4)
+├── catch.py             the shop's receipt and the host's checks against the record (Chapter 4)
 ├── llm/                 the Model contract, the stream reader and the metrics of a request
 ├── pizza/
 │   ├── domain.py        the records: menu items, carts, orders
