@@ -7,6 +7,7 @@ A scripted model makes each fault on purpose, so the tests need no model server:
 
 from fastmcp import Client
 
+from agent_observability.catch import CHECKS
 from agent_observability.chat import PROMPT
 from agent_observability.client import Agent
 from agent_observability.inspector import changes, findings
@@ -35,10 +36,16 @@ def setup_function():
     state.orders.clear()
 
 
-async def chat(path, replies, messages):
+async def chat(path, replies, messages, catch=True):
     """Run the customer messages against the scripted replies and return the record."""
     async with Client(server.mcp) as client:
-        agent = Agent(client, ScriptedModel(replies), PROMPT, recorder=Recorder(path, snapshot))
+        agent = Agent(
+            client,
+            ScriptedModel(replies),
+            PROMPT,
+            recorder=Recorder(path, snapshot),
+            checks=CHECKS if catch else (),
+        )
         await agent.prepare()
         for message in messages:
             await agent.send(message)
@@ -77,6 +84,7 @@ async def test_a_claim_with_no_action_is_found_in_its_turn(tmp_path):
             Reply("The BBQ sauce contains celery. I have removed the BBQ Chicken."),
         ],
         ["A personal BBQ Chicken, thin crust.", "Is there celery in it? If so, remove it."],
+        catch=False,  # the host of Chapter 2: the claim goes out (Chapter 4 catches it)
     )
     assert steps[-1]["record"]["after"]["cart"] == ["1 × BBQ Chicken, Personal · Thin crust"]
     (found,) = findings(session, steps)
@@ -116,6 +124,9 @@ async def test_a_call_that_changes_nothing_is_found(tmp_path):
             Reply("Done."),
         ],
         ["Deliver to Example Street 1.", "Deliver to Example Street 1."],
+        # The second request asks for what is already so: no event, so the request check
+        # would send it back. This test is about the host/record finding, not the checks.
+        catch=False,
     )
     found = findings(session, steps)
     assert any(f.startswith("turn 2 step 1  host/record") for f in found)
