@@ -1,6 +1,11 @@
-"""Wire the configured model, MCP client and terminal into one conversation."""
+"""Wire the configured model, MCP client and terminal into one conversation.
+
+python -m agent_observability.chat [CATCH] [RECEIPT]
+    CATCH: the host's checks, on (default), claim or off; RECEIPT: on or off (default)
+"""
 
 import asyncio
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -8,6 +13,7 @@ from typing import Any
 import httpx2 as httpx
 from fastmcp import Client
 
+from agent_observability.catch import Check, host_options
 from agent_observability.client import Agent
 from agent_observability.config import describe_model, llm_api_key, settings
 from agent_observability.keys import KeyExpiredError, KeyMissingError
@@ -25,7 +31,7 @@ async def desk_snapshot() -> dict[str, Any]:
         return data
 
 
-async def run() -> None:
+async def run(checks: tuple[Check, ...], receipt: bool) -> None:
     # One record for each chat. .run/ is not in Git: a record holds the full conversation.
     record = Path(".run/records") / f"{datetime.now():%Y%m%d-%H%M%S}.jsonl"
     model = APIModel(
@@ -43,6 +49,8 @@ async def run() -> None:
                 max_tool_iterations=settings.max_tool_iterations,
                 max_tool_calls=settings.max_tool_calls,
                 recorder=Recorder(record, desk_snapshot),
+                checks=checks,
+                receipt=receipt,
             )
             await agent.prepare()
             print(describe_model())
@@ -59,15 +67,22 @@ async def run() -> None:
                     continue
                 console = Console()
                 model.on_metrics = console.metrics
-                turn = await agent.send(text, on_text=console.text, on_tool=console.tool)
+                turn = await agent.send(
+                    text, on_text=console.text, on_tool=console.tool, on_host=console.host
+                )
                 console.finish(turn)
     finally:
         await model.client.close()
 
 
 def main() -> None:
+    args = sys.argv[1:] + ["on", "off"][len(sys.argv[1:]) :]
     try:
-        asyncio.run(run())
+        checks, receipt = host_options(*args[:2])
+    except (ValueError, TypeError) as exc:
+        raise SystemExit(f"{exc}\n{__doc__}") from exc
+    try:
+        asyncio.run(run(checks, receipt))
     except KeyboardInterrupt:
         print("\nGoodbye.")
     except (KeyExpiredError, KeyMissingError, EgressDeniedError) as exc:

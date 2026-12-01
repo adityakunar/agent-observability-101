@@ -21,6 +21,8 @@ from uuid import uuid4
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
+from agent_observability.catch import CHECKS, Check, shop_receipt
+from agent_observability.events import diff
 from agent_observability.model import Model, ModelError, Reply, TextCallback, ToolCall
 from agent_observability.record import Recorder, Step
 
@@ -44,6 +46,10 @@ class Turn:
     duplicates: int = 0  # repeated business actions that the host did not run again
     reasks: int = 0  # silent replies that the host asked again, with a cue to speak
     fallback: bool = False  # the host wrote the answer, because the model gave none
+    request: str = ""  # the customer's message
+    caught: str = ""  # the check that sent the answer back once (catch.py), if any
+    warned: bool = False  # a check failed again and has a note; the customer reads it
+    still_open: bool = False  # a check with no note failed again: the request stays open
     error: str | None = None  # the error text, if a model request failed
 
 
@@ -58,6 +64,8 @@ class Agent:
         max_tool_iterations: int = 12,
         max_tool_calls: int = 16,
         recorder: Recorder | None = None,
+        checks: tuple[Check, ...] = CHECKS,
+        receipt: bool = False,
     ) -> None:
         if max_tool_iterations < 1 or max_tool_calls < 1:
             raise ValueError("Model-step and tool-call budgets must be positive.")
@@ -68,6 +76,8 @@ class Agent:
         self.allowed_tools = allowed_tools
         self.max_tool_iterations = max_tool_iterations  # model requests for each customer message
         self.max_tool_calls = max_tool_calls  # tool calls for each customer message
+        self.checks = checks  # the hook: rules for each answer, before the customer reads it
+        self.receipt = receipt  # add the shop's receipt, the turn's true change, to each answer
         self.messages: list[dict[str, Any]] = [{"role": "system", "content": prompt}]
         self.tools: list[dict[str, Any]] = []  # the catalog in the shape of the model API
         self.available: dict[str, dict[str, Any]] = {}  # the same catalog, by tool name
@@ -111,22 +121,23 @@ class Agent:
         *,
         on_text: TextCallback | None = None,
         on_tool: Callable[[str], None] | None = None,
+        on_host: Callable[[str], None] | None = None,
     ) -> Turn:
         """Run one customer message: ask the model, run its tool requests, ask again."""
         self.messages.append({"role": "user", "content": text})
-        turn = Turn("")
+        turn = Turn("", request=text)
         completed: dict[str, str] = {}  # business actions done in this turn, with their results
         dispatched = 0  # tool calls made in this turn
-        cue = False  # add the cue to the next model request
+        extra: list[dict[str, Any]] = []  # host messages for the next request only
         await self.recorder.begin_turn(text)
         try:
             for _ in range(self.max_tool_iterations):
                 advertised = {tool["function"]["name"] for tool in self.tools}
-                # After a silent reply, the next request carries the cue. The cue goes on
-                # a copy, so it does not stay in the conversation.
-                request = [*self.messages, CUE] if cue else self.messages
-                cue = False
-                reply = await self.model.complete(request, self.tools, on_text=on_text)
+                # After a silent reply, the next request carries the cue; after a failed
+                # check, the answer and the check's correction. They go on a copy, so they do not
+                # stay in the conversation.
+                request, extra = [*self.messages, *extra], []
+                reply = await self.model.complete(request, self.tools, on_text=self._live(on_text))
                 step = self.recorder.begin_step(request, reply)
                 text = reply.text or ""
                 if not reply.tool_calls and not text.strip():
@@ -135,7 +146,7 @@ class Agent:
                     # each customer message; a second silence gets the host's answer.
                     if not turn.reasks:
                         turn.reasks += 1
-                        cue = True
+                        extra = [CUE]
                         step["host"].append({"decision": "asked again"})
                         await self.recorder.end_step(step)
                         continue
@@ -144,14 +155,18 @@ class Agent:
                     turn.fallback = True
                     turn.text = self._fallback(turn.calls, "The model returned no answer.")
                     step["host"].append({"decision": "fallback", "result": turn.text})
-                    await self.recorder.end_step(step)
                     if on_text:
                         on_text(turn.text)
+                    self._receipt(turn, step, on_text, fallback=True)
+                    await self.recorder.end_step(step)
                     return turn
                 prepared = self._record_reply(reply, turn)
                 if not prepared:
-                    # No tool requests: the model's text is the answer.
-                    turn.text = text
+                    # No tool requests: the model's text is the answer, unless a check of
+                    # the hook sends it back (catch.py).
+                    extra = await self._answer(text, turn, step, on_text, on_host)
+                    if extra:
+                        continue
                     await self.recorder.end_step(step)
                     return turn
                 dispatched = await self._run_tools(
@@ -172,11 +187,12 @@ class Agent:
                 "Repeated business actions were suppressed. Ask one necessary next question. "
                 "Do not claim unperformed actions or propose more tool calls this turn."
             )
-            reply = await self.model.complete(wrapup, [], on_text=on_text)
+            reply = await self.model.complete(wrapup, [], on_text=self._live(on_text))
             step = self.recorder.begin_step(wrapup, reply, with_tools=False)
             if reply.text and reply.text.strip():
-                turn.text = reply.text
-                self.messages.append({"role": "assistant", "content": turn.text})
+                # The wrap-up has no tools, so a failed check gets its note, not a retry.
+                self.messages.append({"role": "assistant", "content": reply.text})
+                await self._answer(reply.text, turn, step, on_text, on_host, retry=False)
                 await self.recorder.end_step(step)
                 return turn
             turn.text = self._fallback(
@@ -195,8 +211,92 @@ class Agent:
         # a model copies what it finds there.
         turn.fallback = True
         step["host"].append({"decision": "fallback", "result": turn.text})
+        self._receipt(turn, step, on_text, fallback=True)
         await self.recorder.end_step(step)
         return turn
+
+    def _live(self, on_text: TextCallback | None) -> TextCallback | None:
+        """The callback that streams the model's words: none while the check holds them."""
+        return None if self._gated() else on_text
+
+    def _failed_check(self, request: str, answer: str) -> Check | None:
+        """The first check of the hook that the answer fails. With no record, none: the host
+        does not know whether the record changed, so it believes nothing."""
+        records = self.recorder.turn_records()
+        if records is None:
+            return None
+        events = diff(*records)
+        return next((c for c in self.checks if c.fails(request, answer, events)), None)
+
+    def _gated(self) -> bool:
+        """Whether the host checks each answer: the check is on and the record can be read."""
+        return bool(self.checks) and self.recorder.turn_records() is not None
+
+    async def _answer(
+        self,
+        text: str,
+        turn: Turn,
+        step: Step,
+        on_text: TextCallback | None,
+        on_host: Callable[[str], None] | None,
+        retry: bool = True,
+    ) -> list[dict[str, Any]]:
+        """Run the hook: check an answer against the events of its turn (catch.py), then
+        show it.
+
+        The answer is the last message of the history. The first failed check of the turn,
+        with a retry allowed: take the answer out of the history and return it with the
+        check's correction, the messages of the retry. Otherwise a failed check adds its
+        note, in the answer and in the history, so the next turn does not build on it.
+        With the checks on, the words reach the customer only here, after the checks.
+        """
+        turn.text = text
+        failed = self._failed_check(turn.request, text)
+        if failed and retry and not turn.caught:
+            turn.caught = failed.name
+            step["host"].append({"decision": f"caught {failed.name}"})
+            await self.recorder.end_step(step)
+            if on_host:
+                on_host(failed.host)
+            return [self.messages.pop(), {"role": "user", "content": failed.correction}]
+        if failed:
+            self._settle(failed, turn, step)
+        self._receipt(turn, step, on_text)
+        if self._gated() and on_text:
+            on_text(turn.text)
+        return []
+
+    def _settle(self, failed: Check, turn: Turn, step: Step) -> None:
+        """A check failed again, with no retry left. A check with a note warns, in the answer
+        and in the history; with the receipt on, the receipt tells instead. A check with no
+        note leaves the request open."""
+        if not failed.note:
+            turn.still_open = True
+            step["host"].append({"decision": "left open"})
+            return
+        turn.warned = True
+        note = "" if self.receipt else failed.note
+        turn.text = self.messages[-1]["content"] = turn.text + note
+        step["host"].append({"decision": "warned", "result": note.strip() or "the receipt"})
+
+    def _receipt(
+        self, turn: Turn, step: Step, on_text: TextCallback | None, fallback: bool = False
+    ) -> None:
+        """With the receipt on, end the answer with the shop's receipt: the true change of
+        the turn, from the record (catch.shop_receipt). The history keeps it, so the model
+        reads it in the next turn. With no record, no receipt: nothing is known."""
+        records = self.recorder.turn_records()
+        if not self.receipt or records is None:
+            return
+        line = shop_receipt(diff(*records))
+        turn.text += "\n\n" + line
+        if fallback:  # the host's answer is not in the history: the receipt goes in alone
+            self.messages.append({"role": "assistant", "content": line})
+        else:
+            self.messages[-1]["content"] = turn.text
+        step["host"].append({"decision": "receipt", "result": line})
+        if on_text and (fallback or not self._gated()):  # the answer is already shown
+            on_text("\n\n" + line)
 
     def _fallback(self, calls: list[str], reason: str) -> str:
         """The host's own answer when the model gives none. It lists only actions that ran."""
