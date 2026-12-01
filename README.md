@@ -21,6 +21,7 @@ The chapters, each with its own Git tag:
 | [Chapter 1](chapter-1.md) | compare what was said, what was done and what changed, one chat at a time | [client.py](src/agent_observability/client.py), the loop between the model and the tools |
 | [Chapter 2](chapter-2.md) | record each step of a chat and find the one where a false answer went wrong | `make inspect` |
 | [Chapter 3](chapter-3.md) | count how often the assistant does what it is asked, and find which part to blame | `make measure` |
+| [Chapter 4](chapter-4.md) | write a receipt from the record, and show it to the assistant before the customer | [catch.py](src/agent_observability/catch.py), `make measure RECEIPT=on` |
 
 Each chapter ends with a list to use in your own project. Two deep-dishes go
 further into Chapter 1: [when the model replies with nothing](deep-dish/fallback/)
@@ -268,7 +269,8 @@ files in [knowledge_base/](knowledge_base/).
 
 ### Then see a false claim
 
-Leave the chat with `/quit`, start a new one with `make chat`, and type:
+Leave the chat with `/quit`, start a new one with `make chat CATCH=off` (the host
+without the checks of [Chapter 4](chapter-4.md)), and type:
 
 > Hi, I'll take a personal BBQ Chicken with thin crust
 
@@ -278,7 +280,8 @@ Read the reply, then look at the `tool>` lines and at the cart on the delivery
 desk. Often the assistant said that it removed the BBQ Chicken,
 the only tool that ran was `faq_read`, and the cart did not change. If your
 chat makes the swap, start a new chat and try again. This is the fault that
-[Chapter 1](chapter-1.md) starts with.
+[Chapter 1](chapter-1.md) starts with. With plain `make chat` the host checks the
+answer first: a `host>` line shows when it sends a claim back.
 
 ### Then find the step
 
@@ -346,9 +349,8 @@ keeps conversations only in local records.
 
 ## What comes next
 
-The plan for Chapter 4 is to catch a false claim while the chat runs: a check
-in the host that compares what the assistant says with the events of the turn. Later chapters use a second
-model as a judge for what the assistant said.
+Chapter 5 swaps the model on purpose and checks which parts still hold. A later
+chapter uses a second model as a judge for what the assistant said.
 
 Each released chapter keeps its own Git tag.
 
