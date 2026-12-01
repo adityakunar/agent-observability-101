@@ -140,7 +140,7 @@ the assistant. With both on:
    personal Margherita… The current cart contains: 1 x Margherita".
 
 The true cart was in its context, one step earlier. The answer follows its own
-earlier words instead. We cannot see what a model believes; we can see that the
+earlier words instead. We cannot see inside the model; we can see that the
 newest data lost to its own story. The customer read the receipt under it: no
 change.
 
@@ -149,7 +149,7 @@ FAQ and answers with no other tool call. With nothing on, 21 of 30 answers
 reported a change that way, and 3 more offered the swap. Either way, the
 assistant's words are a report, and only the record can settle it.
 
-## 4. The gate is a hook
+## 4. Build the gate as a hook
 
 The host runs a list of checks on each answer, before the customer sees it: a
 hook. It calls the checks in order, and the first that fails acts. Each check
@@ -174,7 +174,7 @@ one entry in
 CHECKS = (CLAIM, REQUEST)  # in order: the first check that fails is the one that acts
 ```
 
-Four rules keep the hook honest:
+Four rules keep the gate honest:
 
 - **Send back, do not block.** Blocking would throw away the true half ("the
   sauce contains celery"). The retry request carries the false answer and the
@@ -215,7 +215,7 @@ added** the Coke"), a future ("so the deal can be **applied**"), a fact ("I
 have **confirmed** it contains celery"). That is why the first response is a
 quiet retry: a false alarm costs one model request, not a wrong note.
 
-**You do not have to mark everything by hand.** The record filters first: only
+**You do not have to mark everything.** The record filters first: only
 answers from turns with no event can be false claims. From those, read two
 small piles: the answers the gate flagged, and about 20 it did not.
 
@@ -272,8 +272,9 @@ test results, a booking agent the booking system.
 
 ## Where this idea comes from
 
-- **Receipts.** Every shop prints one, and has for a long time. This chapter
-  adds only a count of which reader turns it into the work getting done.
+- **Receipts.** A shop's receipt comes from the till, not from the cashier's
+  memory. This chapter adds only a count of which reader turns it into the
+  work getting done.
 - **Runtime verification.** A monitor outside a program checks a rule while
   it runs and reacts to a failure.
   [Overview](https://en.wikipedia.org/wiki/Runtime_verification).
