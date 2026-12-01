@@ -201,14 +201,14 @@ failure, or it flags an honest answer. Each check sat an exam.
 | claim, 114 new live replies with no change, marked (real) | 80 of 80 | 5 of 34 |
 | request, turns the scripts marked missed or not possible, with no claim (practice) | 24 of 24 | 5 of 5 |
 
-The claim replies were marked blind: a separate model session that did not
-see the word list read each one and wrote claim or not, with a reason. Two
-claim words, "updated" and "changed", came from reading the practice replies,
-and the request words were chosen knowing the scripts. So only the second row
-is a real exam. The request check flagged all 5 honest questions; section 4
-says what that costs. The marks are not in the repository, so these rows
-cannot be rerun by a command; the word list they test is in
-[catch.py](src/agent_observability/catch.py).
+The claim replies were marked blind: a separate Claude Opus 5.5 session that
+did not see the word list read each one and wrote claim or not, with a
+reason. Two claim words, "updated" and "changed", came from reading the
+practice replies, and the request words were chosen knowing the scripts. So
+only the second row is a real exam. The request check flagged all 5 honest
+questions; section 4 says what that costs. The marks are not in the
+repository, so these rows cannot be rerun by a command; the word list they
+test is in [catch.py](src/agent_observability/catch.py).
 
 The false alarms have causes you can read: a negation ("you have **not yet
 added** the Coke"), a future ("so the deal can be **applied**"), a fact ("I
