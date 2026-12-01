@@ -257,14 +257,38 @@ async def test_silent_reply_is_asked_again_with_a_cue_that_stays_out_of_the_hist
             Reply("I added one Coke."),
         ]
     )
+    shown = []
     async with Client(server.mcp) as client:
         agent = Agent(client, model, PROMPT)
         await agent.prepare()
-        turn = await agent.send("One coke.")
+        turn = await agent.send("One coke.", on_host=shown.append)
     assert turn.text == "I added one Coke." and turn.reasks == 1 and not turn.fallback
+    # The person reading sees the re-ask when it happens, not only at the end of the turn.
+    assert shown == ["the model said nothing after add_extra; asking again"]
     # Only the second request, the one after the silence, carries the cue.
     assert [CUE in messages for messages, _ in model.requests] == [False, False, True]
     assert CUE not in agent.messages and agent.messages[-1]["content"] == turn.text
+
+
+async def test_reask_line_names_the_last_call_without_its_suffix_or_none():
+    rejected = ScriptedModel(
+        [
+            Reply(tool_calls=[ToolCall("1", "add_extra", {"item_id": "nonsense"})]),
+            Reply(None),
+            Reply("Which drink would you like?"),
+        ]
+    )
+    silent_first = ScriptedModel([Reply(None), Reply("What would you like?")])
+    shown = []
+    for model in (rejected, silent_first):
+        async with Client(server.mcp) as client:
+            agent = Agent(client, model, PROMPT)
+            await agent.prepare()
+            await agent.send("A drink.", on_host=shown.append)
+    assert shown == [
+        "the model said nothing after add_extra; asking again",
+        "the model said nothing; asking again",
+    ]
 
 
 async def test_fallback_goes_to_the_customer_and_not_into_the_history():

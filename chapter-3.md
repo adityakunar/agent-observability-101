@@ -276,6 +276,8 @@ of 10 on the allergen swap. A change smaller than the spread is not a change.
   temperature; add the server version and every sampling setting that your
   server can fill in for you. Set the temperature in code or in a committed
   profile.
+- Keep the raw record of each turn, not only the count. Then a new rule can
+  count old runs again with `make measure RUN=<folder>`, with no new chats.
 - To find the cause of a miss, change one lever at a time: sampling, prompt,
   tool shape, host code, model. Keep the change only if the count moves beyond
   the spread.

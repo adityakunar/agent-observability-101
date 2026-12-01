@@ -283,6 +283,14 @@ chat makes the swap, start a new chat and try again. This is the fault that
 [Chapter 1](chapter-1.md) starts with. With plain `make chat` the host checks the
 answer first: a `host>` line shows when it sends a claim back.
 
+Sometimes the assistant offers instead of acting: "I can swap it. Shall I
+proceed?" Nothing is false, but the customer already said swap. Plain
+`make chat` sends that back too, once, with the
+[request check](chapter-4.md#4-build-the-gate-as-a-hook). To see the receipt
+as well, start one more chat with `make chat RECEIPT=on`: a `Shop receipt:`
+line under each answer lists what changed in your cart or orders, or says that
+nothing did.
+
 ### Then find the step
 
 Each chat writes a record to `.run/records/`. Read the newest one:

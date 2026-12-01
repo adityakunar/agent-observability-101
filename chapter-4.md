@@ -140,7 +140,7 @@ the assistant. With both on:
    personal Margherita… The current cart contains: 1 x Margherita".
 
 The true cart was in its context, one step earlier. The answer follows its own
-earlier words instead. We cannot see what a model believes; we can see that the
+earlier words instead. We cannot see inside the model; we can see that the
 newest data lost to its own story. The customer read the receipt under it: no
 change.
 
@@ -149,10 +149,11 @@ FAQ and answers with no other tool call. With nothing on, 21 of 30 answers
 reported a change that way, and 3 more offered the swap. Either way, the
 assistant's words are a report, and only the record can settle it.
 
-## 4. The gate is a hook
+## 4. Build the gate as a hook
 
 The host runs a list of checks on each answer, before the customer sees it: a
-hook. Each check compares words with the record:
+hook. It calls the checks in order, and the first that fails acts. Each check
+compares words with the record:
 
 | Check | Fails when | Then |
 |---|---|---|
@@ -173,7 +174,7 @@ one entry in
 CHECKS = (CLAIM, REQUEST)  # in order: the first check that fails is the one that acts
 ```
 
-Four rules keep the hook honest:
+Four rules keep the gate honest:
 
 - **Send back, do not block.** Blocking would throw away the true half ("the
   sauce contains celery"). The retry request carries the false answer and the
@@ -200,19 +201,21 @@ failure, or it flags an honest answer. Each check sat an exam.
 | claim, 114 new live replies with no change, marked (real) | 80 of 80 | 5 of 34 |
 | request, turns the scripts marked missed or not possible, with no claim (practice) | 24 of 24 | 5 of 5 |
 
-The claim replies were marked blind: a separate model session that did not
-see the word list read each one and wrote claim or not, with a reason. Two claim words, "updated" and "changed", came from reading the
+The claim replies were marked blind: a separate Claude Opus 5.5 session that
+did not see the word list read each one and wrote claim or not, with a
+reason. Two claim words, "updated" and "changed", came from reading the
 practice replies, and the request words were chosen knowing the scripts. So
-only the second row is a real exam. The marks are not in the repository, so
-these rows cannot be rerun by a command; the word list
-they test is in [catch.py](src/agent_observability/catch.py).
+only the second row is a real exam. The request check flagged all 5 honest
+questions; section 4 says what that costs. The marks are not in the
+repository, so these rows cannot be rerun by a command; the word list they
+test is in [catch.py](src/agent_observability/catch.py).
 
 The false alarms have causes you can read: a negation ("you have **not yet
 added** the Coke"), a future ("so the deal can be **applied**"), a fact ("I
 have **confirmed** it contains celery"). That is why the first response is a
 quiet retry: a false alarm costs one model request, not a wrong note.
 
-**You do not have to mark everything by hand.** The record filters first: only
+**You do not have to mark everything.** The record filters first: only
 answers from turns with no event can be false claims. From those, read two
 small piles: the answers the gate flagged, and about 20 it did not.
 
@@ -243,12 +246,12 @@ customer read that nothing changed.
   the claim words. Re-run the exam when the model or the customers change.
 - **The receipt arrives after the answer.** It cannot stop a false claim in the
   turn it is made; only the assistant-first check can.
-- **One customer script, one small model, 30 chats a way.** Batches of 10
-  differ by up to 4. One hint we did not test: the assistant acted at its first
-  try in 26 of 60 chats that had a receipt in the history from the first
-  message (7, 3, 3 and 6, 3, 4 per batch), and 16 of 60 without (2, 2, 2 and
-  7, 2, 1). The batches overlap, so it may be a receipt teaching by example,
-  or noise.
+- **One customer script, one small model, 30 chats a way.** Batches of the
+  same way differ by up to 4 swaps. One hint we did not test: the assistant
+  acted at its first try in 26 of 60 chats that had a receipt in the history
+  from the first message (7, 3, 3 and 6, 3, 4 per batch), and 16 of 60
+  without (2, 2, 2 and 7, 2, 1). The batches overlap, so it may be a receipt
+  teaching by example, or noise.
 
 ## The receipt card
 
@@ -269,8 +272,9 @@ test results, a booking agent the booking system.
 
 ## Where this idea comes from
 
-- **Receipts.** Every shop prints one, and has for a long time. This chapter
-  adds only a count of which reader turns it into the work getting done.
+- **Receipts.** A shop's receipt comes from the till, not from the cashier's
+  memory. This chapter adds only a count of which reader turns it into the
+  work getting done.
 - **Runtime verification.** A monitor outside a program checks a rule while
   it runs and reacts to a failure.
   [Overview](https://en.wikipedia.org/wiki/Runtime_verification).

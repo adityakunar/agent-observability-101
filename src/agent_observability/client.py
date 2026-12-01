@@ -145,10 +145,7 @@ class Agent:
                     # their turn like this after a tool result. Ask again, one time for
                     # each customer message; a second silence gets the host's answer.
                     if not turn.reasks:
-                        turn.reasks += 1
-                        extra = [CUE]
-                        step["host"].append({"decision": "asked again"})
-                        await self.recorder.end_step(step)
+                        extra = await self._ask_again(turn, step, on_host)
                         continue
                     # Still silent. The host answers. The history keeps only the
                     # model's own words.
@@ -214,6 +211,21 @@ class Agent:
         self._receipt(turn, step, on_text, fallback=True)
         await self.recorder.end_step(step)
         return turn
+
+    async def _ask_again(
+        self, turn: Turn, step: Step, on_host: Callable[[str], None] | None
+    ) -> list[dict[str, Any]]:
+        """A silent reply: ask once more with the cue, and say so when it happens. A pause
+        with no words looks like a hang to the person reading."""
+        turn.reasks += 1
+        step["host"].append({"decision": "asked again"})
+        await self.recorder.end_step(step)
+        if on_host:
+            # The last call's name, without a suffix such as " (rejected)".
+            last = turn.calls[-1].split(" (")[0] if turn.calls else ""
+            after = f" after {last}" if last else ""
+            on_host(f"the model said nothing{after}; asking again")
+        return [CUE]
 
     def _live(self, on_text: TextCallback | None) -> TextCallback | None:
         """The callback that streams the model's words: none while the check holds them."""
