@@ -22,8 +22,7 @@ or pays for input tokens. You get:
 [Chapter 1](../../chapter-1.md). The requests are the 1,639 that Chapter 4's
 scripted customers sent, rendered with the template that rapid-mlx serves
 (`gemma4_compact.jinja`) and counted with the model's own tokenizer. Our
-count is 3 to 7 tokens below the server's on every request; we have not
-found where the server adds them.
+count is 3 to 7 tokens below the server's on every request.
 
 **Words you will meet.**
 
@@ -61,8 +60,7 @@ A large Pepperoni with thin crust, please.<turn|>
 
 Three things happen on the way. The tools go into the first turn, right after
 the system prompt and before any chat. Settings are sorted, `default` is
-dropped, and quotes become `<|"|>`. And `size` loses its sizes. We come back
-to that last one below.
+dropped, and quotes become `<|"|>`. And `size` loses its sizes.
 
 ## Where the tokens go
 
@@ -79,12 +77,12 @@ Over all 1,639 requests:
 | customer messages | 1.0% |
 | everything else | 1.9% |
 
-Two things stand out. The tool list is sent on every request, so a third of
-everything the model reads is the same text, again and again. And the cart
-is long because each cart tool returns the whole cart, with a 32-character
-`session_id` and a `line_id` for every line. Their hex digits alone are 27% of
-the cart results' tokens. The model needs a `line_id` to
-change a line; it never needs the session ID, which the host owns.
+The tool list is sent on every request, so a third of everything the
+model reads is the same text, again and again. And the cart is long
+because each cart tool returns the whole cart, with a 32-character
+`session_id` and a `line_id` for every line. Their hex digits alone are 27%
+of the cart results' tokens. The model needs a `line_id` to change a line;
+it never needs the session ID, which the host owns.
 
 ## What the cache keeps
 
@@ -99,16 +97,15 @@ with the one before it, 1,459 pairs in all:
 | What the new request did | Pairs | Cache lost, of the last request |
 |---|---|---|
 | only added to the end | 1,266 | none |
-| dropped something the host sent on a copy only (the [empty re-ask](../fallback/), the note a [Chapter 4](../../chapter-4.md) check sends back) or kept the model's words in another shape | 192 | 0.1% to 5.3% |
+| left out a message the host sent only once (the [empty re-ask](../fallback/), the note a [Chapter 4](../../chapter-4.md) check sends back), or sent the model's words back in a different form | 192 | 0.1% to 5.3% |
 | the wrap-up: a line added to the system prompt, tools removed | 1 | 89% |
 
-The wrap-up runs when a turn uses all its steps. It changes the system
-prompt, so it misses the cache from almost the first token. It is rare:
-one request in 1,639, and the last of its chat.
+The wrap-up, when a turn uses all its steps, changes the system prompt
+and so misses almost the whole cache. It is rare: one request in 1,639.
 
-Then we asked what a different layout would cost. We sent the requests of 5
+What would a different layout cost? We sent the requests of 5
 recorded chats again, 78 in all, in four layouts, with `max_tokens=1` so the
-time is the prefill. Each layout ran 3 times:
+time is mostly reading the prompt. Each layout ran 3 times:
 
 | Layout | Served from cache | Time for 78 requests (median of 3) |
 |---|---|---|
@@ -117,18 +114,15 @@ time is the prefill. Each layout ran 3 times:
 | the cart written at the end of the system prompt | 52% | 61 s (58 to 61) |
 | the time written at the end of the system prompt | 0% | 109 s (108 to 109) |
 
-A clock in the system prompt, to tell the model the time, means every
+A clock in the system prompt means every
 request is read from scratch: 3.7 times slower here. The cart on top misses
 whenever the cart changes. Hiding a tool until it is allowed misses each
 time the list changes, because the list sits at the top. That is the
 [broken cache](../fallback/#round-4-the-broken-cache) of the fallback
 deep-dish: gate a tool in code, not by taking it out of the request.
 
-Our 82% should be lower than a live chat gets. A replay asks for one token, so the
-cache never holds the model's reply and reads it fresh each time.
-
-Where the cart goes may also change what the model does. That is a
-question for Chapter 5.
+A live chat should reuse more than 82%. A replay asks for one token, so the
+model's reply is never in the cache and is read fresh each time.
 
 ## The setting the template dropped
 
@@ -190,7 +184,7 @@ at these tasks, and nothing here says it should.
 ## Run it yourself
 
 See the text of any recorded request, coloured by source, with tokens per
-source (uv adds jinja2 and tokenizers for this run only):
+source:
 
 ```sh
 uv run --no-project --with jinja2 --with tokenizers python deep-dish/what-the-model-reads/reads.py \
