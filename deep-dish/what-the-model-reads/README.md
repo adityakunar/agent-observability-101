@@ -109,10 +109,10 @@ time is mostly reading the prompt. Each layout ran 3 times:
 
 | Layout | Served from cache | Time for 78 requests (median of 3) |
 |---|---|---|
-| ours: fixed top, the chat only grows | 82% | 30 s (29 to 30) |
-| `confirm_order` offered only after an address is saved | 74% | 37 s (37 to 39) |
-| the cart written at the end of the system prompt | 52% | 61 s (58 to 61) |
-| the time written at the end of the system prompt | 0% | 109 s (108 to 109) |
+| ours: fixed top, the chat only grows | 82% | 28.9 s (28.6 to 29.1) |
+| `confirm_order` offered only after an address is saved | 74% | 36.2 s (35.9 to 36.3) |
+| the cart written at the end of the system prompt | 52% | 57.3 s (56.3 to 59.1) |
+| the time written at the end of the system prompt | 0% | 105.5 s (104.1 to 105.5) |
 
 A clock in the system prompt means every
 request is read from scratch: 3.7 times slower here. The cart on top misses
@@ -123,6 +123,32 @@ deep-dish: gate a tool in code, not by taking it out of the request.
 
 A live chat should reuse more than 82%. A replay asks for one token, so the
 model's reply is never in the cache and is read fresh each time.
+
+<details>
+<summary>The maths: why 3.7 times, and not more</summary>
+
+A clock on top changes every request, so the server reads every prompt in
+full: 218,475 tokens read again (not cached), 5.6 times our layout's 38,878.
+
+Time grew only 3.7 times. A line through the four medians suggests that
+part of each request costs the same in every layout:
+
+```text
+time ≈ 12.6 s + tokens read again ÷ 2,350 per second
+```
+
+The 12.6 s is the line's estimate at zero tokens read again. Per run:
+12.2 to 13.1 s, 2,340 to 2,400 per second. Fitted to three layouts, it
+predicts the fourth within 0.4 s. The 12.6 s is 0.16 s a request, as much
+as reading about 380 fresh tokens. So once the start of the prompt stays
+fixed, one request fewer likely saves more than a few hundred tokens fewer.
+
+Attention, where each token looks back at earlier ones, grows with the
+square of the length, but [by design](../gemma-4-e4b/#memory-one-flag-then-a-small-cache)
+only 7 of E4B's 42 layers do it over the whole prompt. This fit cannot show
+what they add.
+
+</details>
 
 ## The setting the template dropped
 
@@ -196,8 +222,8 @@ install for your user; pass `--template` and `--tokenizer` otherwise. The
 same count over many records, with what each request kept of the last one,
 gives the first two tables (`count` in place of `show`, any number of
 records). Replay recorded chats in the four layouts (needs `make model`;
-about 12 minutes for 78 requests, 3 runs of 4 layouts). The first line it
-prints names the model served:
+about 12 minutes for 78 requests). It prints the model served first and the
+fit last:
 
 ```sh
 uv run --no-project python deep-dish/what-the-model-reads/reads.py \
