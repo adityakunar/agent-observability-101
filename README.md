@@ -23,9 +23,10 @@ The chapters, each with its own Git tag:
 | [Chapter 3](chapter-3.md) | count how often the assistant does what it is asked, and find which part to blame | `make measure` |
 | [Chapter 4](chapter-4.md) | write a receipt from the record, and show it to the assistant before the customer | [catch.py](src/agent_observability/catch.py), `make measure RECEIPT=on` |
 
-Each chapter ends with a list to use in your own project. Two deep-dishes go
-further into Chapter 1: [when the model replies with nothing](deep-dish/fallback/)
-and [why a "4B" model needs 5 GB](deep-dish/gemma-4-e4b/).
+Each chapter ends with a list to use in your own project. Three deep-dishes go
+further: [when the model replies with nothing](deep-dish/fallback/),
+[why a "4B" model needs 5 GB](deep-dish/gemma-4-e4b/) and
+[what the model actually reads](deep-dish/what-the-model-reads/).
 
 This page gets you started. It is for Python developers and data scientists
 who know functions, dictionaries and basic HTTP.

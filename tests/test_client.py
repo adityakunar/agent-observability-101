@@ -7,7 +7,7 @@ import pytest
 from fastmcp import Client
 
 from agent_observability.chat import PROMPT
-from agent_observability.client import CUE, Agent
+from agent_observability.client import CUE, Agent, without_null
 from agent_observability.model import ModelError, Reply, ToolCall
 from agent_observability.pizza import server, state
 
@@ -341,3 +341,18 @@ async def test_silence_in_the_middle_of_a_task_can_continue_with_a_tool():
     assert turn.calls == ["browse_menu", "add_extra"] and turn.reasks == 1
     reask, _ = model.requests[2]
     assert reask[-1] == CUE and CUE not in agent.messages
+
+
+async def test_optional_settings_keep_their_allowed_values():
+    # A chat template drops "X or nothing" with its values: the model gets plain X.
+    async with Client(server.mcp) as client:
+        agent = Agent(client, ScriptedModel([]), PROMPT)
+        await agent.prepare()
+    size = agent.available["change_pizza"]["function"]["parameters"]["properties"]["size"]
+    assert size == {"enum": ["personal", "medium", "large"], "type": "string"}
+    assert "size" not in agent.available["change_pizza"]["function"]["parameters"]["required"]
+
+
+def test_without_null_leaves_other_unions_alone():
+    union = {"anyOf": [{"type": "string"}, {"type": "integer"}]}
+    assert without_null(union) == union

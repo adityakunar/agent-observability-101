@@ -33,6 +33,15 @@ from agent_observability.record import Recorder, Step
 CUE = {"role": "user", "content": ""}
 
 
+def without_null(prop: dict[str, Any]) -> dict[str, Any]:
+    """Turn {"anyOf": [X, {"type": "null"}], "default": None} into X."""
+    options: list[dict[str, Any]] = [o for o in prop.get("anyOf", []) if o.get("type") != "null"]
+    if len(options) != 1 or len(prop["anyOf"]) != 2:
+        return prop
+    plain: dict[str, Any] = {k: v for k, v in prop.items() if k not in ("anyOf", "default")}
+    return plain | options[0]
+
+
 @dataclass
 class Turn:
     """The result of one customer message."""
@@ -99,6 +108,11 @@ class Agent:
                 self.session_tools.add(tool.name)
                 schema["properties"].pop("session_id")
                 schema["required"] = [k for k in schema.get("required", []) if k != "session_id"]
+            # A chat template has no way to write "X or nothing" (Python's `X | None`), and
+            # drops X with its allowed values. An optional setting can be left out, so the
+            # model gets plain X. Only top-level settings: our tools nest none.
+            for name, prop in schema.get("properties", {}).items():
+                schema["properties"][name] = without_null(prop)
             # A tool without the read-only hint can change business records.
             if not (tool.annotations and tool.annotations.read_only_hint):
                 self.mutation_tools.add(tool.name)
