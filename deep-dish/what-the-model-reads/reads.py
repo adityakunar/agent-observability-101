@@ -313,19 +313,52 @@ def cache(args: argparse.Namespace) -> None:
                     result = ask(args.base, args.model, *layout(name, tag, step, tools, clock))
                     prompt, cached = prompt + result["prompt"], cached + result["cached"]
                     seconds += result["seconds"]
-            rows.append((name, run, 100 * cached / prompt, seconds))
+            rows.append((name, run, 100 * cached / prompt, seconds, prompt - cached))
             print(
                 f"run {run}  {name:14} cached {100 * cached / prompt:5.1f}%  {seconds:6.1f} s",
                 flush=True,
             )
     print()
+    medians = []  # (tokens read again, seconds) per layout, for the line below
     for name, what in LAYOUTS.items():
         share = [r[2] for r in rows if r[0] == name]
         secs = [r[3] for r in rows if r[0] == name]
+        again = statistics.median(r[4] for r in rows if r[0] == name)
+        medians.append((again, statistics.median(secs)))
         print(
-            f"{name:14} cached {statistics.median(share):5.1f}%  median {statistics.median(secs):6.1f} s"
-            f" (runs {min(secs):.1f}-{max(secs):.1f})  {what}"
+            f"{name:14} cached {statistics.median(share):5.1f}%  read again {again:8,.0f} tok"
+            f"  median {statistics.median(secs):6.1f} s (runs {min(secs):.1f}-{max(secs):.1f})  {what}"
         )
+    # A straight line through the layouts: a fixed part that no layout changes, plus a time
+    # per token read again. The fixed part is the line at zero tokens read again, an
+    # estimate below the smallest point. Fitted to the medians, then to each run alone.
+    requests = sum(len(load(record)[1]) for record in args.records)
+    fixed, rate = fit(medians)
+    print(
+        f"\nfit, medians: time = {fixed:.1f} s + tokens read again / {rate:,.0f} per s"
+        f"  ({fixed / requests:.2f} s per request)"
+    )
+    runs = [fit([(r[4], r[3]) for r in rows if r[1] == run]) for run in range(1, args.runs + 1)]
+    print(
+        f"fit, each run: {min(f for f, _ in runs):.1f} to {max(f for f, _ in runs):.1f} s"
+        f" + tokens read again / {min(r for _, r in runs):,.0f} to {max(r for _, r in runs):,.0f} per s"
+    )
+
+    # A test the line was not fitted to: predict each layout from the other three.
+    misses = []
+    for i, (x, y) in enumerate(medians):
+        f, r = fit(medians[:i] + medians[i + 1 :])
+        misses.append(abs(f + x / r - y))
+    print(f"each layout from the other three: off by at most {max(misses):.1f} s")
+
+
+def fit(points: list[tuple[float, float]]) -> tuple[float, float]:
+    """Least squares by hand (statistics.linear_regression needs Python 3.10): the time at
+    zero tokens read again, and the tokens read again per second."""
+    mx = statistics.mean(x for x, _ in points)
+    my = statistics.mean(y for _, y in points)
+    slope = sum((x - mx) * (y - my) for x, y in points) / sum((x - mx) ** 2 for x, _ in points)
+    return my - slope * mx, 1 / slope
 
 
 def main() -> None:
