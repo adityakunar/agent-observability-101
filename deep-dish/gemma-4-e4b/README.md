@@ -189,8 +189,10 @@ opens with a 7K-token message:
 
 | Turn | First token, cache off | First token, cache on |
 |---|---|---|
-| 1 | 3.1 to 3.8 s (one slow run) | 3.1 to 3.2 s |
-| 2 to 4 | 3.1 to 3.8 s (one slow run) | 0.19 to 0.21 s |
+| 1 | 3.1 to 3.8 s | 3.1 to 3.2 s |
+| 2 to 4 | 3.1 to 3.8 s | 0.19 to 0.21 s |
+
+One cache-off run was slow.
 
 It costs memory: 0.3 GB per turn here.
 
