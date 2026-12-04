@@ -44,6 +44,13 @@ table and everything else:
 
     uv tool install rapid-mlx==1.1.0
 
+    # Memory at rest on 1.1.0 (the README and the take-home), one start each: the multimodal
+    # path, then text only. Read metal.active_memory_gb before any request.
+    make model TEXT_ONLY=
+    curl -s localhost:9000/v1/status
+    make model
+    curl -s localhost:9000/v1/status
+
     # Speed table, Gemma column
     make model MLX_ARGS="--disable-prefix-cache --disable-disk-caches"
     uv run python deep-dish/gemma-4-e4b/measure.py --tokens 3500 7000 14000 28000
