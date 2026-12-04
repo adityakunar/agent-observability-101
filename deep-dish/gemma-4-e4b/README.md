@@ -125,10 +125,10 @@ flowchart LR
 
 So `--kv-cache-dtype int8` has little to save. It stores the 4 global caches
 as 8-bit numbers and spends time unpacking them. At 28K tokens it lowered the
-peak by 0.11 GB, half what halving predicts. It slowed decode by about 9%
-(31.0 to 31.5 against 33.2 to 34.6 tokens per second). We did not
-test past 28K. At the model's 128K-token limit the arithmetic gives a cache of
-about 2 GiB.
+peak by 0.11 GB, half what halving predicts. It slowed decode by 5 to 10%
+across three runs (31.0 to 31.5 against 33.2 to 34.6 tokens per second). We
+did not test past 28K. At the model's 128K-token limit the arithmetic gives a
+cache of about 2 GiB.
 
 ## Speed: each token is a read
 
