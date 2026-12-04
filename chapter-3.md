@@ -147,7 +147,9 @@ batch3 chat09 turn 3  To apply a meal deal, I need to know which one you would l
 
 Shortened: the line that names the records folder, one line of advice and the
 line that each chat prints while it runs are left out. Conditions for every number in this chapter: Gemma 4 E4B (4-bit) on rapid-mlx
-1.1.0, top_p 0.95 and top_k 64 from the server's settings file (two more sampling settings that, like
+1.1.0 on its
+multimodal path (not recorded; the same install still picks it: `make model TEXT_ONLY=`),
+top_p 0.95 and top_k 64 from the server's settings file (two more sampling settings that, like
 temperature, limit which words the model may pick), an M5 Pro
 with 24 GiB. Temperature 0.2, except where a row or run says 1.0.
 

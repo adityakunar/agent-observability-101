@@ -18,11 +18,11 @@ or pays for input tokens. You get:
 - what the prefix cache keeps, and four layouts measured;
 - the setting the template dropped, and the fix.
 
-**The setup.** Gemma 4 E4B on rapid-mlx 1.1.0, as in
-[Chapter 1](../../chapter-1.md). The requests are the 1,639 that Chapter 4's
-scripted customers sent, rendered with the template that rapid-mlx serves
-(`gemma4_compact.jinja`) and counted with the model's own tokenizer. Our
-count is 3 to 7 tokens below the server's on every request.
+**The setup.** Gemma 4 E4B on rapid-mlx 1.1.0 on its multimodal path (not
+recorded; the same install still picks it: `make up TEXT_ONLY=`). The requests are the 1,639 that Chapter 4's
+scripted customers sent, rendered with the template rapid-mlx serves
+(`gemma4_compact.jinja`) and counted with the model's tokenizer. Our
+counts run 3 to 7 tokens below the server's.
 
 **Words you will meet.**
 
@@ -197,10 +197,10 @@ at these tasks, and nothing here says it should.
 
 ## Take these home
 
-- **Read the rendered text once.** Your schemas, your prompt and your tool
-  results are not what the model reads. The template decides.
-- **A schema can lose meaning without an error.** Check that every allowed
-  value you wrote is still in the text.
+- **Read the rendered text once.** Your schemas, prompt and tool results
+  are not what the model reads. The template decides.
+- **A schema can lose meaning without an error.** Check every allowed value
+  you wrote is still in the text.
 - **Fixed first, changing last, nothing sent changes.** A clock or a cart
   in the system prompt throws the cache away; so does a tool list that
   changes mid-chat.
@@ -209,20 +209,19 @@ at these tasks, and nothing here says it should.
 
 ## Run it yourself
 
-See the text of any recorded request, coloured by source, with tokens per
-source:
+See any recorded request coloured by source, with tokens per source:
 
 ```sh
 uv run --no-project --with jinja2 --with tokenizers python deep-dish/what-the-model-reads/reads.py \
     show .run/records/<chat>.jsonl --step 0
 ```
 
-It looks for the template and tokenizer where rapid-mlx and the model
-install for your user; pass `--template` and `--tokenizer` otherwise. The
+It finds the template and tokenizer where rapid-mlx and the model
+are installed; otherwise pass `--template` and `--tokenizer`. The
 same count over many records, with what each request kept of the last one,
 gives the first two tables (`count` in place of `show`, any number of
-records). Replay recorded chats in the four layouts (needs `make model`;
-about 12 minutes for 78 requests). It prints the model served first and the
+records). Replay recorded chats in the four layouts (needs
+`make model TEXT_ONLY=`; about 12 minutes). It prints the model served first and the
 fit last:
 
 ```sh
@@ -232,4 +231,4 @@ uv run --no-project python deep-dish/what-the-model-reads/reads.py \
 
 The before and after runs are `make measure SCENARIO=change RECEIPT=on`
 and `make measure SCENARIO=allergen RECEIPT=on`, once on the `chapter-4`
-tag and once with the fix.
+tag and once with the fix, both with `make model TEXT_ONLY=`.
