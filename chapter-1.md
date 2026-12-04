@@ -324,7 +324,7 @@ is sent again with each request. This is one reason the app has ten tools and
 not more: each added tool definition is part of the context of every request.
 
 When you compare two runs, write down the conditions: the model and its
-quantization, the rapid-mlx version and its serving path, the machine, the prompt, the tool catalog,
+quantization, the rapid-mlx version and its [serving path](deep-dish/gemma-4-e4b/#memory-one-flag-then-a-small-cache), the machine, the prompt, the tool catalog,
 and whether the model was already loaded. The app requests temperature 0.2 and
 at most 1,024 output tokens.
 

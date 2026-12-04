@@ -91,7 +91,7 @@ day. Every run has Chapter 3's `change_pizza` tool and one prompt fix: the
 prompt names that tool and no longer says "Never replace a removed item", a
 line that forbade a swap. So the first row is not Chapter 3's tool row (4 of
 30), which had the old prompt. Gemma 4 E4B 4-bit on rapid-mlx 1.1.0
-on its multimodal path (not recorded; the same install still picks it: `make model TEXT_ONLY=`),
+on its [multimodal path](deep-dish/gemma-4-e4b/#memory-one-flag-then-a-small-cache) (not recorded; the same install still picks it: `make model TEXT_ONLY=`),
 temperature 0.2, an M5 Pro with 24 GiB. Out of 30, per batch in brackets:
 
 | Who reads the receipt | Swap done | Customer read a false claim with nothing to correct it |

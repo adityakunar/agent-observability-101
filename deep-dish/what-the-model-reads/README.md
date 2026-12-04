@@ -19,7 +19,7 @@ or pays for input tokens. You get:
 - the setting the template dropped, and the fix.
 
 **The setup.** Gemma 4 E4B on rapid-mlx 1.1.0 on its multimodal path (not
-recorded; the same install still picks it: `make up TEXT_ONLY=`). The requests are the 1,639 that Chapter 4's
+recorded; the same install still picks it: `make model TEXT_ONLY=`). The requests are the 1,639 that Chapter 4's
 scripted customers sent, rendered with the template rapid-mlx serves
 (`gemma4_compact.jinja`) and counted with the model's tokenizer. Our
 counts run 3 to 7 tokens below the server's.
