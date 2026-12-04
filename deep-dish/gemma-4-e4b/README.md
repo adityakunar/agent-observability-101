@@ -70,9 +70,9 @@ bits per weight. Smaller groups round more accurately and cost more bits:
 ## Memory: one flag, then a small cache
 
 At rest the server held 5.15 GB. The checkpoint also carries a vision encoder
-and an audio encoder, 0.95 GB in all. When `mlx-vlm` is installed, as it was
-for us, rapid-mlx serves the model on its multimodal path (text plus images
-and audio) and loads them. A text agent needs neither:
+and an audio encoder, 0.95 GB in all. Per rapid-mlx's code, when `mlx-vlm`
+is installed, as it was for us, the server picks its multimodal path (text
+plus images and audio) and loads them. A text agent needs neither:
 
 ```bash
 make model MLX_ARGS="--text-only"
@@ -123,19 +123,19 @@ flowchart LR
 So `--kv-cache-dtype int8`, which halves the 4 global caches by storing 8-bit
 numbers and spends time unpacking them, has little to save: at 28K tokens it
 lowered the peak by 0.11 GB, half what halving predicts, and slowed decode by
-about 9% (31.0 to 31.5 against 33.2 to 34.6 tokens per second). It should
-start to pay near the model's 128K-token limit, where the cache would reach
-about 2 GiB.
+about 9% (31.0 to 31.5 against 33.2 to 34.6 tokens per second). We did not
+test past 28K. At the model's 128K-token limit the arithmetic gives a cache of
+about 2 GiB, where halving it would matter more.
 
 ## Speed: each token is a read
 
-To write each token, the GPU streams every weight it needs from memory and
-mostly waits for the bytes. How fast it can stream is the memory bandwidth:
+A common rule of thumb: to write each token, the GPU streams every weight it
+needs from memory and mostly waits for the bytes. How fast it can stream is the memory bandwidth:
 
 > tokens per second ≈ memory bandwidth ÷ bytes read per token
 
-The usual shortcut reads the whole model for each token. E4B reads 1.59 GB
-less: the PLE table costs memory and almost no bandwidth, because a token
+The usual shortcut reads the whole model for each token. By our count from
+the file, E4B reads 1.59 GB less: the PLE table costs memory and almost no bandwidth, because a token
 reads one row of it, about 6 KB. The output step scores every word in the
 vocabulary, so it rereads the whole token embedding, so each token reads about
 2.6 GB.
@@ -158,16 +158,17 @@ Re-run on rapid-mlx 1.1.0, text path, prefix cache off (`--text-only
 
 Nemotron reads 1.9 times the bytes and is, by median, 1.3 to 1.5 times slower.
 So part of each token's time does not depend on bytes read. Gemma's decode
-slows from 14K to 28K, which fits each token reading a bigger cache. Median
+slows from 14K to 28K, which fits each token reading a bigger cache; we did
+not test this. Median
 implied bandwidth at 28K: 87 GB/s for Gemma and 123 GB/s for Nemotron (96 and
 129 at 14K). Nemotron was oddly slower at 3.5K
 than at 7K in all three runs.
 
 ## Prefill: the peak of a long prompt
 
-At 28K tokens the peak rose 2.08 GB above rest. The KV cache should be about
-0.48 GB; the other 1.6 GB is working memory for reading the prompt in chunks,
-and it grows with the chunk size. On the text path, rapid-mlx's
+At 28K tokens the peak rose 2.08 GB above rest. By the arithmetic above, the
+KV cache is about 0.48 GB. We take the other 1.6 GB to be working memory for
+reading the prompt in chunks, because it grows with the chunk size. On the text path, rapid-mlx's
 [default](https://github.com/raullenchai/Rapid-MLX/blob/v1.0.1/rapid_mlx/cli_parser.py)
 chunk is 2,048 tokens:
 
@@ -190,12 +191,13 @@ reads only new tokens. In a 4-turn chat that opens with a 7K-token message:
 | 1 | 3.1 to 3.8 s (one slow run) | 3.1 to 3.2 s |
 | 2 to 4 | 3.1 to 3.8 s (one slow run) | 0.19 to 0.21 s |
 
-It costs memory: 0.3 GB per turn here, because the log shows two entries per
-request, which fits two copies of its cache, capped at 4 GB on this Mac. It
-also writes the cache to disk when the server stops (one run wrote 1.1 GB)
-and, per the code, loads it at the next start. [Next to the
+It costs memory: 0.3 GB per turn here. The log shows two entries per
+request; we did not check what each holds. It also writes the cache to disk
+when the server stops (one run wrote 1.1 GB). Per the code, it loads it at
+the next start; we did not restart to check. [Next to the
 cache](https://github.com/raullenchai/Rapid-MLX/blob/v1.0.1/rapid_mlx/memory_cache.py)
-it saves each chat's tokens, which turn back into the text. If other
+the code also saves each chat's tokens, which turn back into the text. We
+did not open those files. If other
 people use the machine, or it serves real customers, add
 `--disable-disk-caches`.
 
@@ -212,4 +214,4 @@ people use the machine, or it serves real customers, add
   real chats pass through.
 - **Run everything three times.** A gap smaller than the spread is noise.
 
-Expect the same pattern on your Mac, with different values.
+We tested one Mac. Expect the same pattern on yours, with different values.
