@@ -16,10 +16,6 @@ The model stores 7.5B parameters, and two rules explain most numbers here:
 - **Memory follows what the model stores.**
 - **Speed follows what each token reads.**
 
-A third pattern we read in rapid-mlx's code and did not measure: layers that
-reuse an earlier layer's memory save space but still spend the time to read
-it.
-
 You get where the memory goes, four settings that trim it, and a way to
 estimate speed.
 
@@ -98,8 +94,9 @@ predicts 16 KiB per token. On the multimodal path, MLX keeps a request's freed
 buffers for reuse and reports them as `cache_memory_gb`: 0.02 GB at rest, then
 0.08, 0.26 and 0.49 GB after 3.5K, 14K and 28K tokens (the first two one run
 each). This indirect reading climbs about 16 KiB per token. Counting all 42
-layers alike, at 256 numbers per head, would give 84 KiB. The diagram shows
-why:
+layers alike, at 256 numbers per head, would give 84 KiB. The reason, per the
+config: the last 18 layers keep no cache of their own. Each one *borrows*:
+it uses the cache of the last earlier layer of its kind. The diagram shows which:
 
 ```mermaid
 flowchart LR
@@ -118,10 +115,10 @@ flowchart LR
 - The 20 sliding caches stop growing at 20 layers × 2 heads × 256 × 2 (key and
   value) × 2 bytes (16-bit numbers) × 512 tokens = 20 MiB.
 - The 4 global caches grow by 4 × 2 × 512 × 2 × 2 bytes = 16 KiB per token.
-- In rapid-mlx's [Gemma 4
-  code](https://github.com/raullenchai/Rapid-MLX/blob/v1.0.1/rapid_mlx/models/gemma4_vendored/language.py),
-  a layer that borrows reads the last earlier cache of its kind, in full, at
-  every token.
+- Borrowing saves memory, not reading time. In rapid-mlx's [Gemma 4
+  code](https://github.com/raullenchai/Rapid-MLX/blob/v1.0.1/rapid_mlx/models/gemma4_vendored/language.py#L263-L298),
+  a layer that borrows still looks back over the whole borrowed cache at every
+  token. We read this in the code and did not time it on its own.
 
 So `--kv-cache-dtype int8`, which halves the 4 global caches by storing 8-bit
 numbers and spends time unpacking them, has little to save: at 28K tokens it
