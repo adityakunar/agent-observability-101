@@ -4,6 +4,9 @@ RAPID_MLX_VERSION ?= 1.1.0
 # A second macOS user that holds rapid-mlx (SECURITY.md 3.6). Used when this user has no rapid-mlx.
 MODEL_USER  ?= ai-playground
 LLM_MODEL   ?= gemma-4-e4b-4bit
+# Serve text only: the chat sends no images or audio, so skip their encoders, 0.95 GB of
+# weights (deep-dish/gemma-4-e4b). TEXT_ONLY= brings back the multimodal path.
+TEXT_ONLY   ?= --text-only
 MLX_ARGS    ?=
 # rapid-mlx kill switches: no telemetry, no version check, no web tools in chat (SECURITY.md 3.5).
 MLX_ENV     := DO_NOT_TRACK=1 RAPID_MLX_TELEMETRY=0 RAPID_MLX_DISABLE_VERSION_CHECK=1 RAPID_MLX_CHAT_WEB_TOOLS=0
@@ -33,7 +36,8 @@ PROBE       := curl --connect-timeout 1 --max-time 2 -sf
 
 help:
 	@echo "Run: one terminal for each command. Ctrl+C stops it."
-	@echo "  make model     terminal 1: the local model on :$(LLM_PORT) (Apple silicon Mac)"
+	@echo "  make model     terminal 1: the local model on :$(LLM_PORT) (Apple silicon Mac), text only"
+	@echo "  make model TEXT_ONLY=   the same model with its image and audio encoders (multimodal path)"
 	@echo "  make server    terminal 2: the pizza MCP server and the delivery desk on :$(MCP_PORT)"
 	@echo "  make chat      terminal 3: the chat; /quit or Ctrl+C to leave; CATCH=off RECEIPT=on as in make measure"
 	@echo "  make server PROFILE=haiku, then make chat PROFILE=haiku"
@@ -79,7 +83,7 @@ check-model:
 
 # Runs in the foreground. When rapid-mlx lives in $(MODEL_USER), sudo asks for your password once.
 model: check-model
-	$(RAPID_MLX) serve $(LLM_MODEL) --port $(LLM_PORT) $(MLX_ARGS)
+	$(RAPID_MLX) serve $(LLM_MODEL) --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS)
 
 model-stop:
 	@pkill -f 'rapid-mlx serve' 2>/dev/null \
@@ -132,7 +136,7 @@ up:
 		$(MAKE) --no-print-directory check-model || exit 1; \
 		case "$(RAPID_MLX)" in sudo*) sudo -v || exit 1;; esac; \
 		echo "-> starting the local model on :$(LLM_PORT)"; \
-		nohup $(RAPID_MLX) serve $(LLM_MODEL) --port $(LLM_PORT) $(MLX_ARGS) > $(RUN_DIR)/model.log 2>&1 & \
+		nohup $(RAPID_MLX) serve $(LLM_MODEL) --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS) > $(RUN_DIR)/model.log 2>&1 & \
 		echo $$! > $(RUN_DIR)/model.pid; \
 	fi
 	@if [ -s $(RUN_DIR)/server.pid ]; then \

@@ -15,41 +15,41 @@ table and everything else:
     uv tool install rapid-mlx==1.0.1
 
     # Memory path table, multimodal row (needs mlx-vlm installed, as it was for us)
-    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--disable-prefix-cache --disable-disk-caches"
+    make model RAPID_MLX_VERSION=1.0.1 TEXT_ONLY= MLX_ARGS="--disable-prefix-cache --disable-disk-caches"
     uv run python deep-dish/gemma-4-e4b/measure.py --tokens 28000
     # The cache_memory_gb readings at 3.5K and 14K, once each, same server
     uv run python deep-dish/gemma-4-e4b/measure.py --tokens 3500 14000
 
     # Memory path table, --text-only row; also the 2,048 (default) row of the prefill table
-    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--text-only --disable-prefix-cache --disable-disk-caches"
+    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--disable-prefix-cache --disable-disk-caches"
     uv run python deep-dish/gemma-4-e4b/measure.py --tokens 28000
 
     # The int8 KV cache run
-    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--text-only --kv-cache-dtype int8 --disable-prefix-cache --disable-disk-caches"
+    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--kv-cache-dtype int8 --disable-prefix-cache --disable-disk-caches"
     uv run python deep-dish/gemma-4-e4b/measure.py --tokens 28000
 
     # Prefill table, one server per chunk size: 256, 512, 8192
-    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--text-only --prefill-step-size 512 --disable-prefix-cache --disable-disk-caches"
+    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--prefill-step-size 512 --disable-prefix-cache --disable-disk-caches"
     uv run python deep-dish/gemma-4-e4b/measure.py --tokens 28000
 
     # Prefix cache table: cache off, then cache on (drop --disable-prefix-cache).
     # With the cache on, the 0.3 GB per turn is the rise in the memory line between turns.
-    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--text-only --disable-prefix-cache --disable-disk-caches"
+    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--disable-prefix-cache --disable-disk-caches"
     uv run python deep-dish/gemma-4-e4b/measure.py --turns 4 --max-tokens 32
 
     # The 1.1 GB disk write: the cache-on chat without --disable-disk-caches, then stop the
     # server (Ctrl+C); its log's `SAVED ... MB total` line gives the size written
-    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--text-only"
+    make model RAPID_MLX_VERSION=1.0.1
     uv run python deep-dish/gemma-4-e4b/measure.py --turns 4 --max-tokens 32
 
     uv tool install rapid-mlx==1.1.0
 
     # Speed table, Gemma column
-    make model MLX_ARGS="--text-only --disable-prefix-cache --disable-disk-caches"
+    make model MLX_ARGS="--disable-prefix-cache --disable-disk-caches"
     uv run python deep-dish/gemma-4-e4b/measure.py --tokens 3500 7000 14000 28000
 
     # Speed table, Nemotron column
-    make model LLM_MODEL=nemotron-3.5-bolt-e4b-8bit MLX_ARGS="--text-only --disable-prefix-cache --disable-disk-caches"
+    make model LLM_MODEL=nemotron-3.5-bolt-e4b-8bit MLX_ARGS="--disable-prefix-cache --disable-disk-caches"
     uv run python deep-dish/gemma-4-e4b/measure.py --model nemotron-3.5-bolt-e4b-8bit --tokens 3500 7000 14000 28000
 
 Each request prints one line: prompt tokens, time to first token, decode speed and the
