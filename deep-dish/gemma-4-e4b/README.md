@@ -86,14 +86,17 @@ Next, the KV cache. The model's
 [config.json](https://huggingface.co/mlx-community/gemma-4-e4b-it-4bit/blob/475b9088d29754a3379866cf5aeb6b41acd313c2/config.json)
 sets 42 layers in a pattern, 5 *sliding* layers that see the last 512 tokens,
 then 1 *global* layer that sees every token, seven times. Each layer splits
-its work into parallel *heads*, and global layers use wider ones. From this it
-predicts 16 KiB per token. On the multimodal path, MLX keeps a request's freed
-buffers for reuse and reports them as `cache_memory_gb`: 0.02 GB at rest, then
-0.08, 0.26 and 0.49 GB after 3.5K, 14K and 28K tokens (the first two one run
-each). This indirect reading climbs about 16 KiB per token. Counting all 42
-layers alike, at 256 numbers per head, would give 84 KiB. The reason, per the
-config: the last 18 layers keep no cache of their own. Each one *borrows*:
-it uses the cache of the last earlier layer of its kind. The diagram shows which:
+its work into parallel *heads*, and global layers use wider ones. On the
+multimodal path, MLX keeps a request's freed buffers for reuse and reports
+them as `cache_memory_gb`: 0.02 GB at rest, then 0.08, 0.26 and 0.49 GB after
+3.5K, 14K and 28K tokens (the first two one run each). This indirect reading
+climbs about 16 KiB per token.
+
+A naive count, with all 42 layers keeping a cache that grows with every token,
+gives 98 KiB per token. Sliding layers keep only the last 512 tokens, so their caches
+stop growing. Per the config, the last 18 layers keep no cache of their own.
+Each one *borrows* the cache of the last earlier layer of its kind. The
+diagram shows which:
 
 ```mermaid
 flowchart LR
@@ -199,7 +202,7 @@ the code also saves each chat's tokens, which turn back into the text.
 - **Read the size from the file** or the server's memory at rest. "4-bit" is
   4.5 bits.
 - **Check which path your server picked.** `--text-only` freed 0.95 GB.
-- **Count the KV cache by layer type.** Counting 42 alike is five times too
+- **Count the KV cache by layer type.** Counting 42 alike is six times too
   high.
 - **Estimate decode from bytes read per token,** as a rough guide.
 - **Try a smaller prefill chunk.** 512 trimmed the peak by 0.56 GB.
