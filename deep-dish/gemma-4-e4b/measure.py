@@ -1,19 +1,59 @@
 """Time a local model the way the E4B deep-dish does, against a server you already started.
 
-Start the server with the setting you want to test, then run this script:
+Start the server with the setting you want to test, then run this script. Restart the
+server between settings and run each setting three times: a difference smaller than the
+spread between runs is not real. Every timing run kept the cache off disk
+(--disable-disk-caches), so the server never saved the test chats.
 
-    make model MLX_ARGS="--text-only --disable-prefix-cache"
-    uv run python deep-dish/gemma-4-e4b/measure.py           # prompts of about 7K, 14K and 28K tokens
-    uv run python deep-dish/gemma-4-e4b/measure.py --tokens 3500  # the 3.5K rows
-    uv run python deep-dish/gemma-4-e4b/measure.py --turns 4 # one chat: is turn 2 served from the prefix cache?
+The two weight tables are read from the checkpoint's files, not measured here.
 
-For --turns with the prefix cache on, drop --disable-prefix-cache and add
---disable-disk-caches, so the server does not save the chat to disk when it stops.
+Each measured table on the page, as it was measured. All but the speed table ran on rapid-mlx
+1.0.1. `make model` checks the version, so install 1.0.1 for those tables and pass
+RAPID_MLX_VERSION=1.0.1; install 1.1.0 again (the version this repo pins) for the speed
+table and everything else:
 
-Each run prints one line: prompt tokens, time to first token, decode speed and the
-server's memory from /v1/status. Restart the server between settings, and run each
-setting three times: a difference smaller than the spread between runs is not real.
-Only the standard library is used.
+    uv tool install rapid-mlx==1.0.1
+
+    # Memory path table, multimodal row (needs mlx-vlm installed, as it was for us)
+    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--disable-prefix-cache --disable-disk-caches"
+    uv run python deep-dish/gemma-4-e4b/measure.py --tokens 28000
+    # The cache_memory_gb readings at 3.5K and 14K, once each, same server
+    uv run python deep-dish/gemma-4-e4b/measure.py --tokens 3500 14000
+
+    # Memory path table, --text-only row; also the 2,048 (default) row of the prefill table
+    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--text-only --disable-prefix-cache --disable-disk-caches"
+    uv run python deep-dish/gemma-4-e4b/measure.py --tokens 28000
+
+    # The int8 KV cache run
+    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--text-only --kv-cache-dtype int8 --disable-prefix-cache --disable-disk-caches"
+    uv run python deep-dish/gemma-4-e4b/measure.py --tokens 28000
+
+    # Prefill table, one server per chunk size: 256, 512, 8192
+    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--text-only --prefill-step-size 512 --disable-prefix-cache --disable-disk-caches"
+    uv run python deep-dish/gemma-4-e4b/measure.py --tokens 28000
+
+    # Prefix cache table: cache off, then cache on (drop --disable-prefix-cache).
+    # With the cache on, the 0.3 GB per turn is the rise in the memory line between turns.
+    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--text-only --disable-prefix-cache --disable-disk-caches"
+    uv run python deep-dish/gemma-4-e4b/measure.py --turns 4 --max-tokens 32
+
+    # The 1.1 GB disk write: the cache-on chat without --disable-disk-caches, then stop the
+    # server (Ctrl+C); its log's `SAVED ... MB total` line gives the size written
+    make model RAPID_MLX_VERSION=1.0.1 MLX_ARGS="--text-only"
+    uv run python deep-dish/gemma-4-e4b/measure.py --turns 4 --max-tokens 32
+
+    uv tool install rapid-mlx==1.1.0
+
+    # Speed table, Gemma column
+    make model MLX_ARGS="--text-only --disable-prefix-cache --disable-disk-caches"
+    uv run python deep-dish/gemma-4-e4b/measure.py --tokens 3500 7000 14000 28000
+
+    # Speed table, Nemotron column
+    make model LLM_MODEL=nemotron-3.5-bolt-e4b-8bit MLX_ARGS="--text-only --disable-prefix-cache --disable-disk-caches"
+    uv run python deep-dish/gemma-4-e4b/measure.py --model nemotron-3.5-bolt-e4b-8bit --tokens 3500 7000 14000 28000
+
+Each request prints one line: prompt tokens, time to first token, decode speed and the
+server's memory from /v1/status. Only the standard library is used.
 """
 
 import argparse

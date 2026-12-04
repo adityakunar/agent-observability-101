@@ -34,8 +34,8 @@ The model stores 7.5B parameters, and two rules explain most numbers here:
 (graphics chip). The model file (checkpoint) is
 `mlx-community/gemma-4-e4b-it-4bit`. Prompts of up to 28K tokens at
 temperature 0 (no randomness), three runs each unless marked. Memory, from
-the server's `GET /v1/status`, was identical in every run. Rerun the tests
-with [measure.py](measure.py).
+`GET /v1/status`, was identical in every run. [measure.py](measure.py)
+gives the exact rerun command for each table.
 
 ## Where the 7.5B comes from
 
