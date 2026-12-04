@@ -86,9 +86,13 @@ model: check-model
 	$(RAPID_MLX) serve $(LLM_MODEL) --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS)
 
 model-stop:
-	@pkill -f 'rapid-mlx serve' 2>/dev/null \
-		|| { [ -n "$(MODEL_USER)" ] && id "$(MODEL_USER)" >/dev/null 2>&1 && sudo -u $(MODEL_USER) pkill -f 'rapid-mlx serve'; } \
+	@# [r] keeps the pattern from matching this recipe's own shell.
+	@pkill -f '[r]apid-mlx serve' 2>/dev/null \
+		|| { [ -n "$(MODEL_USER)" ] && id "$(MODEL_USER)" >/dev/null 2>&1 && sudo -u $(MODEL_USER) pkill -f '[r]apid-mlx serve'; } \
 		|| true
+	@# Wait until the server and its sudo wrapper have exited, so that make up right after starts a new one.
+	@for i in $$(seq 1 30); do pgrep -f '[r]apid-mlx serve' >/dev/null || break; sleep 1; done
+	@if [ -f $(RUN_DIR)/model.pid ]; then : > $(RUN_DIR)/model.pid; fi
 	@echo "model server stopped."
 
 server:
