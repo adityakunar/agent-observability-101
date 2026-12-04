@@ -180,7 +180,7 @@ chunk is 2,048 tokens:
 | 2,048 (default) | 2.08 GB | 13.8 to 14.6 s |
 | 8,192 | 3.04 GB | 16.7 to 17.1 s |
 
-512 saved 0.56 GB and was at most 0.5 s slower, too small to call.
+512 saved 0.56 GB; its first-token times overlap the default's.
 
 ## Prefix cache: the agent's best friend
 
