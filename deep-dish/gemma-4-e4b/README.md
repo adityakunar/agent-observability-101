@@ -184,7 +184,8 @@ chunk is 2,048 tokens:
 
 ## Prefix cache: the agent's best friend
 
-The prefix cache is on by default. In a 4-turn chat that opens with a 7K-token message:
+On the text path, the prefix cache is on by default. In a 4-turn chat that
+opens with a 7K-token message:
 
 | Turn | First token, cache off | First token, cache on |
 |---|---|---|
