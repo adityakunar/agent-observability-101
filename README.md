@@ -86,7 +86,7 @@ terminal 2 have started. On the first run that takes a while, and a chat that
 starts too early reports that it cannot reach them. Press Ctrl+C in a terminal to
 stop that part.
 
-Versions are pinned: **Prefab (`prefab-ui`) 0.21.1**, **FastMCP 4.1.6**,
+Versions are pinned: **Prefab (`prefab-ui`) 0.21.1**, **FastMCP 4.2.5**,
 **rapid-mlx 1.1.0**, **uv 0.13.6** and **Python 3.14.4** (selected by
 [.python-version](.python-version); uv installs it if needed, and the package
 accepts Python 3.11 or newer). [uv.lock](uv.lock) fixes the rest, including
@@ -104,7 +104,10 @@ The chat uses the server that listens on port 9000. If you did not start that se
 with `make model`, check its version and model yourself.
 
 **First start.** `make model` starts Gemma 4 E4B (alias `gemma-4-e4b-4bit`) on
-port 9000. The first start downloads about 5.2 GB of
+port 9000, text only: it leaves out the image and audio encoders. On rapid-mlx
+1.1.0 that took memory at rest from 5.63 to 4.20 GB, one start each (see the
+[E4B deep-dish](deep-dish/gemma-4-e4b/#memory-one-flag-then-a-small-cache)).
+The first start downloads about 5.2 GB of
 [4-bit Gemma weights](https://huggingface.co/mlx-community/gemma-4-e4b-it-4bit)
 and can take many minutes. Terminal 1 shows what the model server does. The first
 `make server` installs the locked dependencies, then serves MCP and the delivery

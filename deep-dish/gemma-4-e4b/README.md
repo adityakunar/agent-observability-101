@@ -66,16 +66,12 @@ bits per weight. Smaller groups round more accurately and cost more bits:
 
 ## Memory: one flag, then a small cache
 
-At rest the server held 5.15 GB. The checkpoint also carries a vision encoder
-and an audio encoder, 0.95 GB in all. Per rapid-mlx's code, when `mlx-vlm`
-is installed, as it was for us, the server picks its multimodal path (text
-plus images and audio) and loads them. A text agent needs neither:
+At rest the server held 5.15 GB. The checkpoint also carries vision and audio
+encoders: 0.95 GB. Per rapid-mlx's code, with `mlx-vlm` installed (ours was), the
+server picks its multimodal path (text, images and audio) and loads them. A text
+agent needs neither; `make model` passes `--text-only`.
 
-```bash
-make model MLX_ARGS="--text-only"
-```
-
-Memory at rest fell to 4.20 GB, the text weights alone:
+With it, memory at rest fell to 4.20 GB, the text weights alone:
 
 | Path | At rest | First token, 28K | Decode, 28K |
 |---|---|---|---|
@@ -208,8 +204,8 @@ the code saves each chat's tokens, which turn back into the text.
 
 - **Read the size from the file** or the server's memory at rest. "4-bit" is
   4.5 bits.
-- **Check your server's path:** on 1.0.1, 5.15 GB at rest means multimodal
-  (1.1.0 may differ). `--text-only` freed 0.95 GB.
+- **Check your server's path:** 5.15 GB at rest on 1.0.1, 5.63 on 1.1.0
+  (one start), means multimodal; `--text-only` gives 4.20.
 - **Count the KV cache by layer type.** Counting 42 alike is six times too
   high.
 - **Estimate decode from bytes read per token,** as a rough guide.
