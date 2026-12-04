@@ -208,7 +208,8 @@ the code saves each chat's tokens, which turn back into the text.
 
 - **Read the size from the file** or the server's memory at rest. "4-bit" is
   4.5 bits.
-- **Check which path your server picked.** `--text-only` freed 0.95 GB.
+- **Check your server's path:** on 1.0.1, 5.15 GB at rest means multimodal
+  (1.1.0 may differ). `--text-only` freed 0.95 GB.
 - **Count the KV cache by layer type.** Counting 42 alike is six times too
   high.
 - **Estimate decode from bytes read per token,** as a rough guide.
