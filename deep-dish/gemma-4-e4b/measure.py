@@ -4,6 +4,7 @@ Start the server with the setting you want to test, then run this script:
 
     make model MLX_ARGS="--text-only --disable-prefix-cache"
     uv run python deep-dish/gemma-4-e4b/measure.py           # prompts of about 7K, 14K and 28K tokens
+    uv run python deep-dish/gemma-4-e4b/measure.py --tokens 3500  # the 3.5K rows
     uv run python deep-dish/gemma-4-e4b/measure.py --turns 4 # one chat: is turn 2 served from the prefix cache?
 
 For --turns with the prefix cache on, drop --disable-prefix-cache and add
