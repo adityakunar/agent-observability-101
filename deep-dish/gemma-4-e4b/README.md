@@ -82,6 +82,9 @@ Memory at rest fell to 4.20 GB, the text weights alone, and speed held:
 | multimodal (what we got) | 5.15 GB | 13.8 to 14.2 s | 33.6 to 34.1 tok/s |
 | `--text-only` | 4.20 GB | 13.8 to 14.6 s | 33.2 to 34.6 tok/s |
 
+Each path ran at its own default prefill chunk: 8,192 tokens multimodal,
+2,048 text.
+
 Next, the KV cache. The model's
 [config.json](https://huggingface.co/mlx-community/gemma-4-e4b-it-4bit/blob/475b9088d29754a3379866cf5aeb6b41acd313c2/config.json)
 sets 42 layers in a pattern, 5 *sliding* layers that see the last 512 tokens,
