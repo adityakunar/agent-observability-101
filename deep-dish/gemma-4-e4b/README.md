@@ -39,7 +39,7 @@ gives the exact rerun command for each table.
 
 ## Where the 7.5B comes from
 
-The model file's index of contents lists every block of weights and its size:
+The model file lists every block of weights and its size:
 
 | Part | Parameters | Bytes at 4.5 bits |
 |---|---|---|
@@ -75,7 +75,7 @@ plus images and audio) and loads them. A text agent needs neither:
 make model MLX_ARGS="--text-only"
 ```
 
-Memory at rest fell to 4.20 GB, the text weights alone, and speed held:
+Memory at rest fell to 4.20 GB, the text weights alone:
 
 | Path | At rest | First token, 28K | Decode, 28K |
 |---|---|---|---|
@@ -127,8 +127,8 @@ So `--kv-cache-dtype int8` has little to save. It stores the 4 global caches
 as 8-bit numbers and spends time unpacking them. At 28K tokens it lowered the
 peak by 0.11 GB, half what halving predicts. It slowed decode by 5 to 10%
 across three runs (31.0 to 31.5 against 33.2 to 34.6 tokens per second). We
-did not test past 28K. At the model's 128K-token limit the arithmetic gives a
-cache of about 2 GiB.
+did not test past 28K; at the 128K-token limit the cache would be about 2 GiB,
+by arithmetic.
 
 ## Speed: each token is a read
 
@@ -146,8 +146,8 @@ whole token embedding. In all, each token reads about 2.6 GB.
 We compared a second model of the same shape: NVIDIA's Nemotron 3.5 Bolt E4B
 at 8 bits, in groups of 64 per its
 [config.json](https://huggingface.co/rapid-mlx/NVIDIA-Nemotron-3.5-Bolt-E4B-MLX-8bit/blob/72263b814727693c874bf765c657dfb32102e870/config.json),
-so 8.5 bits. It has the same 7.46 B weights and held 7.93 GB at rest, which is
-7.46 B × 8.5 bits. It reads about 4.9 GB per token.
+so 8.5 bits. It has the same 7.46 B weights and held 7.93 GB at rest (7.46 B ×
+8.5 bits). It reads about 4.9 GB per token.
 
 Measured on rapid-mlx 1.1.0, text path, prefix cache off (`--text-only
 --disable-prefix-cache`):
@@ -162,7 +162,8 @@ Measured on rapid-mlx 1.1.0, text path, prefix cache off (`--text-only
 Nemotron reads 1.9 times the bytes but is only 1.3 to 1.5 times slower, by
 median. So the rule is rough: part of each token's time does not depend on
 bytes read. Gemma's decode slows from 14K to 28K, which fits each token
-reading a bigger cache; we did not test this. Nemotron was oddly slower at 3.5K than at 7K in all three runs.
+reading a bigger cache; we did not test this. Nemotron was oddly slower at
+3.5K than at 7K in every run.
 
 ## Prefill: the peak of a long prompt
 
@@ -201,7 +202,7 @@ If other people use the machine, or it serves real customers, add
 (one run wrote 1.1 GB). Per the code, it loads it at the next start; we did
 not restart to check. [Next to the
 cache](https://github.com/raullenchai/Rapid-MLX/blob/v1.0.1/rapid_mlx/memory_cache.py)
-the code also saves each chat's tokens, which turn back into the text.
+the code saves each chat's tokens, which turn back into the text.
 
 ## Take these home
 
