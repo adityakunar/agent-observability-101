@@ -127,8 +127,8 @@ So `--kv-cache-dtype int8` has little to save. It stores the 4 global caches
 as 8-bit numbers and spends time unpacking them. At 28K tokens it lowered the
 peak by 0.11 GB, half what halving predicts. It slowed decode by 5 to 10%
 across three runs (31.0 to 31.5 against 33.2 to 34.6 tokens per second). We
-did not test past 28K; at the 128K-token limit the cache would be about 2 GiB,
-by arithmetic.
+did not test past 28K; at the config's 131,072-token limit the cache would be
+about 2 GiB, by arithmetic.
 
 ## Speed: each token is a read
 
