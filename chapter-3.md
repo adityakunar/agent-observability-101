@@ -125,7 +125,11 @@ make measure RUN=.run/measure/<time>-<customer>   # count a saved run again, no 
 ```
 
 The records go to `.run/measure/<time>-<customer>/`, one file for each chat, with a
-`conditions.json` that names the model, the temperature and the messages.
+`conditions.json` that names the model, the temperature and the messages. Newer runs
+also stamp what the server reports (serving path, rapid-mlx version, cache
+settings) and the git commit ([conditions.py](src/agent_observability/conditions.py));
+the count prints them as a `server:` and a `code:` line, and older runs, like the
+one below, as "not recorded".
 Git ignores the folder: a record holds the full conversation. This is our run
 of the `order` customer:
 
@@ -274,10 +278,10 @@ of 10 on the allergen swap. A change smaller than the spread is not a change.
   that an earlier miss made impossible.
 - Run the same script in batches of new chats, and report each batch, not only
   the total.
-- Save the conditions with the records. Ours saves the model and the
-  temperature; add the server version and every sampling setting that your
-  server can fill in for you. Set the temperature in code or in a committed
-  profile.
+- Save the conditions with the records. Ours saves the model, the
+  temperature, the serving path, the server version, the cache settings and
+  the commit; add every sampling setting that your server can fill in for you.
+  Set the temperature in code or in a committed profile.
 - Keep the raw record of each turn, not only the count. Then a new rule can
   count old runs again with `make measure RUN=<folder>`, with no new chats.
 - To find the cause of a miss, change one lever at a time: sampling, prompt,

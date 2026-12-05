@@ -24,6 +24,7 @@ from typing import Any
 
 from fastmcp import Client
 
+from agent_observability import conditions as stamp
 from agent_observability.catch import Check, false_claim, host_options, open_request
 from agent_observability.client import Agent
 from agent_observability.config import describe_model, llm_api_key, settings
@@ -227,6 +228,9 @@ async def record(
         "receipt": host[1],
         "scenario": name,
         "script": [e.says for e in SCENARIOS[name]],
+        # What served the model and which code ran: without them, two counts can't be compared.
+        **await stamp.serving(settings.llm_base_url, llm_api_key()),
+        **stamp.code(),
     }
     folder.mkdir(parents=True)
     (folder / "conditions.json").write_text(json.dumps(conditions, indent=1))
@@ -267,7 +271,28 @@ def read_conditions(folder: Path) -> dict[str, Any]:
         f"{conditions['model']}, temperature {conditions['temperature']},"
         f" checks {catch}, receipt {receipt}"
     )
+    print(f"server: {served_by(conditions)}; code: {code_of(conditions)}")
     return conditions
+
+
+def served_by(conditions: dict[str, Any]) -> str:
+    """The model server of a run, as conditions.py stamped it. Runs from before the stamp have none."""
+    if "serving_path" not in conditions:
+        return "not recorded"
+    # None: the server did not say, as a hosted model or a server other than rapid-mlx.
+    said = {k: "not reported" if v is None else v for k, v in conditions.items()}
+    return (
+        f"serving path {said['serving_path']}, rapid-mlx {said['rapid_mlx']},"
+        f" prefix cache {said['prefix_cache']}, KV cache {said['kv_cache_dtype']}"
+    )
+
+
+def code_of(conditions: dict[str, Any]) -> str:
+    """The commit of a run, and whether its code had changes that no commit holds."""
+    if not conditions.get("commit"):
+        return "not recorded"
+    changes = " with uncommitted changes" if conditions["uncommitted_changes"] else ""
+    return f"{conditions['commit'][:7]}{changes}"
 
 
 def print_claims(batches: list[Path]) -> None:
