@@ -92,6 +92,7 @@ model-stop:
 		|| true
 	@# Wait until the server and its sudo wrapper have exited, so that make up right after starts a new one.
 	@for i in $$(seq 1 30); do pgrep -f '[r]apid-mlx serve' >/dev/null || break; sleep 1; done
+	@! pgrep -f '[r]apid-mlx serve' >/dev/null || { echo "ERROR: the model server still runs after 30 seconds." >&2; exit 1; }
 	@if [ -f $(RUN_DIR)/model.pid ]; then : > $(RUN_DIR)/model.pid; fi
 	@echo "model server stopped."
 

@@ -142,7 +142,7 @@ same host and recorder as `make chat`, with the tools in its own process. To
 repeat it by hand, start a new `make chat` for each try; `make chat` runs at 0.2
 with ten tools, so your share will differ from the table.
 Conditions: Gemma 4 E4B (4-bit) on rapid-mlx 1.1.0 on its
-multimodal path (not recorded; the same install still picks it: `make model TEXT_ONLY=`), an M5 Pro with 24 GiB,
+[multimodal path](deep-dish/gemma-4-e4b/#memory-one-flag-then-a-small-cache) (not recorded; the same install still picks it: `make model TEXT_ONLY=`), an M5 Pro with 24 GiB,
 nine tools (before `change_pizza`).
 The temperature was not reliably recorded: most likely 1.0, the server's
 default for this model; inferred, not measured.
