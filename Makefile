@@ -10,9 +10,18 @@ TEXT_ONLY   ?= --text-only
 MLX_ARGS    ?=
 # rapid-mlx kill switches: no telemetry, no version check, no web tools in chat (SECURITY.md 3.5).
 MLX_ENV     := DO_NOT_TRACK=1 RAPID_MLX_TELEMETRY=0 RAPID_MLX_DISABLE_VERSION_CHECK=1 RAPID_MLX_CHAT_WEB_TOOLS=0
-# The rapid-mlx command: this user's copy, or the copy in $(MODEL_USER) through sudo (it asks for your password).
-RAPID_MLX   := $(shell if command -v rapid-mlx >/dev/null 2>&1; then echo "env $(MLX_ENV) rapid-mlx"; \
-	elif [ -n "$(MODEL_USER)" ] && id "$(MODEL_USER)" >/dev/null 2>&1; then echo "sudo -iu $(MODEL_USER) -- env $(MLX_ENV) rapid-mlx"; fi)
+# Who runs rapid-mlx: this user, or the copy in $(MODEL_USER) through sudo (it asks for your password).
+RUN_AS      := $(shell if command -v rapid-mlx >/dev/null 2>&1; then echo env; \
+	elif [ -n "$(MODEL_USER)" ] && id "$(MODEL_USER)" >/dev/null 2>&1; then echo "sudo -iu $(MODEL_USER) -- env"; fi)
+# Only make model-pull downloads. Everything else runs off the network: the Hub switches keep
+# rapid-mlx to the weights on disk, and the macOS sandbox refuses every connection that leaves
+# the computer, whatever the program tries. The kill switches ask; the sandbox enforces.
+# The bind/inbound rule lets the server listen; it did not stop a listen on 0.0.0.0, so
+# --host 127.0.0.1 is what keeps the server off the network.
+OFFLINE     := HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 sandbox-exec -p '(version 1)(allow default) \
+	(deny network*) (allow network* (remote ip "localhost:*")) \
+	(allow network-bind network-inbound (local ip "localhost:*"))'
+RAPID_MLX   := $(if $(RUN_AS),$(RUN_AS) $(MLX_ENV) $(OFFLINE) rapid-mlx)
 # One switch selects the model: a profile from models.toml. Plain make means the local model.
 # Without this default, a personal .env.local selects the model and nothing shows it.
 PROFILE     ?= local
@@ -25,19 +34,20 @@ endif
 MCP_PORT    := 8000
 LLM_PORT    := 9000
 RUN_DIR     := .run
-# Seconds that make up waits. The first start downloads the model weights (about 5 GB).
+# Seconds that make up waits for the model to load and the server to answer.
 STARTUP_TIMEOUT ?= 1800
 MODEL_URL   := http://localhost:$(LLM_PORT)/v1/models
 DESK_URL    := http://localhost:$(MCP_PORT)
 PROBE       := curl --connect-timeout 1 --max-time 2 -sf
 
 .DEFAULT_GOAL := help
-.PHONY: help up status down check-model model model-stop server chat inspect measure verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
+.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
 
 help:
 	@echo "Run: one terminal for each command. Ctrl+C stops it."
 	@echo "  make model     terminal 1: the local model on :$(LLM_PORT) (Apple silicon Mac), text only"
 	@echo "  make model TEXT_ONLY=   the same model with its image and audio encoders (multimodal path)"
+	@echo "  make model-pull  once, first: download the model (about 5 GB); the only step where rapid-mlx uses the network"
 	@echo "  make server    terminal 2: the pizza MCP server and the delivery desk on :$(MCP_PORT)"
 	@echo "  make chat      terminal 3: the chat; /quit or Ctrl+C to leave; CATCH=off RECEIPT=on as in make measure"
 	@echo "  make server PROFILE=haiku, then make chat PROFILE=haiku"
@@ -83,7 +93,12 @@ check-model:
 
 # Runs in the foreground. When rapid-mlx lives in $(MODEL_USER), sudo asks for your password once.
 model: check-model
-	$(RAPID_MLX) serve $(LLM_MODEL) --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS)
+	$(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS)
+
+# The one step with network: fetch the weights into the Hub cache, then exit. The offline
+# switches are set to 0 because a shell profile may export them.
+model-pull: check-model
+	$(RUN_AS) $(MLX_ENV) HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 rapid-mlx pull $(LLM_MODEL)
 
 model-stop:
 	@# [r] keeps the pattern from matching this recipe's own shell.
@@ -141,7 +156,7 @@ up:
 		$(MAKE) --no-print-directory check-model || exit 1; \
 		case "$(RAPID_MLX)" in sudo*) sudo -v || exit 1;; esac; \
 		echo "-> starting the local model on :$(LLM_PORT)"; \
-		nohup $(RAPID_MLX) serve $(LLM_MODEL) --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS) > $(RUN_DIR)/model.log 2>&1 & \
+		nohup $(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS) > $(RUN_DIR)/model.log 2>&1 & \
 		echo $$! > $(RUN_DIR)/model.pid; \
 	fi
 	@if [ -s $(RUN_DIR)/server.pid ]; then \
@@ -157,7 +172,7 @@ up:
 	@if [ "$(PROFILE)" != local ]; then \
 		echo "-> waiting for the pizza server. The $(PROFILE) model is hosted: nothing to start or download."; \
 	elif [ -s $(RUN_DIR)/model.pid ]; then \
-		echo "-> waiting. The first start downloads the model (about 5 GB). To follow it: tail -f $(RUN_DIR)/model.log"; \
+		echo "-> waiting for the model to load. To follow it: tail -f $(RUN_DIR)/model.log"; \
 	else echo "-> waiting for the pizza server."; fi; \
 	ready() { { [ "$(PROFILE)" != local ] || $(PROBE) $(MODEL_URL) >/dev/null; } \
 		&& $(PROBE) $(DESK_URL)/desk/snapshot >/dev/null; }; \

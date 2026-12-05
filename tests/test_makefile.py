@@ -20,6 +20,10 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
         "else touch model-started; fi\n"
     )
     binary.chmod(493)
+    # Stands in for the macOS sandbox: keeps the profile it was given, then runs the command.
+    sandbox = tmp_path / "sandbox-exec"
+    sandbox.write_text('#!/bin/sh\nprintf %s "$2" > sandbox-profile; shift 2; exec "$@"\n')
+    sandbox.chmod(493)
     result = subprocess.run(
         ["make", "model"],
         cwd=tmp_path,
@@ -31,6 +35,10 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
     assert (tmp_path / "model-started").exists() == (version == PINNED)
     if version == PINNED:
         assert result.returncode == 0, result.stderr
+        # The server runs with no route off the computer.
+        profile = (tmp_path / "sandbox-profile").read_text()
+        assert "(deny network*)" in profile
+        assert '(allow network* (remote ip "localhost:*"))' in profile
     else:
         assert result.returncode != 0
         assert f"uv tool install rapid-mlx=={PINNED}" in result.stderr
