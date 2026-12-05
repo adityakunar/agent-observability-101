@@ -66,10 +66,11 @@ Then start the chapter. `make up` starts the model and the server in the
 background and waits until both answer, so the chat cannot start too early:
 
 ```bash
-make up        # start both and wait; the first start downloads the model
-make status    # the model that the chat will use, and what answers on each port
+make model-pull # once: download the model, about 5 GB
+make up         # start both and wait
+make status     # the model that the chat will use, and what answers on each port
 make chat
-make down      # stop what make up started
+make down       # stop what make up started
 ```
 
 To watch each part work, give each one a terminal instead:
@@ -98,7 +99,8 @@ deliberate lockfile refresh. CI uses the same pins.
 > resolved by `uv tool install`.
 
 `make model` starts rapid-mlx with its telemetry, version check and chat web tools
-switched off. For more protection, run the model server as a second macOS user and
+switched off, inside the macOS sandbox with no route off the computer
+([SECURITY.md, section 3.5](SECURITY.md#35-tidbit-the-model-server-phones-home)). For more protection, run the model server as a second macOS user and
 keep your own files out of its reach: see [SECURITY.md, section 3.6](SECURITY.md#36-tidbit-a-second-user-is-the-cheapest-sandbox).
 The chat uses the server that listens on port 9000. If you did not start that server
 with `make model`, check its version and model yourself.
@@ -107,9 +109,10 @@ with `make model`, check its version and model yourself.
 port 9000, text only: it leaves out the image and audio encoders. On rapid-mlx
 1.1.0 that took memory at rest from 5.63 to 4.20 GB, one start each (see the
 [E4B deep-dish](deep-dish/gemma-4-e4b/#memory-one-flag-then-a-small-cache)).
-The first start downloads about 5.2 GB of
+`make model-pull` downloads about 5.2 GB of
 [4-bit Gemma weights](https://huggingface.co/mlx-community/gemma-4-e4b-it-4bit)
-and can take many minutes. Terminal 1 shows what the model server does. The first
+once, and can take many minutes. It is the only step that lets rapid-mlx use the network.
+Terminal 1 shows what the model server does. The first
 `make server` installs the locked dependencies, then serves MCP and the delivery
 desk on port 8000. The alias fixes the model and its
 quantization but not a Hub revision: record the weight revision next to the

@@ -15,7 +15,7 @@ action per step. That is on purpose: you may read it at 2 a.m. with a leaked key
 | Outbound traffic | The app sends the key only to a local model or to an allowlisted HTTPS host. |
 | Inbound traffic | The server listens on `127.0.0.1` only. It refuses requests from other websites. |
 | macOS sandbox | `make server-offline` and `make chat-offline` block all traffic that leaves the computer. |
-| Local model server | `make model` starts rapid-mlx with telemetry, version check and web tools off. Run it as a second macOS user (3.6). |
+| Local model server | `make model` starts rapid-mlx with telemetry, version check and web tools off, in the macOS sandbox with no route off the computer. Run it as a second macOS user (3.6). |
 | Leak scan | `make scan-secrets` scans the files and the git history with gitleaks. |
 | Dependency scan | `make audit` compares each locked package with known vulnerabilities. `make verify` runs it. |
 
@@ -201,7 +201,7 @@ macOS sandbox blocks all connections that leave the computer.
 
 Use this procedure with a local model:
 
-1. In terminal 1, type `make model`. The model runs outside the sandbox.
+1. In terminal 1, type `make model`. The model has its own network lock (3.5).
 2. In terminal 2, type `make server-offline`.
 3. In terminal 3, type `make chat-offline`.
 
@@ -254,17 +254,29 @@ DO_NOT_TRACK=1 RAPID_MLX_TELEMETRY=0 RAPID_MLX_DISABLE_VERSION_CHECK=1 RAPID_MLX
 To check: type `rapid-mlx telemetry status`. The output must show `Reporting: OFF`
 and the reason `kill_switch`. An environment variable wins over any saved consent.
 
-After the weights are on your disk, add the offline switches to your shell profile.
-Then a model start makes no network request at all:
+These switches are requests: the program agrees to respect them. So the Makefile also
+enforces. `make model-pull` downloads the weights once, and it is the only step with
+network. `make model` and `make up` then start rapid-mlx off the network in two layers:
+
+1. Request: `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1` keep it to the weights on disk.
+   Run `make model-pull` once before the first start.
+2. Enforce: it runs in the macOS sandbox, which allows connections to `localhost` only.
+   A connection that leaves the computer fails in the kernel, whatever the program or a
+   library in it tries.
+
+The sandbox guards the way out, not the way in. Under the same rule, a test server that
+listened on `0.0.0.0` accepted a connection from a phone on the same Wi-Fi. The model
+server listens on `127.0.0.1` because `make model` passes `--host 127.0.0.1`. To close
+the way in for every app, turn on the firewall's block-all:
+`sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setblockall on`. The phone then
+timed out, and `localhost` still answered.
+
+To check while a chat runs, list the connections of the process that listens on port 9000.
+Every address must be `127.0.0.1`. `sudo` also shows a server that runs as a second user:
 
 ```bash
-export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 RAPID_MLX_MODEL_MIRROR=""
+sudo lsof -nP -i -a -p "$(sudo lsof -t -iTCP:9000 -sTCP:LISTEN)"
 ```
-
-NOTE: These switches are requests. The program agrees to respect them. They are not
-enforcement. A firewall that asks before each new outbound connection, such as LuLu,
-is what blocks a connection. Block an alert from `python`, `uv` or `rapid-mlx` that
-you did not start, and anything that goes to posthog.
 
 NOTE: The model alias `gemma-4-e4b-4bit` does not pin a Hugging Face revision. If a
 measurement must be repeatable, record the revision of the weights with the software versions.
