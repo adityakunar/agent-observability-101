@@ -95,10 +95,18 @@ async def test_each_chat_has_its_own_cart_and_its_own_order():
                 "set_delivery_address",
                 {"session_id": session, "address": "Example Street 1, Testville"},
             )
-        mine = (await client.call_tool("confirm_order", {"session_id": "mine"})).data
+        mine = (
+            await client.call_tool(
+                "confirm_order", {"session_id": "mine", "customer_said_yes": True}
+            )
+        ).data
         # The order of one chat does not change the cart of a different chat.
         assert mine["grand_total"] == 16.98
         assert set(state.sessions) == {"other"} and len(state.orders) == 1
-        other = (await client.call_tool("confirm_order", {"session_id": "other"})).data
+        other = (
+            await client.call_tool(
+                "confirm_order", {"session_id": "other", "customer_said_yes": True}
+            )
+        ).data
         assert other["grand_total"] == 10.98 and other["order_id"] != mine["order_id"]
         assert {order.session_id for order in state.orders.values()} == {"mine", "other"}

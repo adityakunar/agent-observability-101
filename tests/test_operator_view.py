@@ -106,7 +106,11 @@ async def test_operator_quote_and_confirmed_order_match_saved_business_state():
         assert ready["check"] == "Ready to review" and ready["delivery_ready"]
         assert ready["grand_total"] == "€16.98" and ready["delivery_fee"] == "€1.99"
         assert ready["address"] == "Example Street 1, Testville"
-        confirmed = (await client.call_tool("confirm_order", {"session_id": "dinner"})).data
+        confirmed = (
+            await client.call_tool(
+                "confirm_order", {"session_id": "dinner", "customer_said_yes": True}
+            )
+        ).data
         final = get_operator_snapshot()
         assert not final["active_carts"]
         [order] = final["orders"]
