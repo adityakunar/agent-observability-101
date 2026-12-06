@@ -18,9 +18,15 @@ RUN_AS      := $(shell if command -v rapid-mlx >/dev/null 2>&1; then echo env; \
 # the computer, whatever the program tries. The kill switches ask; the sandbox enforces.
 # The bind/inbound rule lets the server listen; it did not stop a listen on 0.0.0.0, so
 # --host 127.0.0.1 is what keeps the server off the network.
-OFFLINE     := HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 sandbox-exec -p '(version 1)(allow default) \
+# rapid-mlx runs the server under a parent that restarts it after a crash. The two talk over
+# a Unix socket, a file rather than a network connection, in MLX_RUN in the home of the user
+# who runs rapid-mlx. The sandbox allows Unix sockets there and nowhere else, because other
+# Unix sockets lead to system services. TMPDIR tells rapid-mlx to put the socket there.
+MLX_RUN     := $(if $(findstring sudo,$(RUN_AS)),$(shell echo ~$(MODEL_USER)),$(HOME))/.rapid-mlx/run
+OFFLINE     := HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TMPDIR=$(MLX_RUN) sandbox-exec -p '(version 1)(allow default) \
 	(deny network*) (allow network* (remote ip "localhost:*")) \
-	(allow network-bind network-inbound (local ip "localhost:*"))'
+	(allow network-bind network-inbound (local ip "localhost:*")) \
+	(allow network* (local unix-socket (subpath "$(MLX_RUN)")) (remote unix-socket (subpath "$(MLX_RUN)")))'
 RAPID_MLX   := $(if $(RUN_AS),$(RUN_AS) $(MLX_ENV) $(OFFLINE) rapid-mlx)
 # Start a server that outlives the terminal: ignore the hang-up signal a closed terminal
 # sends, as nohup does, then become the server, so $! is the server's own pid. nohup itself
@@ -97,6 +103,7 @@ check-model:
 
 # Runs in the foreground. When rapid-mlx lives in $(MODEL_USER), sudo asks for your password once.
 model: check-model
+	@$(RUN_AS) mkdir -p -m 700 $(MLX_RUN)
 	$(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS)
 
 # The one step with network: fetch the weights into the Hub cache, then exit. The offline
@@ -160,6 +167,7 @@ up:
 		$(MAKE) --no-print-directory check-model || exit 1; \
 		case "$(RAPID_MLX)" in sudo*) sudo -v || exit 1;; esac; \
 		echo "-> starting the local model on :$(LLM_PORT)"; \
+		$(RUN_AS) mkdir -p -m 700 $(MLX_RUN); \
 		($(DETACH) $(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS)) > $(RUN_DIR)/model.log 2>&1 & \
 		echo $$! > $(RUN_DIR)/model.pid; \
 	fi

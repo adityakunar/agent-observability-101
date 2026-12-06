@@ -264,6 +264,46 @@ network. `make model` and `make up` then start rapid-mlx off the network in two 
    A connection that leaves the computer fails in the kernel, whatever the program or a
    library in it tries.
 
+The sandbox makes one exception. rapid-mlx runs the server under a parent process that
+restarts it after a crash, and the two talk over a Unix socket: a file, not a network
+connection. The sandbox allows Unix sockets in one folder only, `.rapid-mlx/run` in the
+home of the user who runs rapid-mlx. In a run without that rule, rapid-mlx logged
+`Control plane setup failed` and served without the parent, and after `kill -9` nothing
+answered for 60 seconds. With the rule, the server answered again 8 seconds after
+`kill -9`, and a socket in a folder outside `.rapid-mlx/run` was refused.
+
+Here is the whole profile that `make model` and `make up` pass to `sandbox-exec -p`, one
+rule per line. `RUN` stands for the `.rapid-mlx/run` folder:
+
+```lisp
+(version 1)
+(allow default)
+(deny network*)
+(allow network* (remote ip "localhost:*"))
+(allow network-bind network-inbound (local ip "localhost:*"))
+(allow network* (local unix-socket (subpath "RUN")) (remote unix-socket (subpath "RUN")))
+```
+
+| Rule | In plain words |
+|---|---|
+| `(version 1)` | The version of the profile language. It is always 1. |
+| `(allow default)` | Start from "everything allowed", so files, the GPU and the rest work as usual. |
+| `(deny network*)` | Then take away every network operation: connecting, listening and sending. |
+| `(allow network* (remote ip "localhost:*"))` | Give back connections to this computer, on any port. |
+| `(allow network-bind network-inbound (local ip "localhost:*"))` | Let the server open a port on this computer and accept connections to it. |
+| `(allow network* … unix-socket (subpath "RUN"))` | Let the parent and the server talk over socket files in `RUN`, and nowhere else. |
+
+Later rules make exceptions to earlier ones, so the network is closed by default and open
+only where a rule names this computer.
+
+Why it works: `sandbox-exec` asks the macOS kernel to attach the profile to its own
+process, then starts rapid-mlx in it. Every process that rapid-mlx starts inherits the
+profile, and no process can take it off itself. When any of them tries to connect, the
+kernel checks the profile before the connection exists. A connection to `1.1.1.1` fails
+at once, and curl exits with 7, "couldn't connect". The kill switches above ask; the
+sandbox enforces. A few lines are the whole lock, so it is also easy to review.
+Section 3.4 lists what Seatbelt cannot do.
+
 The sandbox guards the way out, not the way in. Under the same rule, a test server that
 listened on `0.0.0.0` accepted a connection from a phone on the same Wi-Fi. The model
 server listens on `127.0.0.1` because `make model` passes `--host 127.0.0.1`. To close
