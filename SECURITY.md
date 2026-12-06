@@ -264,6 +264,14 @@ network. `make model` and `make up` then start rapid-mlx off the network in two 
    A connection that leaves the computer fails in the kernel, whatever the program or a
    library in it tries.
 
+The sandbox makes one exception. rapid-mlx runs the server under a parent process that
+restarts it after a crash, and the two talk over a Unix socket: a file, not a network
+connection. The sandbox allows Unix sockets in one folder only, `.rapid-mlx/run` in the
+home of the user who runs rapid-mlx. In a run without that rule, rapid-mlx logged
+`Control plane setup failed` and served without the parent, and after `kill -9` nothing
+answered for 60 seconds. With the rule, the server answered again 8 seconds after
+`kill -9`, and a socket in a folder outside `.rapid-mlx/run` was refused.
+
 The sandbox guards the way out, not the way in. Under the same rule, a test server that
 listened on `0.0.0.0` accepted a connection from a phone on the same Wi-Fi. The model
 server listens on `127.0.0.1` because `make model` passes `--host 127.0.0.1`. To close

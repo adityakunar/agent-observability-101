@@ -27,7 +27,7 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
     result = subprocess.run(
         ["make", "model"],
         cwd=tmp_path,
-        env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"},
+        env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "HOME": str(tmp_path)},
         capture_output=True,
         text=True,
         timeout=10,
@@ -39,6 +39,10 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
         profile = (tmp_path / "sandbox-profile").read_text()
         assert "(deny network*)" in profile
         assert '(allow network* (remote ip "localhost:*"))' in profile
+        # Unix sockets only in the folder that holds rapid-mlx's restart socket.
+        run = tmp_path / ".rapid-mlx" / "run"
+        assert run.is_dir()
+        assert f'(local unix-socket (subpath "{run}"))' in profile
     else:
         assert result.returncode != 0
         assert f"uv tool install rapid-mlx=={PINNED}" in result.stderr
