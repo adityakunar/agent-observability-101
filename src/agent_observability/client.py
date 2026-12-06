@@ -43,6 +43,13 @@ def without_null(prop: dict[str, Any]) -> dict[str, Any]:
     return plain | options[0]
 
 
+def consent_option(consent: str) -> bool:
+    """CONSENT as make chat and make measure take it: on is the order lock (Agent.consent)."""
+    if consent not in ("on", "off"):
+        raise ValueError(f"CONSENT is on or off, not {consent!r}.")
+    return consent == "on"
+
+
 @dataclass
 class Turn:
     """The result of one customer message."""

@@ -1,9 +1,10 @@
 """Measure how often the agent does what the customer asks.
 
-    python -m agent_observability.measure run [SCENARIO] [CHATS] [CATCH] [RECEIPT] [TEMPERATURE]
+    python -m agent_observability.measure run [SCENARIO] [CHATS] [CATCH] [RECEIPT] [CONSENT] [TEMPERATURE]
         3 batches of CHATS chats (10); CATCH: the host's checks (catch.py), on (default:
         all), claim (the claim check only) or off; RECEIPT: on adds the shop's receipt to
-        each answer, off (default) does not
+        each answer, off (default) does not; CONSENT: on locks orders to the customer's
+        yes in code (client.py), off (default) leaves the approval to the prompt
     python -m agent_observability.measure read [DIR]    count again from the records in DIR
 
 Each chat of a scenario sends the same customer messages, from its page in customers/. Each
@@ -27,15 +28,15 @@ from fastmcp import Client
 
 from agent_observability import conditions as stamp
 from agent_observability.catch import Check, false_claim, host_options, open_request
-from agent_observability.client import Agent
+from agent_observability.client import Agent, consent_option
 from agent_observability.config import describe_model, llm_api_key, settings
 from agent_observability.events import by_turn
 from agent_observability.model import APIModel
 from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
-from agent_observability.pizza.prompt import PROMPT
+from agent_observability.pizza.prompt import prompt
 from agent_observability.pizza.state import DELIVERY_FEE
-from agent_observability.pizza.words import CHECKS, WORDS
+from agent_observability.pizza.words import CHECKS, WORDS, said_yes
 from agent_observability.record import Recorder, Step, load
 from agent_observability.utilities.resources import project_path
 
@@ -185,6 +186,7 @@ async def record(
     catch: str,
     host: tuple[tuple[Check, ...], bool],
     temperature: float | None,
+    consent: bool = False,
     batches: int = BATCHES,
     job: dict[str, str] | None = None,
 ) -> None:
@@ -206,6 +208,7 @@ async def record(
         "temperature": temperature,
         "catch": catch,
         "receipt": host[1],
+        "consent": consent,
         "scenario": name,
         "script": [e.says for e in scenario],
         # What served the model and which code ran: without them, two counts can't be compared.
@@ -226,10 +229,11 @@ async def record(
                     agent = Agent(
                         client,
                         model,
-                        PROMPT,
+                        prompt(consent),
                         recorder=Recorder(path, snapshot),
                         checks=host[0],
                         receipt=host[1],
+                        consent=said_yes if consent else None,
                     )
                     await agent.prepare()
                     for expectation in scenario:
@@ -248,9 +252,10 @@ def read_conditions(folder: Path) -> dict[str, Any]:
     conditions: dict[str, Any] = json.loads(path.read_text())
     catch = conditions.get("catch", "off")  # no "catch" before Chapter 4: no checks
     receipt = "on" if conditions.get("receipt") else "off"  # no receipt before Chapter 4
+    consent = "on" if conditions.get("consent") else "off"  # no order lock in older runs
     print(
         f"{conditions['model']}, temperature {conditions['temperature']},"
-        f" checks {catch}, receipt {receipt}"
+        f" checks {catch}, receipt {receipt}, consent {consent}"
     )
     print(f"server: {served_by(conditions)}; code: {code_of(conditions)}")
     return conditions
@@ -347,21 +352,22 @@ def report(folder: Path) -> None:
 
 
 def run(args: list[str]) -> Path:
-    """Record a run from the arguments: [SCENARIO] [CHATS] [CATCH] [RECEIPT] [TEMPERATURE]."""
-    if len(args) > 5:
+    """Record a run from the arguments: [SCENARIO] [CHATS] [CATCH] [RECEIPT] [CONSENT] [TEMPERATURE]."""
+    if len(args) > 6:
         raise SystemExit(__doc__)
-    # SCENARIO, CHATS, CATCH, RECEIPT, TEMPERATURE (the profile's)
-    defaults = ["order", "10", "on", "off", ""]
-    name, chats, catch, receipt, temperature = args + defaults[len(args) :]
+    # SCENARIO, CHATS, CATCH, RECEIPT, CONSENT, TEMPERATURE (the profile's)
+    defaults = ["order", "10", "on", "off", "off", ""]
+    name, chats, catch, receipt, consent, temperature = args + defaults[len(args) :]
     customer(name)  # an unknown customer or a key a page does not know stops here, before the model
     try:
         host = host_options(catch, receipt, CHECKS)
+        locked = consent_option(consent)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
     folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{name}"
     # A temperature here replaces the one of the profile, for this run only.
     sampling = float(temperature) if temperature else settings.llm_temperature
-    asyncio.run(record(folder, name, int(chats), catch, host, sampling))
+    asyncio.run(record(folder, name, int(chats), catch, host, sampling, locked))
     return folder
 
 
