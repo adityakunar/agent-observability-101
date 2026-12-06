@@ -18,10 +18,10 @@ import json
 
 from fastmcp import Client
 
-from agent_observability.chat import PROMPT
 from agent_observability.client import Agent
 from agent_observability.model import Reply, ToolCall
 from agent_observability.pizza import server, state
+from agent_observability.pizza.prompt import PROMPT
 
 CLAIM = "Our menu includes Sushi Pizza for €1.00."
 

@@ -1,0 +1,18 @@
+# The order lock: confirm_order needs the customer's yes, which the host reads from the
+# customer's own message, instead of the prompt's two approval lines. Every customer runs:
+# the prompt changes for all of them, so any of them can break. The approve customer is
+# the one where the lock should matter: "Okay, deliver it to ..." is not a yes.
+
+question = "Does the order lock in code keep every order approved, and what breaks without the prompt's approval lines?"
+chats = 10  # per batch
+
+[expect]  # the job stops before the first chat if the server says otherwise
+serving_path = "llm"
+rapid_mlx = "1.1.0"
+
+[before]
+consent = "off"
+temperature = 0.2
+
+[after]  # exactly one switch changes
+consent = "on"

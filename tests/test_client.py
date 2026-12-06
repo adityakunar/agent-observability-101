@@ -10,7 +10,7 @@ from agent_observability.client import CUE, Agent, without_null
 from agent_observability.model import ModelError, Reply, ToolCall
 from agent_observability.pizza import server, state
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
-from agent_observability.pizza.prompt import PROMPT
+from agent_observability.pizza.prompt import APPROVAL, PROMPT, prompt
 from agent_observability.pizza.words import said_yes
 from agent_observability.record import Recorder, load
 
@@ -110,7 +110,7 @@ async def test_with_the_lock_only_the_customers_yes_places_the_order(tmp_path):
     )
     async with Client(server.mcp) as client:
         recorder = Recorder(tmp_path / "chat.jsonl", snapshot)
-        agent = Agent(client, model, PROMPT, consent=said_yes, recorder=recorder)
+        agent = Agent(client, model, prompt(True), consent=said_yes, recorder=recorder)
         await agent.prepare()
         [confirm] = [t for t in agent.tools if t["function"]["name"] == "confirm_order"]
         assert "customer_said_yes" not in confirm["function"]["parameters"]["properties"]
@@ -181,6 +181,11 @@ def test_said_yes_reads_only_a_plain_yes():
         "OK what is the total",
     ):
         assert not said_yes(no), no
+
+
+def test_the_lock_takes_the_approval_lines_out_of_the_prompt():
+    assert prompt(False) == PROMPT and PROMPT.count(APPROVAL) == 1
+    assert "approval" not in prompt(True)
 
 
 @pytest.mark.parametrize("allowed_tools", [None, {"browse_menu"}])

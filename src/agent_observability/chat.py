@@ -1,7 +1,8 @@
 """Wire the configured model, MCP client and terminal into one conversation.
 
-python -m agent_observability.chat [CATCH] [RECEIPT]
-    CATCH: the host's checks, on (default), claim or off; RECEIPT: on or off (default)
+python -m agent_observability.chat [CATCH] [RECEIPT] [CONSENT]
+    CATCH: the host's checks, on (default), claim or off; RECEIPT: on or off (default);
+    CONSENT: the order lock, on or off (default)
 """
 
 import asyncio
@@ -14,13 +15,13 @@ import httpx2 as httpx
 from fastmcp import Client
 
 from agent_observability.catch import Check, host_options
-from agent_observability.client import Agent
+from agent_observability.client import Agent, consent_option
 from agent_observability.config import describe_model, llm_api_key, settings
 from agent_observability.keys import KeyExpiredError, KeyMissingError
 from agent_observability.model import APIModel
 from agent_observability.netpolicy import EgressDeniedError
-from agent_observability.pizza.prompt import PROMPT
-from agent_observability.pizza.words import CHECKS
+from agent_observability.pizza.prompt import prompt
+from agent_observability.pizza.words import CHECKS, said_yes
 from agent_observability.record import Recorder
 from agent_observability.terminal import Console
 
@@ -32,7 +33,7 @@ async def desk_snapshot() -> dict[str, Any]:
         return data
 
 
-async def run(checks: tuple[Check, ...], receipt: bool) -> None:
+async def run(checks: tuple[Check, ...], receipt: bool, consent: bool) -> None:
     # One record for each chat. .run/ is not in Git: a record holds the full conversation.
     record = Path(".run/records") / f"{datetime.now():%Y%m%d-%H%M%S}.jsonl"
     model = APIModel(
@@ -46,12 +47,13 @@ async def run(checks: tuple[Check, ...], receipt: bool) -> None:
             agent = Agent(
                 client,
                 model,
-                PROMPT,
+                prompt(consent),
                 max_tool_iterations=settings.max_tool_iterations,
                 max_tool_calls=settings.max_tool_calls,
                 recorder=Recorder(record, desk_snapshot),
                 checks=checks,
                 receipt=receipt,
+                consent=said_yes if consent else None,
             )
             await agent.prepare()
             print(describe_model())
@@ -77,13 +79,14 @@ async def run(checks: tuple[Check, ...], receipt: bool) -> None:
 
 
 def main() -> None:
-    args = sys.argv[1:] + ["on", "off"][len(sys.argv[1:]) :]
+    args = sys.argv[1:] + ["on", "off", "off"][len(sys.argv[1:]) :]
     try:
         checks, receipt = host_options(args[0], args[1], CHECKS)
+        consent = consent_option(args[2])
     except (ValueError, TypeError) as exc:
         raise SystemExit(f"{exc}\n{__doc__}") from exc
     try:
-        asyncio.run(run(checks, receipt))
+        asyncio.run(run(checks, receipt, consent))
     except KeyboardInterrupt:
         print("\nGoodbye.")
     except (KeyExpiredError, KeyMissingError, EgressDeniedError) as exc:
