@@ -5,7 +5,7 @@ uv run pytest tests/test_measure.py -v
 
 import pytest
 
-from agent_observability.measure import Expectation, customer, outcomes
+from agent_observability.measure import Expectation, customer, customer_of, outcomes
 
 ORDER = customer("order")
 ADDRESS = "Example Street 1, 1000 AB Testville"  # the made-up address on the customer pages
@@ -81,3 +81,11 @@ def test_a_typo_on_a_page_is_refused_not_ignored(tmp_path):
     (tmp_path / "text.toml").write_text('[[promise]]\nwhen = "Hi."\nthen = "added 1 × Coke"\n')
     with pytest.raises(SystemExit, match="then is not a list"):
         customer("text", tmp_path)
+
+
+def test_a_recount_names_a_page_edited_since_the_run(capsys):
+    sent = [e.says for e in ORDER]
+    assert customer_of({"scenario": "order", "script": sent}) == ORDER
+    assert capsys.readouterr().out == ""
+    customer_of({"scenario": "order", "script": ["A small Pepperoni.", *sent[1:]]})
+    assert "the customer page changed since this run" in capsys.readouterr().out
