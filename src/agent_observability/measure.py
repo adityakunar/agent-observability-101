@@ -299,10 +299,19 @@ def print_requests(batches: list[Path]) -> None:
     print("caught: the host asked again; open: the turn ended with the request not done.")
 
 
+def customer_of(conditions: dict[str, Any]) -> tuple[Expectation, ...]:
+    """The customer page of a saved run, with a warning when the chats sent other messages
+    than the page says today: the promises are judged against today's page."""
+    scenario = customer(conditions.get("scenario", "order"))
+    sent = conditions.get("script")  # runs from before Chapter 4 did not save it
+    if sent is not None and sent != [e.says for e in scenario]:
+        print("warning: the customer page changed since this run; its promises are today's")
+    return scenario
+
+
 def report(folder: Path) -> None:
     """Count done turns out of possible turns, per batch, and list the misses."""
-    conditions = read_conditions(folder)
-    scenario = customer(conditions.get("scenario", "order"))
+    scenario = customer_of(read_conditions(folder))
     batches = sorted(folder.glob("batch*"))
     table = [[[0, 0] for _ in batches] for _ in scenario]  # [done, possible]
     missed = []
