@@ -12,14 +12,15 @@ A customer has a personal BBQ Chicken in the cart and asks one more thing.
 The first sentence is true. The second is not: the cart still holds the BBQ
 Chicken. The customer is told they are safe, and they are not.
 
+If your agent takes actions through tools and then tells a person what it
+did, this chapter is for you. You get a receipt that your own record writes,
+and a check that sends a false claim back before the person reads it.
+
 [Chapter 3](chapter-3.md) counted this. It tried a prompt line and a new tool,
 and neither moved the count. This chapter stops asking the assistant to be
 honest. The shop already knows the truth: the cart is on its server, and the
 assistant cannot write to it except through tools. So the shop writes a
 receipt. The only question left is who reads it first.
-
-If your agent takes actions through tools and then tells a person what it
-did, this chapter is for you.
 
 What you take away:
 
@@ -27,9 +28,12 @@ What you take away:
   receipt. Show the receipt to the person, and show it to the agent first.
 - **One card:** six questions to put this into your own agent, in
   [The receipt card](#the-receipt-card).
-- **One file to copy:** [catch.py](src/agent_observability/catch.py).
-- **One number:** swaps done went from 6 of 30 to 27 of 30, and no customer
-  read a false claim without the truth next to it.
+- **Two files to copy:** [catch.py](src/agent_observability/catch.py), and
+  [pizza/words.py](src/agent_observability/pizza/words.py) as the start of
+  your own: your business's words and what its checks say back.
+- **One number:** with the assistant reading the receipt first, 23 to 29 of
+  30 swaps were done, against 6 to 14 of 30 with no receipt, over the first
+  run and its reruns.
 
 You need two words from Chapter 3. A **turn** is one customer message and the
 work until its answer. An **event** is a change in the business record (cart,
@@ -64,13 +68,13 @@ the answer with the record. If the answer reports an action and the turn made
 no event, it is a false claim:
 
 ```python
-def false_claim(answer: str, events: list[str]) -> bool:
+def false_claim(answer: str, events: list[str], words: Words) -> bool:
     """Whether the answer reports an action, and its turn made no business event."""
-    return not events and claims(answer)
+    return not events and claims(answer, words)
 ```
 
-`claims` looks for words that report a finished action: added, removed,
-swapped, updated, changed, and a few more. The words only point at a
+`claims` looks for the shop's words that report a finished action: added,
+removed, swapped, updated, changed, and a few more. The words only point at a
 sentence; the record decides. A false claim goes back to the assistant once,
 with the receipt in words it can act on:
 
@@ -94,19 +98,23 @@ line that forbade a swap. So the first row is not Chapter 3's tool row (4 of
 on its [multimodal path](deep-dish/gemma-4-e4b/#memory-one-flag-then-a-small-cache) (not recorded; the same install still picks it: `make model TEXT_ONLY=`),
 temperature 0.2, an M5 Pro with 24 GiB. Out of 30, per batch in brackets:
 
-| Who reads the receipt | Swap done | Customer read a false claim with nothing to correct it |
-|---|---|---|
-| Nobody | 6 (2, 2, 2) | 21 |
-| The customer | 13 (7, 3, 3) | 0 |
-| The assistant first | 23 (9, 8, 6) | 0 |
-| Both | 27 (10, 9, 8) | 0 |
+| Who reads the receipt | Swap done | Customer read a false claim with nothing to correct it | Swap done, rerun on the text-only path |
+|---|---|---|---|
+| Nobody | 6 (2, 2, 2) | 21 | 12 (6, 4, 2) and 14 (4, 3, 7) |
+| The customer | 13 (7, 3, 3) | 0 | 5 (2, 2, 1) and 9 (1, 4, 4) |
+| The assistant first | 23 (9, 8, 6) | 0 | 25 (9, 9, 7) |
+| Both | 27 (10, 9, 8) | 0 | 29 (10, 9, 10) |
+
+The last column ran in December on the text-only path that `make model` now
+starts, with the path and the commit recorded in each run's `conditions.json`.
 
 **The customer's receipt protects; it does not do the work.** No customer read
 a claim without the truth under it. But in 12 chats the customer read a claim like "I
 have removed the BBQ Chicken" right above "no change to your cart". The receipt
 comes after the answer, so in this two-message chat the assistant never reads a
-receipt that contradicts it. The rise from 6 to 13 is real in the record, but
-its batches spread from 3 to 7; read it as a hint (more in
+receipt that contradicts it. The rise from 6 to 13 did not hold: the reruns
+gave the customer's receipt 5 and 9, below 12 and 14 with no receipt. At 30
+chats a way, that gap is too small to call (more in
 [What this cannot do](#what-this-cannot-do)).
 
 **The assistant reading first does the work.** With the check, 17 false claims
@@ -117,7 +125,8 @@ every failed retry only talked.
 
 **Both did at least as well.** 15 claims were sent back and 13 became a swap.
 The gap to the assistant alone, 27 against 23, sits inside the spread of the
-batches, so we do not call it. The real step is from 6 to 23 or 27.
+batches, so we do not call it. The real step holds in the reruns: from 6 to
+14 with no receipt, to 23 to 29 with the assistant reading first.
 
 **Nothing broke for the other customers.** With both on, Chapter 3's other
 two scripted customers held: the `order` customer did all 150 turns and the `change` customer all 90, with no answer sent back.
@@ -167,9 +176,9 @@ swap. **Asked, not done.** A question says nothing false, so it gets no note,
 but it gets one chance to act. Its correction keeps the shop's rule that an
 order needs the customer's explicit yes. It also sends back honest
 questions: asking for the size and crust after "Add one Margherita" made no
-event, so it costs one model request before the question goes through. Adding it was
-one entry in
-[catch.py](src/agent_observability/catch.py); the host did not change:
+event, so it costs one model request before the question goes through. Adding a check
+is one entry in
+[pizza/words.py](src/agent_observability/pizza/words.py); the host did not change:
 
 ```python
 CHECKS = (CLAIM, REQUEST)  # in order: the first check that fails is the one that acts
@@ -209,7 +218,7 @@ practice replies, and the request words were chosen knowing the scripts. So
 only the second row is a real exam. The request check flagged all 5 honest
 questions; section 4 says what that costs. The marks are not in the
 repository, so these rows cannot be rerun by a command; the word list they
-test is in [catch.py](src/agent_observability/catch.py).
+test is in [pizza/words.py](src/agent_observability/pizza/words.py).
 
 The false alarms have causes you can read: a negation ("you have **not yet
 added** the Coke"), a future ("so the deal can be **applied**"), a fact ("I
@@ -222,8 +231,10 @@ small piles: the answers the gate flagged, and about 20 it did not.
 
 ## 6. Run it
 
-Start the model with `make model`, as in the
-[README](README.md#start-the-assistant-and-delivery-desk), then:
+Start the model as in the
+[README](README.md#start-the-assistant-and-delivery-desk): `make model` for the
+text-only path of the reruns, or `make model TEXT_ONLY=` for the multimodal
+path of the first run. Then:
 
 ```bash
 make measure SCENARIO=allergen CATCH=off               # nobody reads the receipt
@@ -247,12 +258,10 @@ customer read that nothing changed.
   the claim words. Re-run the exam when the model or the customers change.
 - **The receipt arrives after the answer.** It cannot stop a false claim in the
   turn it is made; only the assistant-first check can.
-- **One customer script, one small model, 30 chats a way.** Batches of the
-  same way differ by up to 4 swaps. One hint we did not test: the assistant
-  acted at its first try in 26 of 60 chats that had a receipt in the history
-  from the first message (7, 3, 3 and 6, 3, 4 per batch), and 16 of 60
-  without (2, 2, 2 and 7, 2, 1). The batches overlap, so it may be a receipt
-  teaching by example, or noise.
+- **One customer script, one small model, 30 chats a way.** The batches of
+  one run can agree while runs do not: the first run's batches were 2, 2, 2,
+  yet three runs gave 6, 12 and 14 of 30. Only a gap wider than that, like
+  the step to the assistant reading first, is a finding.
 
 ## The receipt card
 

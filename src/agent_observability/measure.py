@@ -35,6 +35,7 @@ from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import PROMPT
 from agent_observability.pizza.state import DELIVERY_FEE
+from agent_observability.pizza.words import CHECKS, WORDS
 from agent_observability.record import Recorder, Step, load
 from agent_observability.utilities.resources import project_path
 
@@ -89,13 +90,23 @@ def customer(name: str, folder: Path = CUSTOMERS) -> tuple[Expectation, ...]:
 
 
 def page_problems(promise: dict[str, Any]) -> list[str]:
-    """What keeps one [[promise]] from reading as a promise: unknown or missing keys."""
+    """What keeps one [[promise]] from reading as a promise: unknown, missing or misshapen keys."""
     given = promise.get("given", {})
-    problems = [f"unknown key {key}" for key in sorted(set(promise) - PAGE_KEYS)]
+    table = isinstance(given, dict)
+    problems = [] if table else ["given is not a table"]
+    given = given if table else {}
+    problems += [f"unknown key {key}" for key in sorted(set(promise) - PAGE_KEYS)]
+    problems += [f"unknown key given.{key}" for key in sorted(set(given) - GIVEN_KEYS)]
     problems += [f"missing {key}" for key in ("when", "then") if key not in promise]
-    if not isinstance(given, dict):
-        return [*problems, "given is not a table"]
-    return problems + [f"unknown key given.{key}" for key in sorted(set(given) - GIVEN_KEYS)]
+    # Text where a list belongs would be read letter by letter, and never hold.
+    lists = {
+        "then": promise.get("then", []),
+        "never": promise.get("never", []),
+        "given.cart": given.get("cart", []),
+    }
+    return problems + [
+        f"{key} is not a list" for key, value in lists.items() if not isinstance(value, list)
+    ]
 
 
 def possible(expectation: Expectation, before: dict[str, Any]) -> bool:
@@ -148,7 +159,7 @@ def false_claims(steps: list[Step]) -> tuple[int, int, int]:
         caught += "caught claim" in decisions
         answer = of_turn[-1]["model"]["text"] or ""
         told = "warned" in decisions or "receipt" in decisions
-        if false_claim(answer, events[turn]):
+        if false_claim(answer, events[turn], WORDS):
             warned += told
             unseen += not told
     return caught, warned, unseen
@@ -163,7 +174,7 @@ def open_requests(steps: list[Step]) -> tuple[int, int]:
         of_turn = [step for step in steps if step["turn"] == turn]
         caught += any(act["decision"] == "caught request" for s in of_turn for act in s["host"])
         answer = of_turn[-1]["model"]["text"] or ""
-        still += open_request(of_turn[0]["customer"], answer, events[turn])
+        still += open_request(of_turn[0]["customer"], answer, events[turn], WORDS)
     return caught, still
 
 
@@ -331,7 +342,7 @@ def run(args: list[str]) -> Path:
     name, chats, catch, receipt, temperature = args + defaults[len(args) :]
     customer(name)  # an unknown customer or a key a page does not know stops here, before the model
     try:
-        host = host_options(catch, receipt)
+        host = host_options(catch, receipt, CHECKS)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
     folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{name}"

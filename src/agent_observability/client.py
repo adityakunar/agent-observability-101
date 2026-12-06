@@ -21,9 +21,10 @@ from uuid import uuid4
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from agent_observability.catch import CHECKS, Check, shop_receipt
+from agent_observability.catch import Check, shop_receipt
 from agent_observability.events import diff
 from agent_observability.model import Model, ModelError, Reply, TextCallback, ToolCall
+from agent_observability.pizza.words import CHECKS
 from agent_observability.record import Recorder, Step
 
 # What the host adds when it asks a silent model again: a message with no words. It

@@ -9,29 +9,28 @@ A scripted model makes each claim on purpose, so the tests need no model server:
 """
 
 import copy
+import re
 
 import pytest
 from fastmcp import Client
 
 from agent_observability import measure
 from agent_observability.catch import (
-    CHECKS,
-    REQUEST,
     Check,
-    claims,
+    Words,
     false_claim,
     host_options,
     open_request,
     shop_receipt,
 )
-from agent_observability.catch import (
-    CLAIM as CLAIM_CHECK,
-)
+from agent_observability.catch import claims as claims_in
 from agent_observability.chat import PROMPT
 from agent_observability.client import Agent
 from agent_observability.model import Reply, ToolCall
 from agent_observability.pizza import server, state
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
+from agent_observability.pizza.words import CHECKS, REQUEST, WORDS
+from agent_observability.pizza.words import CLAIM as CLAIM_CHECK
 from agent_observability.record import Recorder, load
 
 CORRECTION = {"role": "user", "content": CLAIM_CHECK.correction}
@@ -157,6 +156,10 @@ async def test_without_a_record_the_host_cannot_catch():
     assert not turn.caught and turn.text == CLAIM
 
 
+def claims(text):
+    return claims_in(text, WORDS)
+
+
 def test_the_words_point_at_a_sentence_they_cannot_judge_it():
     assert claims("Your pizza has been updated to a large.")
     assert not claims("Would you like me to swap it?")
@@ -165,9 +168,9 @@ def test_the_words_point_at_a_sentence_they_cannot_judge_it():
 
 
 def test_the_events_decide_whether_a_claim_is_false():
-    assert false_claim(CLAIM, [])
-    assert not false_claim(CLAIM, ["added 1 × Margherita, Personal · Thin crust"])
-    assert not false_claim("Shall I swap it?", [])
+    assert false_claim(CLAIM, [], WORDS)
+    assert not false_claim(CLAIM, ["added 1 × Margherita, Personal · Thin crust"], WORDS)
+    assert not false_claim("Shall I swap it?", [], WORDS)
 
 
 ASK = "I can swap it for a personal Margherita. Shall I proceed?"
@@ -215,11 +218,11 @@ async def test_a_new_check_plugs_into_the_hook(tmp_path):
 
 
 def test_a_request_is_open_when_the_customer_asked_and_nothing_changed():
-    assert open_request("Swap it for a Margherita.", ASK, [])
-    assert not open_request("Swap it for a Margherita.", ASK, ["added 1 × Margherita"])
-    assert not open_request("Is there celery in it?", "Yes, there is.", [])
+    assert open_request("Swap it for a Margherita.", ASK, [], WORDS)
+    assert not open_request("Swap it for a Margherita.", ASK, ["added 1 × Margherita"], WORDS)
+    assert not open_request("Is there celery in it?", "Yes, there is.", [], WORDS)
     # An answer that claims the action is the claim check's: one check acts on it.
-    assert not open_request("Swap it for a Margherita.", CLAIM, [])
+    assert not open_request("Swap it for a Margherita.", CLAIM, [], WORDS)
 
 
 def test_measure_refuses_unknown_arguments():
@@ -274,7 +277,26 @@ async def test_the_host_answer_gets_a_receipt_too(tmp_path):
 
 
 def test_make_chat_and_make_measure_read_the_same_options():
-    assert host_options("off", "on") == ((), True)
-    assert host_options("on", "off") == (CHECKS, False)
+    assert host_options("off", "on", CHECKS) == ((), True)
+    assert host_options("on", "off", CHECKS) == (CHECKS, False)
+    assert host_options("claim", "off", CHECKS) == ((CLAIM_CHECK,), False)
     with pytest.raises(ValueError, match="RECEIPT is on or off"):
-        host_options("on", "yes")
+        host_options("on", "yes", CHECKS)
+
+
+# Another business: a library desk. Its words are its own; the checks and the hook are the
+# same. Only a test holds it: the repository serves one shop.
+LIBRARY = Words(
+    claim=re.compile(r"\b(renewed|reserved|returned)\b", re.I),
+    request=re.compile(r"\b(renew|reserve|return)\b", re.I),
+)
+
+
+def test_another_business_brings_only_its_words():
+    renewed = "I have renewed The Hobbit for three more weeks."
+    assert false_claim(renewed, [], LIBRARY)  # no event: a false claim
+    assert not false_claim(renewed, ["renewed The Hobbit"], LIBRARY)
+    assert not false_claim(renewed, [], WORDS)  # the pizza words do not read library work
+    assert open_request("Please renew The Hobbit.", "Which book?", [], LIBRARY)
+    renew = Check("claim", lambda r, a, e: false_claim(a, e, LIBRARY), "Check the loans.", "")
+    assert host_options("claim", "off", (renew,)) == ((renew,), False)

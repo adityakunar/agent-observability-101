@@ -344,6 +344,7 @@ src/agent_observability/
 ├── pizza/
 │   ├── domain.py        the records: menu items, carts, orders
 │   ├── state.py         carts and orders, in memory
+│   ├── words.py         the shop's words for the checks in catch.py, and what they say back
 │   ├── tools/           business actions: menu, items, deals, cart, delivery, orders
 │   ├── server.py        composes the tools and serves the delivery desk
 │   └── operator/        the Prefab delivery desk (app.py, routes.py and one file per tab)

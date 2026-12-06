@@ -77,3 +77,7 @@ def test_a_typo_on_a_page_is_refused_not_ignored(tmp_path):
         customer("short", tmp_path)
     with pytest.raises(SystemExit, match="nobody"):
         customer("nobody", tmp_path)
+    # One event as text, not a list: read letter by letter, it could never hold.
+    (tmp_path / "text.toml").write_text('[[promise]]\nwhen = "Hi."\nthen = "added 1 × Coke"\n')
+    with pytest.raises(SystemExit, match="then is not a list"):
+        customer("text", tmp_path)
