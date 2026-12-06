@@ -338,7 +338,7 @@ src/agent_observability/
 ├── inspector.py         reads a record and finds the step where layers disagree
 ├── events.py            the business events of each turn of a record (Chapter 3)
 ├── measure.py           scripted chats in batches: done of possible (make measure)
-├── compare.py           two saved runs side by side: uv run --locked python -m agent_observability.compare BEFORE AFTER
+├── compare.py           two saved runs side by side: better, worse or can't tell (make compare)
 ├── conditions.py        what served the model and which code ran, stamped beside each run
 ├── catch.py             the shop's receipt and the host's checks against the record (Chapter 4)
 ├── llm/                 the Model contract, the stream reader and the metrics of a request
