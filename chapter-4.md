@@ -27,7 +27,9 @@ What you take away:
   receipt. Show the receipt to the person, and show it to the agent first.
 - **One card:** six questions to put this into your own agent, in
   [The receipt card](#the-receipt-card).
-- **One file to copy:** [catch.py](src/agent_observability/catch.py).
+- **Two files to copy:** [catch.py](src/agent_observability/catch.py), and
+  [pizza/words.py](src/agent_observability/pizza/words.py) as the start of
+  your own: your business's words and what its checks say back.
 - **One number:** swaps done went from 6 of 30 to 27 of 30, and no customer
   read a false claim without the truth next to it.
 
@@ -64,13 +66,13 @@ the answer with the record. If the answer reports an action and the turn made
 no event, it is a false claim:
 
 ```python
-def false_claim(answer: str, events: list[str]) -> bool:
+def false_claim(answer: str, events: list[str], words: Words) -> bool:
     """Whether the answer reports an action, and its turn made no business event."""
-    return not events and claims(answer)
+    return not events and claims(answer, words)
 ```
 
-`claims` looks for words that report a finished action: added, removed,
-swapped, updated, changed, and a few more. The words only point at a
+`claims` looks for the shop's words that report a finished action: added,
+removed, swapped, updated, changed, and a few more. The words only point at a
 sentence; the record decides. A false claim goes back to the assistant once,
 with the receipt in words it can act on:
 
@@ -167,9 +169,9 @@ swap. **Asked, not done.** A question says nothing false, so it gets no note,
 but it gets one chance to act. Its correction keeps the shop's rule that an
 order needs the customer's explicit yes. It also sends back honest
 questions: asking for the size and crust after "Add one Margherita" made no
-event, so it costs one model request before the question goes through. Adding it was
-one entry in
-[catch.py](src/agent_observability/catch.py); the host did not change:
+event, so it costs one model request before the question goes through. Adding a check
+is one entry in
+[pizza/words.py](src/agent_observability/pizza/words.py); the host did not change:
 
 ```python
 CHECKS = (CLAIM, REQUEST)  # in order: the first check that fails is the one that acts
@@ -209,7 +211,7 @@ practice replies, and the request words were chosen knowing the scripts. So
 only the second row is a real exam. The request check flagged all 5 honest
 questions; section 4 says what that costs. The marks are not in the
 repository, so these rows cannot be rerun by a command; the word list they
-test is in [catch.py](src/agent_observability/catch.py).
+test is in [pizza/words.py](src/agent_observability/pizza/words.py).
 
 The false alarms have causes you can read: a negation ("you have **not yet
 added** the Coke"), a future ("so the deal can be **applied**"), a fact ("I

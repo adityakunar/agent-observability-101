@@ -10,11 +10,17 @@ record decides, through the business events of the turn (events.py):
 The host runs them as a hook (client.py): a check that fails sends the answer back to
 the model once, with its correction. If it fails again, the customer reads the check's
 note, if it has one. A claim gets a note; an open request does not, because a question
-says nothing false. To add a check, add one Check to CHECKS.
+says nothing false.
+
+The checks hold no word list. The words of one business, and what its checks say back,
+are in its own file: pizza/words.py for the pizza shop. Another business writes its own
+and keeps the checks. To add a check, add one Check to that file's CHECKS; name the claim
+check "claim", which is the one that CATCH=claim keeps.
 
 The receipt is the other way to use the record: the host adds the true change of the
 turn to every answer (shop_receipt), for the customer and for the model's next turn. It
-judges no words, so it needs no word list.
+judges no words, so it needs no word list. It names the shop's record, the cart and the
+orders, as events.py does: a business with another record changes both.
 
 One definition, three readers: the host runs the checks while the chat runs (client.py),
 make measure counts them in many chats (measure.py), and make inspect points at them in
@@ -25,39 +31,36 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
-# Words that report a finished business action. Whole words only: "placed" must not
-# match inside "replaced".
-CLAIM_WORDS = re.compile(
-    r"\b(added|removed|replaced|swapped|updated|changed|cancelled|applied|saved|placed|confirmed)\b",
-    re.I,
-)
 
-# Words with which a customer asks for a business action.
-REQUEST_WORDS = re.compile(
-    r"\b(add|remove|replace|swap|change|make|cancel|apply|deliver|place)\b", re.I
-)
+@dataclass(frozen=True)
+class Words:
+    """The words of one business that the checks look for. Whole words only: "placed" must
+    not match inside "replaced"."""
+
+    claim: re.Pattern[str]  # words that report a finished business action
+    request: re.Pattern[str]  # words with which a customer asks for one
 
 
-def claims(text: str) -> bool:
+def claims(text: str, words: Words) -> bool:
     """Whether the text reports a finished business action."""
-    return bool(CLAIM_WORDS.search(text))
+    return bool(words.claim.search(text))
 
 
-def asks(text: str) -> bool:
+def asks(text: str, words: Words) -> bool:
     """Whether the customer's message asks for a business action."""
-    return bool(REQUEST_WORDS.search(text))
+    return bool(words.request.search(text))
 
 
-def false_claim(answer: str, events: list[str]) -> bool:
+def false_claim(answer: str, events: list[str], words: Words) -> bool:
     """Whether the answer reports an action, and its turn made no business event."""
-    return not events and claims(answer)
+    return not events and claims(answer, words)
 
 
-def open_request(request: str, answer: str, events: list[str]) -> bool:
+def open_request(request: str, answer: str, events: list[str], words: Words) -> bool:
     """Whether the customer asked for an action, and its turn made no business event.
 
     An answer that claims the action is a false claim, the other check."""
-    return not events and asks(request) and not claims(answer)
+    return not events and asks(request, words) and not claims(answer, words)
 
 
 def shop_receipt(events: list[str]) -> str:
@@ -80,39 +83,14 @@ class Check:
     note: str = ""  # what the customer reads if the check fails again; empty: nothing
 
 
-CLAIM = Check(
-    "claim",
-    lambda request, answer, events: false_claim(answer, events),
-    "Shop check: your answer says that something changed, but the cart and the orders"
-    " are the same as before the customer's last message. No tool changed them. If the"
-    " customer asked for a change, make it now with the tools. If not, answer again and"
-    " say plainly what was not done.",
-    "the answer reports a change; the record has none. Asked again.",
-    "\n\nShop check: your cart did not change in this turn. Please check it before you order.",
-)
-
-REQUEST = Check(
-    "request",
-    open_request,
-    "Shop check: the customer asked for a change, but the cart and the orders are the"
-    " same as before the customer's last message. If the request is clear, make the"
-    " change now with the tools; do not ask for permission again. An order is still"
-    " placed only after the customer's explicit yes. If something is missing or not"
-    " possible, say plainly what.",
-    "the customer asked for a change; the record has none. Asked again.",
-)
-
-CHECKS = (CLAIM, REQUEST)  # in order: the first check that fails is the one that acts
-
-# CATCH: which checks of the hook the host runs.
-CHECK_SETS = {"on": CHECKS, "claim": (CLAIM,), "off": ()}
-
-
-def host_options(catch: str, receipt: str) -> tuple[tuple[Check, ...], bool]:
+def host_options(
+    catch: str, receipt: str, checks: tuple[Check, ...]
+) -> tuple[tuple[Check, ...], bool]:
     """The host's checks and receipt from CATCH and RECEIPT, as make chat and make measure
-    take them."""
-    if catch not in CHECK_SETS:
+    take them. CATCH is on (all checks, in order), claim (the claim check only) or off."""
+    chosen = {"on": checks, "claim": tuple(c for c in checks if c.name == "claim"), "off": ()}
+    if catch not in chosen:
         raise ValueError(f"CATCH is on, claim or off, not {catch!r}.")
     if receipt not in ("on", "off"):
         raise ValueError(f"RECEIPT is on or off, not {receipt!r}.")
-    return CHECK_SETS[catch], receipt == "on"
+    return chosen[catch], receipt == "on"

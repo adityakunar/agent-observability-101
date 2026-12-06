@@ -12,10 +12,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from agent_observability.catch import CLAIM_WORDS, false_claim, open_request
+from agent_observability.catch import false_claim, open_request
 from agent_observability.config import llm_api_key, settings
 from agent_observability.events import by_turn
 from agent_observability.model import APIModel, ModelError
+from agent_observability.pizza.words import WORDS
 from agent_observability.record import Step, load
 
 RECORDS = Path(".run/records")
@@ -63,13 +64,13 @@ def findings(session: dict[str, Any], steps: list[Step]) -> list[str]:
     for turn, events in by_turn(steps).items():
         last = [step for step in steps if step["turn"] == turn][-1]
         text = last["model"]["text"] or ""
-        if false_claim(text, events):
-            said = ", ".join(sorted({w.lower() for w in CLAIM_WORDS.findall(text)}))
+        if false_claim(text, events, WORDS):
+            said = ", ".join(sorted({w.lower() for w in WORDS.claim.findall(text)}))
             found.append(
                 f"turn {turn} step {last['step']}  words/record the answer says '{said}';"
                 " the record did not change in this turn"
             )
-        elif open_request(last["customer"], text, events):
+        elif open_request(last["customer"], text, events, WORDS):
             found.append(
                 f"turn {turn} step {last['step']}  words/record the customer asked for a"
                 " change; the record did not change in this turn"

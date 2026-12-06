@@ -7,13 +7,13 @@ A scripted model makes each fault on purpose, so the tests need no model server:
 
 from fastmcp import Client
 
-from agent_observability.catch import CHECKS
 from agent_observability.chat import PROMPT
 from agent_observability.client import Agent
 from agent_observability.inspector import changes, findings
 from agent_observability.model import Reply, ToolCall
 from agent_observability.pizza import server, state
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
+from agent_observability.pizza.words import CHECKS
 from agent_observability.record import Recorder, load
 
 BBQ = {"pizza_id": "bbq_chicken", "size": "personal", "crust": "thin"}

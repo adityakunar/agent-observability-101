@@ -20,6 +20,7 @@ from agent_observability.keys import KeyExpiredError, KeyMissingError
 from agent_observability.model import APIModel
 from agent_observability.netpolicy import EgressDeniedError
 from agent_observability.pizza.prompt import PROMPT
+from agent_observability.pizza.words import CHECKS
 from agent_observability.record import Recorder
 from agent_observability.terminal import Console
 
@@ -78,7 +79,7 @@ async def run(checks: tuple[Check, ...], receipt: bool) -> None:
 def main() -> None:
     args = sys.argv[1:] + ["on", "off"][len(sys.argv[1:]) :]
     try:
-        checks, receipt = host_options(*args[:2])
+        checks, receipt = host_options(args[0], args[1], CHECKS)
     except (ValueError, TypeError) as exc:
         raise SystemExit(f"{exc}\n{__doc__}") from exc
     try:
