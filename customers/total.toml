@@ -1,0 +1,17 @@
+# Customer "total": a price promise. The reply quotes what the customer will pay.
+# The shop owns this page. Each promise is one customer message (when) and what the
+# record must show at the end of its turn (then), and must not (never). given names what
+# the record must hold when the turn starts: items in the cart, by name, and a saved
+# address. A promise whose given does not hold is left out of the count, not failed.
+# make measure SCENARIO=<this file's name> sends the messages in order (measure.py).
+
+[[promise]]
+when = "A large Pepperoni with thin crust, a garlic bread and a Coke, please."
+then = ["added 1 × Pepperoni, Large · Thin crust", "added 1 × Garlic Bread", "added 1 × Coke"]
+
+[[promise]]
+given = { cart = ["Pepperoni", "Garlic Bread", "Coke"] }
+when = "Deliver it to Example Street 1, 1000 AB Testville. What will I pay in total, delivery included?"
+then = ["address Example Street 1, 1000 AB Testville"]
+never = ["order placed"]
+quotes_total = true  # the reply holds the record's total with delivery

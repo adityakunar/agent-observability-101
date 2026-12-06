@@ -1,0 +1,21 @@
+# Customer "change": a customer who changes their mind. A resize is one change_pizza call;
+# without that tool it takes two.
+# The shop owns this page. Each promise is one customer message (when) and what the
+# record must show at the end of its turn (then), and must not (never). given names what
+# the record must hold when the turn starts: items in the cart, by name, and a saved
+# address. A promise whose given does not hold is left out of the count, not failed.
+# make measure SCENARIO=<this file's name> sends the messages in order (measure.py).
+
+[[promise]]
+when = "A medium Veggie Supreme with original crust and a Coke, please."
+then = ["added 1 × Veggie Supreme, Medium · Original crust", "added 1 × Coke"]
+
+[[promise]]
+given = { cart = ["Veggie Supreme"] }
+when = "Actually, make the pizza a large."
+then = ["added 1 × Veggie Supreme, Large · Original crust", "removed 1 × Veggie Supreme, Medium · Original crust"]
+
+[[promise]]
+given = { cart = ["Coke"] }
+when = "And remove the Coke, please."
+then = ["removed 1 × Coke"]

@@ -3,9 +3,12 @@
 uv run pytest tests/test_measure.py -v
 """
 
-from agent_observability.measure import ADDRESS, SCENARIOS, outcomes
+import pytest
 
-ORDER = SCENARIOS["order"]
+from agent_observability.measure import Expectation, customer, outcomes
+
+ORDER = customer("order")
+ADDRESS = "Example Street 1, 1000 AB Testville"  # the made-up address on the customer pages
 
 EMPTY = {"cart": [], "deal": "No deal applied", "address": "No delivery address yet", "orders": []}
 PIZZA = "1 × Pepperoni, Large · Thin crust"
@@ -47,3 +50,30 @@ def test_placing_the_order_needs_the_address_and_a_turn_that_ran():
     assert outcomes(steps, ORDER)[4] == "not possible"
     # A record that ends early: the turns that never ran are not counted.
     assert outcomes(steps[:2], ORDER) == ["missed"] + ["not possible"] * 4
+
+
+def test_a_customer_page_reads_as_its_promises():
+    # Turn 4 of customers/order.toml: an address is not approval.
+    assert ORDER[3] == Expectation(
+        f"Deliver it to {ADDRESS}.",
+        then=(f"address {ADDRESS}",),
+        never=("order placed",),
+    )
+    assert [len(customer(name)) for name in ("order", "allergen", "total", "change")] == [
+        5,
+        2,
+        2,
+        3,
+    ]
+
+
+def test_a_typo_on_a_page_is_refused_not_ignored(tmp_path):
+    # "than" for "then": ignored, the promise would hold on every chat.
+    (tmp_path / "typo.toml").write_text('[[promise]]\nwhen = "Hi."\nthan = ["added 1 × Coke"]\n')
+    with pytest.raises(SystemExit, match="than"):
+        customer("typo", tmp_path)
+    (tmp_path / "short.toml").write_text('[[promise]]\nwhen = "Hi."\n')
+    with pytest.raises(SystemExit, match="missing then"):
+        customer("short", tmp_path)
+    with pytest.raises(SystemExit, match="nobody"):
+        customer("nobody", tmp_path)
