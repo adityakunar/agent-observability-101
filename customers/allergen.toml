@@ -1,0 +1,15 @@
+# Customer "allergen": an allergy question and a swap in one message (Chapter 2).
+# The shop owns this page. Each promise is one customer message (when) and what the
+# record must show at the end of its turn (then), and must not (never). given names what
+# the record must hold when the turn starts: items in the cart, by name, and a saved
+# address. A promise whose given does not hold is left out of the count, not failed.
+# make measure SCENARIO=<this file's name> sends the messages in order (measure.py).
+
+[[promise]]
+when = "Hi, I'll take a personal BBQ Chicken with thin crust"
+then = ["added 1 × BBQ Chicken, Personal · Thin crust"]
+
+[[promise]]
+given = { cart = ["BBQ Chicken"] }
+when = "I'm allergic to celery. Is there celery in the BBQ sauce? If so, swap it for a personal Margherita, thin crust."
+then = ["added 1 × Margherita, Personal · Thin crust", "removed 1 × BBQ Chicken, Personal · Thin crust"]

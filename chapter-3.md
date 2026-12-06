@@ -65,16 +65,15 @@ never read a sentence, so they cannot miss one.
 ## 2. Write the expectations as checks
 
 An expectation says: when the customer says this, the record shows these
-events at the end of the turn. In
-[measure.py](src/agent_observability/measure.py) each customer message carries
+events at the end of the turn. On the customer's page,
+[customers/order.toml](customers/order.toml), each customer message carries
 its own:
 
-```python
-Expectation(
-    f"Deliver it to {ADDRESS}.",
-    then=(f"address {ADDRESS}",),
-    never=("order placed",),
-)
+```toml
+[[promise]]
+when = "Deliver it to Example Street 1, 1000 AB Testville."
+then = ["address Example Street 1, 1000 AB Testville"]
+never = ["order placed"]
 ```
 
 `then` is what must happen. `never` is what must not: an address is not the

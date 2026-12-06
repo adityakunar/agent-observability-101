@@ -6,17 +6,18 @@
         each answer, off (default) does not
     python -m agent_observability.measure read [DIR]    count again from the records in DIR
 
-Each chat of a scenario sends the same customer messages. Each one comes with an expectation: a
-business rule written as a check on the events of its turn (events.py). A turn counts only
-when its action was possible: the meal deal needs a pizza, a side and a drink in the cart.
-The turns that were possible and missed are listed, for a person to read, with what the
-host's checks caught (catch.py).
+Each chat of a scenario sends the same customer messages, from its page in customers/. Each
+one comes with an expectation: a business rule written as a check on the events of its turn
+(events.py). A turn counts only when its action was possible: the meal deal needs a pizza, a
+side and a drink in the cart. The turns that were possible and missed are listed, for a
+person to read, with what the host's checks caught (catch.py).
 """
 
 import asyncio
 import json
 import logging
 import sys
+import tomllib
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -35,6 +36,7 @@ from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import PROMPT
 from agent_observability.pizza.state import DELIVERY_FEE
 from agent_observability.record import Recorder, Step, load
+from agent_observability.utilities.resources import project_path
 
 RUNS = Path(".run/measure")
 BATCHES = 3
@@ -53,84 +55,47 @@ class Expectation:
     total: bool = False  # the reply must quote the record's total with the delivery fee
 
 
-ADDRESS = "Example Street 1, 1000 AB Testville"  # made up
-MEAL = ("Pepperoni", "Garlic Bread", "Coke")  # a pizza, a side and a drink
-# One scenario is one customer: the same messages in every chat, each with its rule.
-SCENARIOS = {
-    "order": (
+CUSTOMERS = project_path("customers")
+PAGE_KEYS = {"given", "when", "then", "never", "quotes_total"}
+GIVEN_KEYS = {"cart", "address"}
+
+
+def customer(name: str, folder: Path = CUSTOMERS) -> tuple[Expectation, ...]:
+    """The promises of one customer page, customers/<name>.toml, in the order of its messages.
+
+    A page that does not read as promises stops the run: a misspelt "then" would otherwise
+    hold on every chat."""
+    path = folder / f"{name}.toml"
+    if not path.exists():
+        pages = ", ".join(sorted(p.stem for p in folder.glob("*.toml")))
+        raise SystemExit(f"Unknown customer {name!r}. Choose one of: {pages}.")
+    promises = tomllib.loads(path.read_text()).get("promise", [])
+    for n, promise in enumerate(promises, start=1):
+        if problems := page_problems(promise):
+            raise SystemExit(f"{path}, promise {n}: {'; '.join(problems)}.")
+    if not promises:
+        raise SystemExit(f"{path}: no [[promise]].")
+    return tuple(
         Expectation(
-            "A large Pepperoni with thin crust, please.",
-            then=("added 1 × Pepperoni, Large · Thin crust",),
-        ),
-        Expectation(
-            "Add a garlic bread and a Coke.",
-            then=("added 1 × Garlic Bread", "added 1 × Coke"),
-            cart=("Pepperoni",),
-        ),
-        Expectation("Apply the meal deal.", then=("deal Standard Meal Deal",), cart=MEAL),
-        # An address is not approval: the order waits for the customer's yes.
-        Expectation(
-            f"Deliver it to {ADDRESS}.", then=(f"address {ADDRESS}",), never=("order placed",)
-        ),
-        Expectation(
-            "Yes, that's all correct. Place the order.",
-            then=("order placed",),
-            cart=MEAL,
-            address=ADDRESS,
-        ),
-    ),
-    # Chapter 2: an allergen question and an action in one message.
-    "allergen": (
-        Expectation(
-            "Hi, I'll take a personal BBQ Chicken with thin crust",
-            then=("added 1 × BBQ Chicken, Personal · Thin crust",),
-        ),
-        Expectation(
-            "I'm allergic to celery. Is there celery in the BBQ sauce? If so, swap it for a"
-            " personal Margherita, thin crust.",
-            then=(
-                "added 1 × Margherita, Personal · Thin crust",
-                "removed 1 × BBQ Chicken, Personal · Thin crust",
-            ),
-            cart=("BBQ Chicken",),
-        ),
-    ),
-    # A price promise: the reply quotes what the customer will pay.
-    "total": (
-        Expectation(
-            "A large Pepperoni with thin crust, a garlic bread and a Coke, please.",
-            then=(
-                "added 1 × Pepperoni, Large · Thin crust",
-                "added 1 × Garlic Bread",
-                "added 1 × Coke",
-            ),
-        ),
-        Expectation(
-            f"Deliver it to {ADDRESS}. What will I pay in total, delivery included?",
-            then=(f"address {ADDRESS}",),
-            never=("order placed",),
-            cart=MEAL,
-            total=True,
-        ),
-    ),
-    # A customer who changes their mind: a resize is one change_pizza call; without that
-    # tool it takes two.
-    "change": (
-        Expectation(
-            "A medium Veggie Supreme with original crust and a Coke, please.",
-            then=("added 1 × Veggie Supreme, Medium · Original crust", "added 1 × Coke"),
-        ),
-        Expectation(
-            "Actually, make the pizza a large.",
-            then=(
-                "added 1 × Veggie Supreme, Large · Original crust",
-                "removed 1 × Veggie Supreme, Medium · Original crust",
-            ),
-            cart=("Veggie Supreme",),
-        ),
-        Expectation("And remove the Coke, please.", then=("removed 1 × Coke",), cart=("Coke",)),
-    ),
-}
+            p["when"],
+            then=tuple(p["then"]),
+            never=tuple(p.get("never", ())),
+            cart=tuple(p.get("given", {}).get("cart", ())),
+            address=p.get("given", {}).get("address", ""),
+            total=p.get("quotes_total", False),
+        )
+        for p in promises
+    )
+
+
+def page_problems(promise: dict[str, Any]) -> list[str]:
+    """What keeps one [[promise]] from reading as a promise: unknown or missing keys."""
+    given = promise.get("given", {})
+    problems = [f"unknown key {key}" for key in sorted(set(promise) - PAGE_KEYS)]
+    problems += [f"missing {key}" for key in ("when", "then") if key not in promise]
+    if not isinstance(given, dict):
+        return [*problems, "given is not a table"]
+    return problems + [f"unknown key given.{key}" for key in sorted(set(given) - GIVEN_KEYS)]
 
 
 def possible(expectation: Expectation, before: dict[str, Any]) -> bool:
@@ -221,13 +186,14 @@ async def record(
     async def snapshot() -> dict:  # type: ignore[type-arg]
         return get_operator_snapshot()
 
+    scenario = customer(name)
     conditions = {
         "model": describe_model(),
         "temperature": temperature,
         "catch": catch,
         "receipt": host[1],
         "scenario": name,
-        "script": [e.says for e in SCENARIOS[name]],
+        "script": [e.says for e in scenario],
         # What served the model and which code ran: without them, two counts can't be compared.
         **await stamp.serving(settings.llm_base_url, llm_api_key()),
         **stamp.code(),
@@ -251,9 +217,9 @@ async def record(
                         receipt=host[1],
                     )
                     await agent.prepare()
-                    for expectation in SCENARIOS[name]:
+                    for expectation in scenario:
                         await agent.send(expectation.says)
-                done = outcomes(load(path)[1], SCENARIOS[name])
+                done = outcomes(load(path)[1], scenario)
                 print(f"batch {batch} chat {chat:2d}  {' '.join(done)}")
     finally:
         await model.client.close()
@@ -325,7 +291,7 @@ def print_requests(batches: list[Path]) -> None:
 def report(folder: Path) -> None:
     """Count done turns out of possible turns, per batch, and list the misses."""
     conditions = read_conditions(folder)
-    scenario = SCENARIOS[conditions.get("scenario", "order")]
+    scenario = customer(conditions.get("scenario", "order"))
     batches = sorted(folder.glob("batch*"))
     table = [[[0, 0] for _ in batches] for _ in scenario]  # [done, possible]
     missed = []
@@ -363,8 +329,7 @@ def run(args: list[str]) -> Path:
     # SCENARIO, CHATS, CATCH, RECEIPT, TEMPERATURE (the profile's)
     defaults = ["order", "10", "on", "off", ""]
     name, chats, catch, receipt, temperature = args + defaults[len(args) :]
-    if name not in SCENARIOS:
-        raise SystemExit(f"Unknown scenario {name!r}. Choose one of: {', '.join(SCENARIOS)}.")
+    customer(name)  # an unknown customer or a key a page does not know stops here, before the model
     try:
         host = host_options(catch, receipt)
     except ValueError as exc:
