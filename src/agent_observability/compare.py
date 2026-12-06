@@ -1,18 +1,19 @@
-"""Compare two ways of running the same customer: is the change better, and what broke?
+"""Compare the two sides of one change for a customer: is it better, and what broke?
 
-    uv run --locked python -m agent_observability.compare BEFORE AFTER
+    make compare BEFORE=<run> AFTER=<run>
 
 BEFORE and AFTER are saved runs of make measure, each one folder or several joined by
 commas (their chats are pooled). For each promise of the customer page it prints both
 counts with their 95% interval, the gap with its 95% interval, and one word:
 
 - better / worse: the gap's interval does not reach zero
-- can't tell: it does; the line says about how many chats a way would settle it
+- can't tell: it does; the line says about how many chats per side would settle it
 - broke: a "never" event appeared in the AFTER runs. A never promise is also printed with
   the highest rate its count still allows: 0 of 30 does not prove 0%.
 
-Before any word, it names every condition that differs between the two ways
-(conditions.json), and each that differs inside one way. Exit code 1 means no
+Before any word, it names every condition that differs between the two sides
+(conditions.json), and each that differs inside one side. Runs that were not one job of
+make experiment carry a warning: a side can drift between runs. Exit code 1 means no
 pass: not one change, or a promise got worse or broke. So the command is a release check.
 """
 
@@ -51,7 +52,7 @@ def newcombe(k1: int, n1: int, k2: int, n2: int) -> tuple[float, float, float]:
 
 
 def chats_needed(p1: float, p2: float) -> int:
-    """About how many chats a way would call a gap this size, 4 times in 5."""
+    """About how many chats per side would call a gap this size, 4 times in 5."""
     if p1 == p2:
         return 0
     return math.ceil((Z + POWER) ** 2 * (p1 * (1 - p1) + p2 * (1 - p2)) / (p2 - p1) ** 2)
@@ -59,7 +60,7 @@ def chats_needed(p1: float, p2: float) -> int:
 
 @dataclass
 class Count:
-    """One promise in one way: turns done and possible, and possible turns with a never event."""
+    """One promise on one side: turns done and possible, and possible turns with a never event."""
 
     done: int = 0
     possible: int = 0
@@ -84,21 +85,25 @@ def count(folders: list[Path], scenario: tuple[Expectation, ...]) -> list[Count]
     return counts
 
 
+# The side a run of make experiment belongs to differs between the sides by design.
+FREE = {"side"}
+
+
 def conditions(folder: Path) -> dict[str, Any]:
     path = folder / "conditions.json"
     return json.loads(path.read_text()) if path.exists() else {}
 
 
 def differences(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> list[str]:
-    """Every condition that differs between the two ways, or inside one of them. A run from
+    """Every condition that differs between the two sides, or inside one of them. A run from
     before a condition was recorded differs too: nobody knows its value."""
     found = []
-    for name, way in (("before", before), ("after", after)):
-        for key in sorted(set().union(*way)):
-            values = {json.dumps(c.get(key)) for c in way}
+    for name, side in (("before", before), ("after", after)):
+        for key in sorted(set().union(*side) - FREE):
+            values = {json.dumps(c.get(key)) for c in side}
             if len(values) > 1:
                 found.append(f"inside {name}: {key} is {' and '.join(sorted(values))}")
-    for key in sorted(set().union(*before, *after)):
+    for key in sorted(set().union(*before, *after) - FREE):
         b, a = {json.dumps(c.get(key)) for c in before}, {json.dumps(c.get(key)) for c in after}
         if len(b) == len(a) == 1 and b != a:
             found.append(f"{key}: {b.pop()} before, {a.pop()} after")
@@ -116,7 +121,7 @@ def verdict(b: Count, a: Count) -> tuple[str, str]:
     if high < 0:
         return cell, "worse"
     needed = chats_needed(b.done / b.possible, a.done / a.possible)
-    return cell, f"can't tell: about {needed} chats a way" if needed else "no gap seen"
+    return cell, f"can't tell: about {needed} chats per side" if needed else "no gap seen"
 
 
 def rate(k: int, n: int) -> str:
@@ -125,10 +130,13 @@ def rate(k: int, n: int) -> str:
 
 
 def one_change(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool:
-    """Print what differs between the two ways; return whether it is exactly one thing."""
+    """Print what differs between the two sides; return whether it is exactly one thing."""
     differ = differences(*conds)
-    print("conditions that differ:" if differ else "conditions: the same in both ways")
+    print("conditions that differ:" if differ else "conditions: the same on both sides")
     print("".join(f"  {line}\n" for line in differ), end="")
+    jobs = {c.get("job") for c in conds[0] + conds[1]}
+    if len(jobs) != 1 or None in jobs:
+        print("not one job: a side can drift between runs, so read a gap with care")
     # Two changes give a gap two causes: count, but give no word.
     single = len(differ) == 1 and not differ[0].startswith("inside")
     if not single:

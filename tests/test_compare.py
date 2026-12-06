@@ -32,7 +32,7 @@ def test_a_gap_is_called_only_when_its_interval_misses_zero():
     assert verdict(Count(6, 30), Count(23, 30))[1] == "better"
     assert verdict(Count(26, 60), Count(14, 60))[1] == "worse"
     # Chapter 4's customer receipt: 6 to 13 of 30 looked real and reversed at 60.
-    assert verdict(Count(6, 30), Count(13, 30))[1] == "can't tell: about 59 chats a way"
+    assert verdict(Count(6, 30), Count(13, 30))[1] == "can't tell: about 59 chats per side"
     assert verdict(Count(30, 30), Count(30, 30))[1] == "no gap seen"
 
 

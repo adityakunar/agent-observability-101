@@ -338,7 +338,8 @@ src/agent_observability/
 ├── inspector.py         reads a record and finds the step where layers disagree
 ├── events.py            the business events of each turn of a record (Chapter 3)
 ├── measure.py           scripted chats in batches: done of possible (make measure)
-├── compare.py           two saved runs side by side: uv run --locked python -m agent_observability.compare BEFORE AFTER
+├── compare.py           two saved runs side by side: better, worse or can't tell (make compare)
+├── experiment.py        one change, both sides interleaved in one job, then compared (make experiment)
 ├── conditions.py        what served the model and which code ran, stamped beside each run
 ├── catch.py             the shop's receipt and the host's checks against the record (Chapter 4)
 ├── llm/                 the Model contract, the stream reader and the metrics of a request
@@ -359,7 +360,8 @@ only through tool results.
 
 The menu records, the desk styling and the screenshot are in [resources/](resources/).
 The scripted customers of `make measure` are pages in [customers/](customers/): each
-customer message, and what the record must and must not show after it.
+customer message, and what the record must and must not show after it. An experiment is a
+page in [experiments/](experiments/): the one switch it changes, and the customers to run.
 
 The offline tests use the real MCP tools and a model that answers from a script.
 They check the business rules and the rules of the host. They do not measure how

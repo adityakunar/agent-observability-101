@@ -185,8 +185,11 @@ async def record(
     catch: str,
     host: tuple[tuple[Check, ...], bool],
     temperature: float | None,
+    batches: int = BATCHES,
+    job: dict[str, str] | None = None,
 ) -> None:
-    """Record the chats with the configured model. The tools run in this process."""
+    """Record the chats with the configured model. The tools run in this process. A job of
+    make experiment (experiment.py) adds its id and the side the run belongs to."""
     model = APIModel(
         settings.llm_base_url,
         settings.llm_model,
@@ -208,6 +211,7 @@ async def record(
         # What served the model and which code ran: without them, two counts can't be compared.
         **await stamp.serving(settings.llm_base_url, llm_api_key()),
         **stamp.code(),
+        **(job or {}),
     }
     folder.mkdir(parents=True)
     (folder / "conditions.json").write_text(json.dumps(conditions, indent=1))
@@ -215,7 +219,7 @@ async def record(
     # record keeps it; the traceback that FastMCP also logs would bury the count.
     logging.getLogger("fastmcp").setLevel(logging.CRITICAL)
     try:
-        for batch in range(1, BATCHES + 1):
+        for batch in range(1, batches + 1):
             for chat in range(1, chats + 1):
                 path = folder / f"batch{batch}" / f"chat{chat:02d}.jsonl"
                 async with Client(server.mcp) as client:
