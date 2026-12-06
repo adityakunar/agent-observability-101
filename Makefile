@@ -51,7 +51,7 @@ DESK_URL    := http://localhost:$(MCP_PORT)
 PROBE       := curl --connect-timeout 1 --max-time 2 -sf
 
 .DEFAULT_GOAL := help
-.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure compare verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
+.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure experiment compare verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
 
 help:
 	@echo "Run: one terminal for each command. Ctrl+C stops it."
@@ -78,6 +78,7 @@ help:
 	@echo "  make measure RECEIPT=on  the shop's receipt after each answer (Chapter 4)"
 	@echo "  make measure RUN=.run/measure/<time>-<customer>   count a saved run again, no model needed"
 	@echo "Change one thing"
+	@echo "  make experiment CONFIG=experiments/catch.toml   both sides of one change in one job, then compared"
 	@echo "  make compare BEFORE=<run> AFTER=<run>   two saved runs side by side; several runs a side: join with commas"
 	@echo "Check"
 	@echo "  make verify    make check, then make audit"
@@ -151,6 +152,12 @@ RECEIPT  ?= off
 
 measure:
 	@$(UV) run --locked python -m agent_observability.measure $(if $(RUN),read $(RUN),run $(SCENARIO) $(CHATS) $(CATCH) $(RECEIPT) $(TEMPERATURE))
+
+# An experiment page: the same customers before and after one change, interleaved in one
+# job in $(RUN_DIR)/experiments/<time>-<page>/, then compared (needs the model).
+CONFIG ?=
+experiment:
+	@$(UV) run --locked python -m agent_observability.experiment $(CONFIG)
 
 # Two saved runs side by side, no model needed. BEFORE and AFTER: run folders, several
 # a side joined by commas.

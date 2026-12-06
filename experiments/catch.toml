@@ -1,0 +1,19 @@
+# One experiment: the same customers before and after one change, in one job.
+# make experiment CONFIG=experiments/catch.toml runs 3 batches of `chats` a side, sides
+# interleaved, then prints compare's table for each customer (experiment.py).
+
+question = "Does the host's check get the allergen swap done?"
+customers = ["allergen"]  # leave out to run every page in customers/
+chats = 10  # per batch
+
+[expect]  # the job stops before the first chat if the server says otherwise
+serving_path = "llm"
+rapid_mlx = "1.1.0"
+
+[before]  # switches as make measure takes them; a switch left out keeps make measure's default
+catch = "off"
+receipt = "off"
+temperature = 0.2
+
+[after]  # exactly one switch changes
+catch = "on"

@@ -1,0 +1,162 @@
+"""Run one experiment: the same customers before and after one change, in one job.
+
+    make experiment CONFIG=experiments/<name>.toml
+
+An experiment page names a question, the customers to run (all pages by default), the
+switches of the BEFORE side, and the one switch that the AFTER side changes. For each
+customer the job runs 3 batches a side, in the order before, after, after, before, before,
+after: a model that drifts during the job then drifts on both sides alike. Each batch is a
+make measure run with the job's id and its side in conditions.json; compare.py then sets
+the two sides of each customer side by side.
+
+Before the first chat the job checks the server against the page's [expect] and stops on
+code with uncommitted changes: a count that cannot say what produced it cannot be compared.
+"""
+
+import asyncio
+import sys
+import tomllib
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from agent_observability import conditions as stamp
+from agent_observability.catch import host_options
+from agent_observability.compare import compare
+from agent_observability.config import llm_api_key, settings
+from agent_observability.measure import CUSTOMERS, customer, record
+from agent_observability.pizza.words import CHECKS
+
+RUNS = Path(".run/experiments")
+ORDER = ("before", "after", "after", "before", "before", "after")  # 3 batches a side
+PAGE_KEYS = {"question", "customers", "chats", "expect", "before", "after"}
+SWITCHES = {"catch", "receipt", "temperature"}  # as make measure takes them
+EXPECT_KEYS = {"serving_path", "rapid_mlx", "prefix_cache", "kv_cache_dtype"}
+
+
+def page(path: Path) -> dict[str, Any]:
+    """Read an experiment page; stop on anything that would make it two changes, or none."""
+    if not path.exists():
+        raise SystemExit(f"No experiment page at {path}.")
+    p = tomllib.loads(path.read_text())
+    if problems := shape_problems(p):
+        raise SystemExit(f"{path}: {'; '.join(problems)}.")
+    before = {"catch": "on", "receipt": "off", "temperature": settings.llm_temperature}
+    before |= p.get("before", {})
+    after = before | p.get("after", {})
+    if problems := page_problems(p, before, after):
+        raise SystemExit(f"{path}: {'; '.join(problems)}.")
+    names = p.get("customers") or sorted(c.stem for c in CUSTOMERS.glob("*.toml"))
+    for name in names:
+        customer(name)  # an unknown customer stops here, before the model
+    return {**p, "customers": names, "chats": p.get("chats", 10), "sides": (before, after)}
+
+
+def shape_problems(p: dict[str, Any]) -> list[str]:
+    """Values of the wrong kind, found before the model rather than halfway through the job."""
+    problems = [
+        f"[{k}] is a table"
+        for k in ("expect", "before", "after")
+        if not isinstance(p.get(k, {}), dict)
+    ]
+    chats = p.get("chats", 10)
+    if not isinstance(chats, int) or isinstance(chats, bool) or chats < 1:
+        problems.append("chats is a whole number from 1")
+    names = p.get("customers", [])
+    if (
+        not isinstance(names, list)
+        or not all(isinstance(n, str) for n in names)
+        or len(set(names)) < len(names)
+    ):
+        problems.append("customers is a list of different customer names")
+    return problems
+
+
+def page_problems(p: dict[str, Any], before: dict[str, Any], after: dict[str, Any]) -> list[str]:
+    """Unknown keys, a missing question, and anything but exactly one changed switch."""
+    problems = [f"unknown key {k}" for k in sorted(set(p) - PAGE_KEYS)]
+    problems += [f"unknown switch {k}" for k in sorted(set(after) - SWITCHES)]
+    problems += [f"unknown expect.{k}" for k in sorted(set(p.get("expect", {})) - EXPECT_KEYS)]
+    if "question" not in p:
+        problems.append("missing question")
+    changed = [k for k in sorted(SWITCHES) if before.get(k) != after.get(k)]
+    if len(changed) != 1:
+        problems.append(f"[after] must change exactly one switch, not {len(changed)}")
+    return problems + [problem for side in (before, after) if (problem := side_problem(side))]
+
+
+def side_problem(switches: dict[str, Any]) -> str:
+    """What make measure would refuse in one side's switches, or nothing."""
+    try:
+        host_options(switches.get("catch", ""), switches.get("receipt", ""), CHECKS)
+    except ValueError as exc:
+        return str(exc).rstrip(".")
+    t = switches.get("temperature")
+    # None: the model profile leaves temperature out (a hosted model may reject one).
+    if t is not None and (isinstance(t, bool) or not isinstance(t, int | float) or not 0 <= t <= 2):
+        return "temperature is a number from 0 to 2, or left out"
+    return ""
+
+
+async def check_stamp(expect: dict[str, Any]) -> None:
+    """Stop before the first chat if the server or the code is not what the page expects."""
+    served = await stamp.serving(settings.llm_base_url, llm_api_key())
+    wrong = [
+        f"{k}: page {v!r}, server {served.get(k)!r}"
+        for k, v in expect.items()
+        if served.get(k) != v
+    ]
+    if stamp.code().get("uncommitted_changes"):
+        wrong.append(
+            "uncommitted changes: commit the code and the page, so the stamp names what ran"
+        )
+    if wrong:
+        raise SystemExit("Not started. " + "; ".join(wrong) + ".")
+
+
+async def run_job(folder: Path, experiment: dict[str, Any]) -> None:
+    """Record every customer's batches, sides interleaved."""
+    await check_stamp(experiment.get("expect", {}))
+    for name in experiment["customers"]:
+        for n, side in enumerate(ORDER, start=1):
+            switches = experiment["sides"][side == "after"]
+            host = host_options(switches["catch"], switches["receipt"], CHECKS)
+            print(f"{name}: batch {n} of {len(ORDER)}, {side}")
+            await record(
+                folder / name / f"{n}-{side}",
+                name,
+                experiment["chats"],
+                switches["catch"],
+                host,
+                switches["temperature"],
+                batches=1,
+                job={"job": folder.name, "side": side},
+            )
+
+
+def report(folder: Path) -> bool:
+    """Compare the two sides of each customer of a job; return whether all passed."""
+    ok = True
+    for name in sorted(p.name for p in folder.iterdir() if p.is_dir()):
+        runs = sorted((folder / name).iterdir())
+        print(f"\n== {name}")
+        ok &= compare(
+            [r for r in runs if r.name.endswith("before")],
+            [r for r in runs if r.name.endswith("after")],
+        )
+    return ok
+
+
+def main() -> None:
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
+    path = Path(sys.argv[1])
+    experiment = page(path)
+    folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{path.stem}"
+    print(f"{experiment['question']}\njob: {folder}")
+    asyncio.run(run_job(folder, experiment))
+    sys.exit(0 if report(folder) else 1)
+
+
+if __name__ == "__main__":
+    main()

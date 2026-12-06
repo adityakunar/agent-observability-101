@@ -1,0 +1,127 @@
+"""make experiment (experiment.py): one change, both sides in one job. No model needed:
+
+uv run pytest tests/test_experiment.py -v
+"""
+
+import json
+
+import pytest
+
+from agent_observability import experiment
+from agent_observability.experiment import ORDER, page, report, run_job
+
+PAGE = """
+question = "Does the check help?"
+customers = ["allergen"]
+[before]
+catch = "off"
+temperature = 0.2
+"""
+
+
+def write(tmp_path, text):
+    path = tmp_path / "page.toml"
+    path.write_text(text)
+    return path
+
+
+def test_the_example_page_changes_one_switch():
+    catch = page(experiment.Path("experiments/catch.toml"))
+    before, after = catch["sides"]
+    assert (before["catch"], after["catch"]) == ("off", "on")
+    assert {k for k in before if before[k] != after[k]} == {"catch"}
+
+
+@pytest.mark.parametrize(
+    ("after", "problem"),
+    [
+        ("", "exactly one switch, not 0"),
+        ('[after]\ncatch = "on"\nreceipt = "on"', "exactly one switch, not 2"),
+        ('[after]\ncatch = "off"', "exactly one switch, not 0"),  # the same value: no change
+        ("[after]\ntemprature = 1.0", "unknown switch temprature"),
+        ('[after]\ncatch = "yes"', "CATCH is on, claim or off"),
+        ('[after]\ncatch = "on"\n[expected]\nserving_path = "llm"', "unknown key expected"),
+        ('[after]\ntemperature = "0.2"', "temperature is a number from 0 to 2"),
+        ("[after]\ntemperature = 5.0", "temperature is a number from 0 to 2"),
+    ],
+)
+def test_a_page_that_is_not_one_change_is_refused(tmp_path, after, problem):
+    with pytest.raises(SystemExit, match=problem):
+        page(write(tmp_path, PAGE + after))
+
+
+@pytest.mark.parametrize(
+    ("text", "problem"),
+    [
+        ('chats = "ten"\n' + PAGE, "chats is a whole number"),
+        ("chats = 0\n" + PAGE, "chats is a whole number"),
+        (PAGE.replace('["allergen"]', '["allergen", "allergen"]'), "list of different customer"),
+        (PAGE.replace('["allergen"]', '"allergen"'), "list of different customer"),
+        ('before = "x"\nquestion = "?"\n[after]\ncatch = "off"', r"\[before\] is a table"),
+    ],
+)
+def test_values_of_the_wrong_kind_are_refused_before_the_model(tmp_path, text, problem):
+    with pytest.raises(SystemExit, match=problem):
+        page(write(tmp_path, text))
+
+
+def test_a_profile_without_temperature_runs_without_one(tmp_path, monkeypatch):
+    monkeypatch.setattr(experiment.settings, "llm_temperature", None)
+    sides = page(write(tmp_path, PAGE.replace("temperature = 0.2", "") + '[after]\ncatch = "on"'))[
+        "sides"
+    ]
+    assert sides[0]["temperature"] is sides[1]["temperature"] is None
+
+
+def test_a_page_needs_a_question_and_known_customers(tmp_path):
+    with pytest.raises(SystemExit, match="missing question"):
+        page(write(tmp_path, '[after]\ncatch = "off"'))
+    with pytest.raises(SystemExit, match="nobody"):
+        page(write(tmp_path, PAGE.replace("allergen", "nobody") + '[after]\ncatch = "on"'))
+
+
+async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkeypatch, capsys):
+    calls = []
+
+    async def no_stamp(expect):
+        pass
+
+    async def fake_record(folder, name, chats, catch, host, temperature, batches, job):
+        calls.append((folder.name, catch, batches))
+        # The record a run leaves: its conditions, and a chat that did the swap or did not.
+        folder.mkdir(parents=True)
+        conditions = {"scenario": name, "catch": catch, "temperature": temperature, **job}
+        (folder / "conditions.json").write_text(json.dumps(conditions))
+        (folder / "batch1").mkdir()
+        cart = ["1 × Margherita, Personal · Thin crust"] if catch == "on" else []
+        bbq = ["1 × BBQ Chicken, Personal · Thin crust"]
+        steps = [
+            {
+                "turn": 1,
+                "record": {"before": record(), "after": record(bbq)},
+                "model": {"text": ""},
+            },
+            {
+                "turn": 2,
+                "record": {"before": record(bbq), "after": record(cart)},
+                "model": {"text": ""},
+            },
+        ]
+        for n in range(chats):
+            lines = [{"kind": "session"}, *steps]
+            (folder / "batch1" / f"chat{n:02d}.jsonl").write_text("\n".join(map(json.dumps, lines)))
+
+    def record(cart=()):
+        return {"cart": list(cart), "deal": "", "address": "", "orders": []}
+
+    monkeypatch.setattr(experiment, "check_stamp", no_stamp)
+    monkeypatch.setattr(experiment, "record", fake_record)
+    job = tmp_path / "job"
+    await run_job(job, page(experiment.Path("experiments/catch.toml")))
+    assert [c[0] for c in calls] == [f"{n}-{side}" for n, side in enumerate(ORDER, start=1)]
+    assert [c[1] for c in calls] == ["on" if side == "after" else "off" for side in ORDER]
+    assert {c[2] for c in calls} == {1}
+    assert report(job)  # one change, the swap went from 0 to 30 of 30
+    out = capsys.readouterr().out
+    assert 'catch: "off" before, "on" after' in out and "not one job" not in out
+    assert "0/30 (0-11%)    30/30 (89-100%)" in out

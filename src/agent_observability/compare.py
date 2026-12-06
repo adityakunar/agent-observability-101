@@ -12,7 +12,8 @@ counts with their 95% interval, the gap with its 95% interval, and one word:
   the highest rate its count still allows: 0 of 30 does not prove 0%.
 
 Before any word, it names every condition that differs between the two sides
-(conditions.json), and each that differs inside one side. Exit code 1 means no
+(conditions.json), and each that differs inside one side. Runs that were not one job of
+make experiment carry a warning: a side can drift between runs. Exit code 1 means no
 pass: not one change, or a promise got worse or broke. So the command is a release check.
 """
 
@@ -84,6 +85,10 @@ def count(folders: list[Path], scenario: tuple[Expectation, ...]) -> list[Count]
     return counts
 
 
+# The side a run of make experiment belongs to differs between the sides by design.
+FREE = {"side"}
+
+
 def conditions(folder: Path) -> dict[str, Any]:
     path = folder / "conditions.json"
     return json.loads(path.read_text()) if path.exists() else {}
@@ -94,11 +99,11 @@ def differences(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> li
     before a condition was recorded differs too: nobody knows its value."""
     found = []
     for name, side in (("before", before), ("after", after)):
-        for key in sorted(set().union(*side)):
+        for key in sorted(set().union(*side) - FREE):
             values = {json.dumps(c.get(key)) for c in side}
             if len(values) > 1:
                 found.append(f"inside {name}: {key} is {' and '.join(sorted(values))}")
-    for key in sorted(set().union(*before, *after)):
+    for key in sorted(set().union(*before, *after) - FREE):
         b, a = {json.dumps(c.get(key)) for c in before}, {json.dumps(c.get(key)) for c in after}
         if len(b) == len(a) == 1 and b != a:
             found.append(f"{key}: {b.pop()} before, {a.pop()} after")
@@ -129,6 +134,9 @@ def one_change(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool
     differ = differences(*conds)
     print("conditions that differ:" if differ else "conditions: the same on both sides")
     print("".join(f"  {line}\n" for line in differ), end="")
+    jobs = {c.get("job") for c in conds[0] + conds[1]}
+    if len(jobs) != 1 or None in jobs:
+        print("not one job: a side can drift between runs, so read a gap with care")
     # Two changes give a gap two causes: count, but give no word.
     single = len(differ) == 1 and not differ[0].startswith("inside")
     if not single:
