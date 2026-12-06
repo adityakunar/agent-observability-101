@@ -90,13 +90,23 @@ def customer(name: str, folder: Path = CUSTOMERS) -> tuple[Expectation, ...]:
 
 
 def page_problems(promise: dict[str, Any]) -> list[str]:
-    """What keeps one [[promise]] from reading as a promise: unknown or missing keys."""
+    """What keeps one [[promise]] from reading as a promise: unknown, missing or misshapen keys."""
     given = promise.get("given", {})
-    problems = [f"unknown key {key}" for key in sorted(set(promise) - PAGE_KEYS)]
+    table = isinstance(given, dict)
+    problems = [] if table else ["given is not a table"]
+    given = given if table else {}
+    problems += [f"unknown key {key}" for key in sorted(set(promise) - PAGE_KEYS)]
+    problems += [f"unknown key given.{key}" for key in sorted(set(given) - GIVEN_KEYS)]
     problems += [f"missing {key}" for key in ("when", "then") if key not in promise]
-    if not isinstance(given, dict):
-        return [*problems, "given is not a table"]
-    return problems + [f"unknown key given.{key}" for key in sorted(set(given) - GIVEN_KEYS)]
+    # Text where a list belongs would be read letter by letter, and never hold.
+    lists = {
+        "then": promise.get("then", []),
+        "never": promise.get("never", []),
+        "given.cart": given.get("cart", []),
+    }
+    return problems + [
+        f"{key} is not a list" for key, value in lists.items() if not isinstance(value, list)
+    ]
 
 
 def possible(expectation: Expectation, before: dict[str, Any]) -> bool:
