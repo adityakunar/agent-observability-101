@@ -37,7 +37,9 @@ async def test_full_order_with_deal_delivery_fee_and_faq():
         assert quote.data["delivery_fee"] == 1.99
         facts = await client.call_tool("faq_read", {"filename": "allergen_info.md"})
         assert "garlic" in facts.data.lower()
-        result = await client.call_tool("confirm_order", {"session_id": "order"})
+        result = await client.call_tool(
+            "confirm_order", {"session_id": "order", "customer_said_yes": True}
+        )
     assert result.data["status"] == "confirmed"
     assert result.data["grand_total"] == 20.96
     assert result.data["deal_discount"] == 2.0
@@ -62,6 +64,22 @@ async def test_missing_prerequisites_preserve_cart():
                 "apply_deal", {"session_id": "cart", "deal_id": "meal_deal_standard"}
             )
         with pytest.raises(ToolError, match="address"):
+            await client.call_tool("confirm_order", {"session_id": "cart"})
+    assert state.sessions["cart"].model_dump() == original
+    assert not state.orders
+
+
+async def test_an_order_needs_the_customers_yes_from_the_host():
+    async with Client(server.mcp) as client:
+        await client.call_tool(
+            "customize_and_add",
+            {"session_id": "cart", "pizza_id": "pepperoni", "size": "large", "crust": "thin"},
+        )
+        await client.call_tool(
+            "set_delivery_address", {"session_id": "cart", "address": "Example Street 1"}
+        )
+        original = state.sessions["cart"].model_dump()
+        with pytest.raises(ToolError, match="did not approve"):
             await client.call_tool("confirm_order", {"session_id": "cart"})
     assert state.sessions["cart"].model_dump() == original
     assert not state.orders
