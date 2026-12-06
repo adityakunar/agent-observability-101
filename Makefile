@@ -22,6 +22,10 @@ OFFLINE     := HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 sandbox-exec -p '(version
 	(deny network*) (allow network* (remote ip "localhost:*")) \
 	(allow network-bind network-inbound (local ip "localhost:*"))'
 RAPID_MLX   := $(if $(RUN_AS),$(RUN_AS) $(MLX_ENV) $(OFFLINE) rapid-mlx)
+# Start a server that outlives the terminal: ignore the hang-up signal a closed terminal
+# sends, as nohup does, then become the server, so $! is the server's own pid. nohup itself
+# stops where macOS has no console to detach from, such as a Claude Code sandbox.
+DETACH      := trap '' HUP; exec
 # One switch selects the model: a profile from models.toml. Plain make means the local model.
 # Without this default, a personal .env.local selects the model and nothing shows it.
 PROFILE     ?= local
@@ -156,7 +160,7 @@ up:
 		$(MAKE) --no-print-directory check-model || exit 1; \
 		case "$(RAPID_MLX)" in sudo*) sudo -v || exit 1;; esac; \
 		echo "-> starting the local model on :$(LLM_PORT)"; \
-		nohup $(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS) > $(RUN_DIR)/model.log 2>&1 & \
+		($(DETACH) $(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS)) > $(RUN_DIR)/model.log 2>&1 & \
 		echo $$! > $(RUN_DIR)/model.pid; \
 	fi
 	@if [ -s $(RUN_DIR)/server.pid ]; then \
@@ -166,7 +170,7 @@ up:
 		echo "   to test this folder, stop that server and run make up again."; \
 	else \
 		echo "-> starting the pizza server on :$(MCP_PORT)"; \
-		nohup $(UV) run --locked python -m agent_observability.pizza.server > $(RUN_DIR)/server.log 2>&1 & \
+		($(DETACH) $(UV) run --locked python -m agent_observability.pizza.server) > $(RUN_DIR)/server.log 2>&1 & \
 		echo $$! > $(RUN_DIR)/server.pid; \
 	fi
 	@if [ "$(PROFILE)" != local ]; then \
