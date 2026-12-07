@@ -24,11 +24,11 @@ from agent_observability.catch import (
     shop_receipt,
 )
 from agent_observability.catch import claims as claims_in
-from agent_observability.chat import PROMPT
 from agent_observability.client import Agent
 from agent_observability.model import Reply, ToolCall
 from agent_observability.pizza import server, state
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
+from agent_observability.pizza.prompt import PROMPT
 from agent_observability.pizza.words import CHECKS, REQUEST, WORDS
 from agent_observability.pizza.words import CLAIM as CLAIM_CHECK
 from agent_observability.record import Recorder, load

@@ -43,6 +43,13 @@ def without_null(prop: dict[str, Any]) -> dict[str, Any]:
     return plain | options[0]
 
 
+def consent_option(consent: str) -> bool:
+    """CONSENT as make chat and make measure take it: on is the order lock (Agent.consent)."""
+    if consent not in ("on", "off"):
+        raise ValueError(f"CONSENT is on or off, not {consent!r}.")
+    return consent == "on"
+
+
 @dataclass
 class Turn:
     """The result of one customer message."""
@@ -76,6 +83,7 @@ class Agent:
         recorder: Recorder | None = None,
         checks: tuple[Check, ...] = CHECKS,
         receipt: bool = False,
+        consent: Callable[[str], bool] | None = None,
     ) -> None:
         if max_tool_iterations < 1 or max_tool_calls < 1:
             raise ValueError("Model-step and tool-call budgets must be positive.")
@@ -88,27 +96,28 @@ class Agent:
         self.max_tool_calls = max_tool_calls  # tool calls for each customer message
         self.checks = checks  # the hook: rules for each answer, before the customer reads it
         self.receipt = receipt  # add the shop's receipt, the turn's true change, to each answer
+        # The order lock: whether the customer's message approves the order (said_yes in
+        # pizza/words.py). With none, the host vouches for every order, and the prompt
+        # asks the model to get the approval.
+        self.consent = consent
         self.messages: list[dict[str, Any]] = [{"role": "system", "content": prompt}]
         self.tools: list[dict[str, Any]] = []  # the catalog in the shape of the model API
         self.available: dict[str, dict[str, Any]] = {}  # the same catalog, by tool name
         self.session_tools: set[str] = set()  # tools that need the session ID
+        self.yes_tools: set[str] = set()  # tools that need the customer's yes
         self.mutation_tools: set[str] = set()  # tools that can change business records
 
     async def prepare(self) -> None:
         """Read the server's tool list and build the catalog that the model sees."""
         self.available.clear()
         self.session_tools.clear()
+        self.yes_tools.clear()
         self.mutation_tools.clear()
         for tool in await self.client.list_tools():
             if self.allowed_tools is not None and tool.name not in self.allowed_tools:
                 continue  # the caller limited this agent to a subset of the tools
             schema = copy.deepcopy(tool.input_schema)
-            # The host owns the session ID. Remove the parameter from the schema, so the
-            # model cannot select the cart of a different chat.
-            if "session_id" in schema.get("properties", {}):
-                self.session_tools.add(tool.name)
-                schema["properties"].pop("session_id")
-                schema["required"] = [k for k in schema.get("required", []) if k != "session_id"]
+            self._take_host_arguments(tool.name, schema)
             # A chat template has no way to write "X or nothing" (Python's `X | None`), and
             # drops X with its allowed values. An optional setting can be left out, so the
             # model gets plain X. Only top-level settings: our tools nest none.
@@ -129,6 +138,19 @@ class Agent:
         self.recorder.start(
             self.session_id, tools=self.tools, business_tools=sorted(self.mutation_tools)
         )
+
+    def _take_host_arguments(self, tool: str, schema: dict[str, Any]) -> None:
+        """The host owns the session ID and the customer's yes. Remove them from the schema,
+        so the model cannot select the cart of a different chat or approve an order for the
+        customer."""
+        for name, owned in (
+            ("session_id", self.session_tools),
+            ("customer_said_yes", self.yes_tools),
+        ):
+            if name in schema.get("properties", {}):
+                owned.add(tool)
+                schema["properties"].pop(name)
+                schema["required"] = [k for k in schema.get("required", []) if k != name]
 
     async def send(
         self,
@@ -368,6 +390,7 @@ class Agent:
         properties = schema.get("properties", {})
         normalized = dict(arguments)
         normalized.pop("session_id", None)  # the host adds the session ID in _dispatch
+        normalized.pop("customer_said_yes", None)  # and the customer's yes (_yes)
         for key, parameter in properties.items():
             if key not in normalized and "default" in parameter:
                 normalized[key] = parameter["default"]
@@ -414,6 +437,9 @@ class Agent:
             # The same tool with the same arguments is the same action.
             fingerprint = json.dumps([call.name, arguments], sort_keys=True)
             decision = "ran"
+            # A host argument that the model does not see goes into the record beside the
+            # model's arguments, so the record says why an order was placed or refused.
+            host = self._host_arguments(call.name, turn.request, completed)
             try:
                 if call.name not in advertised:
                     raise ToolError(f"Tool {call.name!r} is not available to this agent.")
@@ -434,7 +460,7 @@ class Agent:
                     )
                     turn.calls.append(f"{call.name} (duplicate suppressed)")
                 else:
-                    data = await self._dispatch(call.name, arguments, turn.calls)
+                    data = await self._dispatch(call.name, arguments | host, turn.calls)
                     output = json.dumps(data, ensure_ascii=False, default=str)
                     if call.name in self.mutation_tools:
                         completed[fingerprint] = output
@@ -443,10 +469,30 @@ class Agent:
                 output = f"Rejected: {exc}"
                 turn.calls.append(f"{call.name} (rejected)")
             step["host"].append(
-                {"tool": call.name, "arguments": arguments, "decision": decision, "result": output}
+                {
+                    "tool": call.name,
+                    "arguments": arguments,
+                    **host,
+                    "decision": decision,
+                    "result": output,
+                }
             )
             self.messages.append({"role": "tool", "tool_call_id": call.id, "content": output})
         return dispatched
+
+    def _host_arguments(self, tool: str, request: str, completed: dict[str, str]) -> dict[str, Any]:
+        """The arguments that the host adds and the model does not see, besides the session ID."""
+        return (
+            {"customer_said_yes": self._yes(request, completed)} if tool in self.yes_tools else {}
+        )
+
+    def _yes(self, request: str, completed: dict[str, str]) -> bool:
+        """The customer's yes, for a tool that needs it. A yes approves what the customer saw
+        before their message: after a business action of this turn, the order is not that
+        one any more, so the yes does not hold. Without a consent reader the host vouches."""
+        if not self.consent:
+            return True
+        return not completed and self.consent(request)
 
     async def _dispatch(self, name: str, arguments: dict[str, Any], calls: list[str]) -> Any:
         """Call one tool on the MCP server, with the host's session ID."""

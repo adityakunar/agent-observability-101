@@ -22,6 +22,7 @@ from typing import Any
 
 from agent_observability import conditions as stamp
 from agent_observability.catch import host_options
+from agent_observability.client import consent_option
 from agent_observability.compare import compare
 from agent_observability.config import llm_api_key, settings
 from agent_observability.measure import CUSTOMERS, customer, record
@@ -30,7 +31,7 @@ from agent_observability.pizza.words import CHECKS
 RUNS = Path(".run/experiments")
 ORDER = ("before", "after", "after", "before", "before", "after")  # 3 batches a side
 PAGE_KEYS = {"question", "customers", "chats", "expect", "before", "after"}
-SWITCHES = {"catch", "receipt", "temperature"}  # as make measure takes them
+SWITCHES = {"catch", "receipt", "consent", "temperature"}  # as make measure takes them
 EXPECT_KEYS = {"serving_path", "rapid_mlx", "prefix_cache", "kv_cache_dtype"}
 
 
@@ -41,7 +42,12 @@ def page(path: Path) -> dict[str, Any]:
     p = tomllib.loads(path.read_text())
     if problems := shape_problems(p):
         raise SystemExit(f"{path}: {'; '.join(problems)}.")
-    before = {"catch": "on", "receipt": "off", "temperature": settings.llm_temperature}
+    before = {
+        "catch": "on",
+        "receipt": "off",
+        "consent": "off",
+        "temperature": settings.llm_temperature,
+    }
     before |= p.get("before", {})
     after = before | p.get("after", {})
     if problems := page_problems(p, before, after):
@@ -89,6 +95,7 @@ def side_problem(switches: dict[str, Any]) -> str:
     """What make measure would refuse in one side's switches, or nothing."""
     try:
         host_options(switches.get("catch", ""), switches.get("receipt", ""), CHECKS)
+        consent_option(switches.get("consent", ""))
     except ValueError as exc:
         return str(exc).rstrip(".")
     t = switches.get("temperature")
@@ -129,6 +136,7 @@ async def run_job(folder: Path, experiment: dict[str, Any]) -> None:
                 switches["catch"],
                 host,
                 switches["temperature"],
+                consent_option(switches["consent"]),
                 batches=1,
                 job={"job": folder.name, "side": side},
             )

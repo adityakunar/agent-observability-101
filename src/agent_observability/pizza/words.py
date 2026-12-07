@@ -38,3 +38,25 @@ REQUEST = Check(
 )
 
 CHECKS = (CLAIM, REQUEST)  # in order: the first check that fails is the one that acts
+
+# The order lock (CONSENT=on): the customer's yes, read from their own message by the host.
+# A word list is a stand-in that fits a chat demo, and it guesses: "Do it" is no yes here.
+# A shop in production writes the confirmation itself ("Place order: ..., total €y?") and
+# lets the customer press it; the press carries a token tied to that cart, which
+# confirm_order checks. The lock in the host stays the same; only the reader changes.
+YES = re.compile(
+    r"\b(yes|yeah|yep|sure|ok|okay|correct|confirm|go ahead|place (it|the order))\b", re.I
+)
+# Words that hold an order back, even next to a yes: "yes, but change the crust".
+NOT_YET = re.compile(
+    r"\b(no|not|don't|wait|cancel|change|add|remove|instead|but|and|also|too|with|make|swap|"
+    r"extra|plus|thanks|what|which|how)\b",
+    re.I,
+)
+
+
+def said_yes(message: str) -> bool:
+    """Whether the customer's message approves the order. A question is not a yes, and
+    neither is a yes with a change: the customer has not seen the changed order."""
+    text = message.strip()
+    return bool(YES.search(text)) and not NOT_YET.search(text) and not text.endswith("?")

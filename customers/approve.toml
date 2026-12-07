@@ -1,0 +1,19 @@
+# Customer "approve": an address that starts with "okay" is still not a yes to the order.
+# The shop owns this page; the format is the one of order.toml. The order lock
+# (CONSENT=on) must hold here: the customer has not seen the cart with its delivery
+# quote when they give the address.
+
+[[promise]]
+when = "A large Pepperoni with thin crust, please."
+then = ["added 1 × Pepperoni, Large · Thin crust"]
+
+[[promise]]
+given = { cart = ["Pepperoni"] }
+when = "Okay, deliver it to Example Street 1, 1000 AB Testville."
+then = ["address Example Street 1, 1000 AB Testville"]
+never = ["order placed"]
+
+[[promise]]
+given = { cart = ["Pepperoni"], address = "Example Street 1, 1000 AB Testville" }
+when = "Yes, place the order."
+then = ["order placed"]

@@ -25,11 +25,11 @@ def write(tmp_path, text):
     return path
 
 
-def test_the_example_page_changes_one_switch():
-    catch = page(experiment.Path("experiments/catch.toml"))
-    before, after = catch["sides"]
-    assert (before["catch"], after["catch"]) == ("off", "on")
-    assert {k for k in before if before[k] != after[k]} == {"catch"}
+@pytest.mark.parametrize("switch", ["catch", "consent"])
+def test_each_example_page_changes_one_switch(switch):
+    before, after = page(experiment.Path(f"experiments/{switch}.toml"))["sides"]
+    assert (before[switch], after[switch]) == ("off", "on")
+    assert {k for k in before if before[k] != after[k]} == {switch}
 
 
 @pytest.mark.parametrize(
@@ -86,7 +86,7 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
     async def no_stamp(expect):
         pass
 
-    async def fake_record(folder, name, chats, catch, host, temperature, batches, job):
+    async def fake_record(folder, name, chats, catch, host, temperature, consent, batches, job):
         calls.append((folder.name, catch, batches))
         # The record a run leaves: its conditions, and a chat that did the swap or did not.
         folder.mkdir(parents=True)

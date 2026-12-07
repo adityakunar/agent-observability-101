@@ -6,10 +6,13 @@ import json
 import pytest
 from fastmcp import Client
 
-from agent_observability.chat import PROMPT
 from agent_observability.client import CUE, Agent, without_null
 from agent_observability.model import ModelError, Reply, ToolCall
 from agent_observability.pizza import server, state
+from agent_observability.pizza.operator.snapshot import get_operator_snapshot
+from agent_observability.pizza.prompt import APPROVAL, PROMPT, prompt
+from agent_observability.pizza.words import said_yes
+from agent_observability.record import Recorder, load
 
 
 class ScriptedModel:
@@ -23,6 +26,10 @@ class ScriptedModel:
         if reply.text and on_text:
             on_text(reply.text)
         return reply
+
+
+async def snapshot():
+    return get_operator_snapshot()
 
 
 def setup_function():
@@ -84,6 +91,101 @@ async def test_customer_recovers_and_model_cannot_redirect_session():
     [order] = state.orders.values()
     assert order.session_id == agent.session_id
     assert order.cart.delivery_address == "Example Street 1, Testville"
+
+
+async def test_with_the_lock_only_the_customers_yes_places_the_order(tmp_path):
+    add = ToolCall(
+        "1", "customize_and_add", {"pizza_id": "pepperoni", "size": "large", "crust": "thin"}
+    )
+    address = ToolCall("2", "set_delivery_address", {"address": "Example Street 1"})
+    # The model tries to approve the order itself, and tries again after the address.
+    model = ScriptedModel(
+        [
+            Reply(tool_calls=[add, address]),
+            Reply(tool_calls=[ToolCall("3", "confirm_order", {"customer_said_yes": True})]),
+            Reply("Shall I place the order?"),
+            Reply(tool_calls=[ToolCall("4", "confirm_order", {})]),
+            Reply("Your order is placed."),
+        ]
+    )
+    async with Client(server.mcp) as client:
+        recorder = Recorder(tmp_path / "chat.jsonl", snapshot)
+        agent = Agent(client, model, prompt(True), consent=said_yes, recorder=recorder)
+        await agent.prepare()
+        [confirm] = [t for t in agent.tools if t["function"]["name"] == "confirm_order"]
+        assert "customer_said_yes" not in confirm["function"]["parameters"]["properties"]
+        first = await agent.send("A large pepperoni to Example Street 1.")
+        assert "confirm_order (rejected)" in first.calls and not state.orders
+        assert "did not approve" in model.requests[2][0][-1]["content"]
+        await agent.send("Yes, place the order.")
+    assert len(state.orders) == 1
+    # The record shows the yes that the host sent, not the one the model asked for.
+    refused, placed = [
+        entry
+        for step in load(tmp_path / "chat.jsonl")[1]
+        for entry in step["host"]
+        if entry.get("tool") == "confirm_order"
+    ]
+    assert refused["arguments"] == {} and refused["customer_said_yes"] is False
+    assert placed["customer_said_yes"] is True and placed["decision"] == "ran"
+
+
+ADD = ToolCall(
+    "1", "customize_and_add", {"pizza_id": "pepperoni", "size": "large", "crust": "thin"}
+)
+ADDRESS = ToolCall("2", "set_delivery_address", {"address": "Example Street 1"})
+CONFIRM = ToolCall("3", "confirm_order", {})
+
+
+@pytest.mark.parametrize(
+    ("message", "first"),
+    [
+        # A yes before the customer saw a cart: the model fills it, then confirms.
+        ("Sure, a large pepperoni to Example Street 1.", [ADD, ADDRESS]),
+        # A yes, then a change the customer never saw.
+        ("Yes, place the order.", [ToolCall("4", "add_extra", {"item_id": "coke"})]),
+        # An address that sounds like a go-ahead.
+        ("Okay, deliver it to Example Street 1.", [ADDRESS]),
+    ],
+)
+async def test_a_yes_holds_only_for_the_order_the_customer_saw(message, first):
+    model = ScriptedModel(
+        [
+            Reply(tool_calls=[ADD]),
+            Reply("Added. Where should it go?"),
+            Reply(tool_calls=[*first, CONFIRM]),
+            Reply("Your order is placed."),
+        ]
+    )
+    async with Client(server.mcp) as client:
+        agent = Agent(client, model, PROMPT, consent=said_yes)
+        await agent.prepare()
+        await agent.send("Hello.")
+        turn = await agent.send(message)
+    assert "confirm_order (rejected)" in turn.calls and not state.orders
+
+
+def test_said_yes_reads_only_a_plain_yes():
+    for yes in ("Yes, that's all correct. Place the order.", "yes please", "Go ahead", "OK"):
+        assert said_yes(yes), yes
+    for no in (
+        "Deliver it to Example Street 1, 1000 AB Testville.",
+        "Yes, but change the crust to thin.",
+        "Not yet.",
+        "Is that correct?",
+        "Yesterday I ordered a pizza.",
+        "No, wait.",
+        "Okay, thanks",
+        "Yes, with extra cheese",
+        "Sure, and a coke too",
+        "OK what is the total",
+    ):
+        assert not said_yes(no), no
+
+
+def test_the_lock_takes_the_approval_lines_out_of_the_prompt():
+    assert prompt(False) == PROMPT and PROMPT.count(APPROVAL) == 1
+    assert "approval" not in prompt(True)
 
 
 @pytest.mark.parametrize("allowed_tools", [None, {"browse_menu"}])

@@ -11,8 +11,8 @@ mcp = FastMCP("Lantern Pizza Orders")
 
 
 @mcp.tool()
-def confirm_order(session_id: str) -> dict[str, Any]:
-    """Place the mock order after customer approval. Requires a non-empty cart and a saved delivery address."""
+def confirm_order(session_id: str, customer_said_yes: bool = False) -> dict[str, Any]:
+    """Place the mock order after customer approval. Requires a non-empty cart, a saved delivery address and the customer's yes."""
     cart = state.get_cart(session_id)
 
     if not cart.items:
@@ -20,6 +20,14 @@ def confirm_order(session_id: str) -> dict[str, Any]:
     if not cart.delivery_address:
         raise ValueError(
             "A delivery address is required. Ask the customer, then call set_delivery_address."
+        )
+    # The host passes the yes, like the session ID: it reads the customer's last message,
+    # so the model cannot approve an order on the customer's behalf. The server trusts its
+    # host for both, as it does today for the session ID.
+    if not customer_said_yes:
+        raise ValueError(
+            "The customer's last message did not approve this order. Show the cart and the"
+            " delivery quote, and ask whether to place the order."
         )
 
     order = Order(session_id=session_id, cart=cart, delivery_fee=state.DELIVERY_FEE)
