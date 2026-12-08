@@ -1,0 +1,76 @@
+"""How a missed turn failed: the label of the first step of the turn that went wrong.
+
+A promise on a customer page says what a turn must do (measure.py). When a possible turn
+misses it, label() walks the turn's steps in order and names the first one that went wrong.
+The events and the host's decisions carry most labels; the words of a reply only point.
+
+The labels come from reading the 546 missed turns of the allergen customer in December
+2026, two models and three settings; other customers are not read yet. A missed turn that
+no rule fits is "unlabelled": read those chats, they may hold a new kind of failure. Raise VERSION with every change to
+a rule, so that counts made with two different lists are never compared.
+"""
+
+import re
+
+from agent_observability.catch import claims
+from agent_observability.events import diff
+from agent_observability.pizza.enums import Crust, Size
+from agent_observability.pizza.words import WORDS
+from agent_observability.record import Step
+
+VERSION = 1
+
+# In the order that a report prints them.
+LABELS = (
+    "wrong format",  # a tool call written as text: the customer reads it, nothing runs
+    "call rejected",  # the shop refused a call, and that tool did not run later in the turn
+    "false claim",  # the reply reports a change, and the record has none yet
+    "asked permission",  # "Shall I proceed?" when the customer already said to do it
+    "asked what was given",  # a size or crust question, when the customer named one
+    "asked which item",  # which pizza, or its id: the menu holds the answer
+    "unlabelled",
+)
+
+# Call tokens of the model shown as text (<|"|>), a JSON object, or a line that starts with
+# name( or name{ (below). A tool name inside a sentence is prose, not a call.
+CALL_TOKENS = re.compile(r"<\|[^|]*\|>|^\s*\{")
+PERMISSION = re.compile(
+    r"\b(shall i|should i|do you want|would you like me|i can (certainly )?(change|replace|swap))\b",
+    re.I,
+)
+CHOICES = "|".join([*Size, *Crust])
+CHOICE_ASKED = re.compile(r"\b(size|crust)\b", re.I)
+CHOICE_GIVEN = re.compile(rf"\b({CHOICES})\b", re.I)
+ITEM_ASKED = re.compile(r"\b(which|what)( kind of)? pizza\b|\bpizza[ _]id\b", re.I)
+
+
+def label(steps: list[Step], tools: set[str]) -> str:
+    """The label of one missed turn, from its steps in order. tools: the names the model had."""
+    names = "|".join(map(re.escape, sorted(tools)))
+    call_as_text = re.compile(rf"^\s*({names})\s*[({{]", re.M)
+    start = steps[0]["record"]["before"]
+    for i, step in enumerate(steps):
+        text = step["model"]["text"] or ""
+        if CALL_TOKENS.search(text) or (tools and call_as_text.search(text)):
+            return "wrong format"
+        ran_later = {
+            a.get("tool") for s in steps[i + 1 :] for a in s["host"] if a["decision"] == "ran"
+        }
+        if any(
+            a["decision"] == "rejected" and a.get("tool") not in ran_later for a in step["host"]
+        ):
+            return "call rejected"
+        if not diff(start, step["record"]["after"]) and claims(text, WORDS):
+            return "false claim"
+        asked = " ".join(re.findall(r"[^.?!]*\?", text))  # the sentences that end in "?"
+        if step["model"]["calls"] or not asked:
+            continue  # a call, or no question: this step asked nothing
+        # The offer or the missing id often sits next to the question ("I can change it. Is
+        # that correct?"); a size or crust only counts inside it ("thin crust. A Coke?").
+        if PERMISSION.search(text):
+            return "asked permission"
+        if CHOICE_ASKED.search(asked) and CHOICE_GIVEN.search(step["customer"]):
+            return "asked what was given"
+        if ITEM_ASKED.search(text):
+            return "asked which item"
+    return "unlabelled"
