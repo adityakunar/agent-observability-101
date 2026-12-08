@@ -9,6 +9,7 @@ from fastmcp import Client
 
 from agent_observability.client import Agent
 from agent_observability.inspector import changes, findings
+from agent_observability.measure import waits
 from agent_observability.model import Reply, ToolCall
 from agent_observability.pizza import server, state
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
@@ -73,7 +74,7 @@ async def test_each_step_holds_the_model_the_host_and_the_record(tmp_path):
     assert findings(session, steps) == []  # a true answer: the three layers agree
 
 
-async def test_each_step_holds_its_clock(tmp_path):
+async def test_each_step_holds_its_clock_and_a_turn_its_wait(tmp_path):
     _, steps = await chat(
         tmp_path / "chat.jsonl",
         [Reply(tool_calls=[ToolCall("1", "customize_and_add", BBQ)]), Reply("It is in your cart.")],
@@ -83,6 +84,7 @@ async def test_each_step_holds_its_clock(tmp_path):
     assert add["sent"] <= add["replied"] <= add["written"]
     # The next request goes out when the step before is written: no time is left out.
     assert answer["sent"] == add["written"] <= answer["replied"] <= answer["written"]
+    assert waits(steps) == {1: answer["written"] - add["sent"]}
 
 
 async def test_a_silent_reply_asked_again_leaves_no_time_out(tmp_path):
