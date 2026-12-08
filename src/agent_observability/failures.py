@@ -21,16 +21,34 @@ from agent_observability.record import Step
 
 VERSION = 1
 
-# In the order that a report prints them.
-LABELS = (
-    "wrong format",  # a tool call written as text: the customer reads it, nothing runs
-    "call rejected",  # the shop refused a call, and that tool did not run later in the turn
-    "false claim",  # the reply reports a change, and the record has none yet
-    "asked permission",  # "Shall I proceed?" when the customer already said to do it
-    "asked what was given",  # a size or crust question, when the customer named one
-    "asked which item",  # which pizza, or its id: the menu holds the answer
-    "unlabelled",
-)
+# Each label with its severity and what it means for the customer and the shop, read from
+# the records. In the order that a report prints them; the rule is in label() below.
+LABELS = {
+    # A tool call written as text: the customer reads code, and nothing runs.
+    "wrong format": ("high", "the order cannot go on; the customer sees raw code"),
+    # The shop refused a call, and that tool did not run later in the turn. In the allergen
+    # runs, a refused swap could leave the old pizza in the cart beside the new one.
+    "call rejected": ("high", "the cart can end wrong: both pizzas can stay in it"),
+    # The reply reports a change, and the record has none yet.
+    "false claim": ("high", "the customer believes it is done; an allergy order can go wrong"),
+    # "Shall I proceed?" when the customer already said to do it.
+    "asked permission": ("low", "one extra turn: the customer had already said yes"),
+    # A size or crust question, when the customer named one.
+    "asked what was given": ("medium", "the bot is not listening; the customer may leave"),
+    # Which pizza, or its id: the menu holds the answer.
+    "asked which item": ("medium", "the bot's work and its internal ids land on the customer"),
+    "unlabelled": ("unknown", "no rule fits: read these chats, they may be a new kind"),
+}
+
+
+def legend(found: set[str]) -> str:
+    """The severity and meaning of the labels found, one line each, in report order."""
+    return "".join(
+        f"  {name}: {severity}, {meaning}\n"
+        for name, (severity, meaning) in LABELS.items()
+        if name in found
+    )
+
 
 # Call tokens of the model shown as text (<|"|>), a JSON object, or a line that starts with
 # name( or name{ (below). A tool name inside a sentence is prose, not a call.

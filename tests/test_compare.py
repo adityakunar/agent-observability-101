@@ -134,4 +134,4 @@ def test_a_worse_turn_does_not_hide_the_verdicts_after_it(tmp_path, capsys):
     rows = [line for line in out if line[:4].strip().isdigit()]  # one row per turn
     assert rows[3].endswith("worse") and rows[4].endswith("worse")  # turns 4 and 5
     # Under each, how its misses failed: here no rule fits, so they are left for a reader.
-    assert "      unlabelled: 0/30 before, 30/30 after, gap +100 (+84..+100)" in out
+    assert "      unlabelled (unknown): 0/30 before, 30/30 after, gap +100 (+84..+100)" in out

@@ -295,8 +295,7 @@ def print_failures(failed: list[Counter[str]]) -> None:
     for t, counts in enumerate(failed, start=1):
         found = ", ".join(f"{name} {counts[name]}" for name in failures.LABELS if counts[name])
         print(f"{t:>4}  {found or 'none missed'}")
-    if any(counts["unlabelled"] for counts in failed):
-        print("unlabelled: no rule fits. Read those chats: they may show a new kind of failure.")
+    print(failures.legend({name for counts in failed for name in counts}), end="")
 
 
 def print_claims(batches: list[Path]) -> None:

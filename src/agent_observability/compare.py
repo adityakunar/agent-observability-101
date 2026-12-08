@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from agent_observability.events import by_turn
-from agent_observability.failures import LABELS, VERSION, label
+from agent_observability.failures import LABELS, VERSION, label, legend
 from agent_observability.measure import Expectation, customer_of, made, outcomes, tools
 from agent_observability.record import load
 
@@ -159,7 +159,7 @@ def print_failures(b: Count, a: Count) -> None:
     for name in LABELS:
         if not (b.failed[name] or a.failed[name]):
             continue
-        line = f"      {name}: {b.failed[name]}/{b.possible} before, {a.failed[name]}/{a.possible} after"
+        line = f"      {name} ({LABELS[name][0]}): {b.failed[name]}/{b.possible} before, {a.failed[name]}/{a.possible} after"
         if b.possible and a.possible:
             gap, low, high = newcombe(b.failed[name], b.possible, a.failed[name], a.possible)
             line += f", gap {round(100 * gap):+d} ({round(100 * low):+d}..{round(100 * high):+d})"
@@ -191,7 +191,9 @@ def compare(before: list[Path], after: list[Path]) -> bool:
     print(f"\n{'turn':>4}  {'before':<16}{'after':<16}{'gap, points (95%)':<20}verdict")
     print(f"      indented: how the misses failed (failure types v{VERSION}); + is more misses")
     rows = zip(scenario, count(before, scenario), count(after, scenario), strict=True)
+    found: set[str] = set()  # the kinds of miss seen, for the legend
     for turn, (e, b, a) in enumerate(rows, start=1):
+        found |= {name for name in LABELS if b.failed[name] or a.failed[name]}
         gap, word = verdict(b, a) if single else ("", "")
         ok &= word != "worse"
         print(
@@ -199,6 +201,9 @@ def compare(before: list[Path], after: list[Path]) -> bool:
         )
         print_failures(b, a)
         ok &= print_never(e, b, a)
+    if found:
+        print("\nwhat each kind of miss means for the customer (severity, meaning):")
+        print(legend(found), end="")
     return ok
 
 
