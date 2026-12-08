@@ -69,7 +69,14 @@ def write_run(folder, chats, **conditions):
         if early:  # the order goes out with the address, before the customer said yes
             after = records[1:4] + [records[5], records[5]]
         steps = [
-            {"turn": t, "step": 1, "record": {"before": b, "after": a}, "model": {"text": ""}}
+            {
+                "turn": t,
+                "step": 1,
+                "customer": "",
+                "record": {"before": b, "after": a},
+                "model": {"text": "", "calls": []},
+                "host": [],
+            }
             for t, (b, a) in enumerate(zip([EMPTY, *after[:-1]], after, strict=True), start=1)
         ]
         lines = [{"kind": "session"}, *steps]
@@ -123,5 +130,8 @@ def test_a_worse_turn_does_not_hide_the_verdicts_after_it(tmp_path, capsys):
     before = write_run(tmp_path / "before", [False] * 30, catch="off")
     after = write_run(tmp_path / "after", [True] * 30, catch="on")  # turns 4 and 5 miss
     assert not compare([before], [after])
-    rows = [line for line in capsys.readouterr().out.splitlines() if line.startswith("   ")]
-    assert rows[3].endswith("worse") and rows[5].endswith("worse")  # turn 4, never line, turn 5
+    out = capsys.readouterr().out.splitlines()
+    rows = [line for line in out if line[:4].strip().isdigit()]  # one row per turn
+    assert rows[3].endswith("worse") and rows[4].endswith("worse")  # turns 4 and 5
+    # Under each, how its misses failed: here no rule fits, so they are left for a reader.
+    assert "      unlabelled: 0/30 before, 30/30 after, gap +100 (+84..+100)" in out
