@@ -73,6 +73,30 @@ async def test_each_step_holds_the_model_the_host_and_the_record(tmp_path):
     assert findings(session, steps) == []  # a true answer: the three layers agree
 
 
+async def test_each_step_holds_its_clock(tmp_path):
+    _, steps = await chat(
+        tmp_path / "chat.jsonl",
+        [Reply(tool_calls=[ToolCall("1", "customize_and_add", BBQ)]), Reply("It is in your cart.")],
+        ["A personal BBQ Chicken, thin crust."],
+    )
+    add, answer = (step["clock"] for step in steps)
+    assert add["sent"] <= add["replied"] <= add["written"]
+    # The next request goes out when the step before is written: no time is left out.
+    assert answer["sent"] == add["written"] <= answer["replied"] <= answer["written"]
+
+
+async def test_a_silent_reply_asked_again_leaves_no_time_out(tmp_path):
+    _, steps = await chat(
+        tmp_path / "chat.jsonl",
+        [Reply(""), Reply("What size would you like?")],  # silent, then asked again
+        ["A BBQ Chicken, please."],
+    )
+    clocks = [step["clock"] for step in steps]
+    assert steps[0]["host"] == [{"decision": "asked again"}]
+    for before, after in zip(clocks, clocks[1:], strict=False):
+        assert after["sent"] == before["written"]
+
+
 async def test_a_claim_with_no_action_is_found_in_its_turn(tmp_path):
     """The fault of Chapter 1: the model reads the FAQ, then says that it removed the pizza."""
     session, steps = await chat(
