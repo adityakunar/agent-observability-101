@@ -11,6 +11,10 @@ counts with their 95% interval, the gap with its 95% interval, and one word:
 - broke: a "never" event appeared in the AFTER runs. A never promise is also printed with
   the highest rate its count still allows: 0 of 30 does not prove 0%.
 
+Under each promise, indented, a line per kind of miss (failures.py) counts it on both sides,
+with the gap and no word: the promise carries the verdict, and a kind that moved is read as
+a side effect, or as the target that an experiment was run for.
+
 Before any word, it names every condition that differs between the two sides
 (conditions.json), and each that differs inside one side. Runs that were not one job of
 make experiment carry a warning: a side can drift between runs. Exit code 1 means no
@@ -20,12 +24,14 @@ pass: not one change, or a promise got worse or broke. So the command is a relea
 import json
 import math
 import sys
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from agent_observability.events import by_turn
-from agent_observability.measure import Expectation, customer_of, made, outcomes
+from agent_observability.failures import LABELS, VERSION, label
+from agent_observability.measure import Expectation, customer_of, made, outcomes, tools
 from agent_observability.record import load
 
 Z = 1.96  # 95%
@@ -65,13 +71,14 @@ class Count:
     done: int = 0
     possible: int = 0
     never: int = 0
+    failed: Counter[str] = field(default_factory=Counter)  # how the missed turns failed
 
 
 def count(folders: list[Path], scenario: tuple[Expectation, ...]) -> list[Count]:
     """Pool the chats of the folders, promise by promise."""
     counts = [Count() for _ in scenario]
     for chat in sorted(c for folder in folders for c in folder.glob("batch*/chat*.jsonl")):
-        steps = load(chat)[1]
+        session, steps = load(chat)
         events = by_turn(steps)
         for turn, (expectation, outcome) in enumerate(
             zip(scenario, outcomes(steps, scenario), strict=True), start=1
@@ -82,6 +89,8 @@ def count(folders: list[Path], scenario: tuple[Expectation, ...]) -> list[Count]
             c.possible += 1
             c.done += outcome == "done"
             c.never += any(made(events[turn], e) for e in expectation.never)
+            if outcome == "missed":
+                c.failed[label([s for s in steps if s["turn"] == turn], tools(session))] += 1
     return counts
 
 
@@ -144,6 +153,32 @@ def one_change(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool
     return single
 
 
+def print_failures(b: Count, a: Count) -> None:
+    """Under a promise, one line per kind of miss: its count of the possible turns on each
+    side, and the gap. A count with no word: the promise above carries the verdict."""
+    for name in LABELS:
+        if not (b.failed[name] or a.failed[name]):
+            continue
+        line = f"      {name}: {b.failed[name]}/{b.possible} before, {a.failed[name]}/{a.possible} after"
+        if b.possible and a.possible:
+            gap, low, high = newcombe(b.failed[name], b.possible, a.failed[name], a.possible)
+            line += f", gap {round(100 * gap):+d} ({round(100 * low):+d}..{round(100 * high):+d})"
+        print(line)
+
+
+def print_never(e: Expectation, b: Count, a: Count) -> bool:
+    """Print the never line of a promise that has one; return whether the after side kept it."""
+    if not e.never:
+        return True
+    # Never means zero; a count of zero still allows a rate up to its upper bound.
+    highest = 100 * wilson(a.never, a.possible)[1]
+    word = "broke" if a.never else f"none, but the rate could still be up to {highest:.0f}%"
+    print(
+        f"      never {', '.join(e.never)}: {b.never}/{b.possible} before, {a.never}/{a.possible} after, {word}"
+    )
+    return not a.never
+
+
 def compare(before: list[Path], after: list[Path]) -> bool:
     """Print the comparison; return whether it is one change, and nothing got worse or broke."""
     conds = [conditions(f) for f in before], [conditions(f) for f in after]
@@ -154,6 +189,7 @@ def compare(before: list[Path], after: list[Path]) -> bool:
     single = one_change(conds)
     ok = single
     print(f"\n{'turn':>4}  {'before':<16}{'after':<16}{'gap, points (95%)':<20}verdict")
+    print(f"      indented: how the misses failed (failure types v{VERSION}); + is more misses")
     rows = zip(scenario, count(before, scenario), count(after, scenario), strict=True)
     for turn, (e, b, a) in enumerate(rows, start=1):
         gap, word = verdict(b, a) if single else ("", "")
@@ -161,14 +197,8 @@ def compare(before: list[Path], after: list[Path]) -> bool:
         print(
             f"{turn:>4}  {rate(b.done, b.possible):<16}{rate(a.done, a.possible):<16}{gap:<20}{word}"
         )
-        if e.never:
-            # Never means zero; a count of zero still allows a rate up to its upper bound.
-            highest = 100 * wilson(a.never, a.possible)[1]
-            word = "broke" if a.never else f"none, but the rate could still be up to {highest:.0f}%"
-            ok &= not a.never
-            print(
-                f"      never {', '.join(e.never)}: {b.never}/{b.possible} before, {a.never}/{a.possible} after, {word}"
-            )
+        print_failures(b, a)
+        ok &= print_never(e, b, a)
     return ok
 
 
