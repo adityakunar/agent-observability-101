@@ -339,6 +339,7 @@ src/agent_observability/
 ├── events.py            the business events of each turn of a record (Chapter 3)
 ├── measure.py           scripted chats in batches: done of possible (make measure)
 ├── compare.py           two saved runs side by side: better, worse or can't tell (make compare)
+├── failures.py          how a missed turn failed: six kinds, each with its severity
 ├── experiment.py        one change, both sides interleaved in one job, then compared (make experiment)
 ├── conditions.py        what served the model and which code ran, stamped beside each run
 ├── catch.py             the shop's receipt and the host's checks against the record (Chapter 4)
