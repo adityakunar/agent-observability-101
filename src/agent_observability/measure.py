@@ -11,7 +11,8 @@ Each chat of a scenario sends the same customer messages, from its page in custo
 one comes with an expectation: a business rule written as a check on the events of its turn
 (events.py). A turn counts only when its action was possible: the meal deal needs a pizza, a
 side and a drink in the cart. The turns that were possible and missed are listed, for a
-person to read, with what the host's checks caught (catch.py).
+person to read, with what the host's checks caught (catch.py) and how each one failed: the
+first step of the turn that went wrong (failures.py).
 """
 
 import asyncio
@@ -19,6 +20,7 @@ import json
 import logging
 import sys
 import tomllib
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -27,6 +29,7 @@ from typing import Any
 from fastmcp import Client
 
 from agent_observability import conditions as stamp
+from agent_observability import failures
 from agent_observability.catch import Check, false_claim, host_options, open_request
 from agent_observability.client import Agent, consent_option
 from agent_observability.config import describe_model, llm_api_key, settings
@@ -281,6 +284,20 @@ def code_of(conditions: dict[str, Any]) -> str:
     return f"{conditions['commit'][:7]}{changes}"
 
 
+def tools(session: dict[str, Any]) -> set[str]:
+    """The names of the tools that the model of a recorded chat had."""
+    return {tool["function"]["name"] for tool in session.get("tools", [])}
+
+
+def print_failures(failed: list[Counter[str]]) -> None:
+    """Print, per turn, how its missed turns failed: the first step that went wrong."""
+    print(f"\nhow the missed turns failed (failure types v{failures.VERSION}, failures.py)")
+    for t, counts in enumerate(failed, start=1):
+        found = ", ".join(f"{name} {counts[name]}" for name in failures.LABELS if counts[name])
+        print(f"{t:>4}  {found or 'none missed'}")
+    print(failures.legend({name for counts in failed for name in counts}), end="")
+
+
 def print_claims(batches: list[Path]) -> None:
     """Print, per batch, the claims with no change in the record: caught, warned, unseen."""
     claimed = []
@@ -318,30 +335,49 @@ def customer_of(conditions: dict[str, Any]) -> tuple[Expectation, ...]:
     return scenario
 
 
+def tally(
+    chat: Path,
+    scenario: tuple[Expectation, ...],
+    column: list[list[int]],
+    failed: list[Counter[str]],
+) -> list[str]:
+    """Add one chat to its batch's [done, possible] per turn and label its misses; return
+    one line per missed turn."""
+    session, steps = load(chat)
+    missed = []
+    for t, outcome in enumerate(outcomes(steps, scenario)):
+        if outcome == "not possible":
+            continue
+        column[t][1] += 1
+        if outcome == "done":
+            column[t][0] += 1
+            continue
+        of_turn = [s for s in steps if s["turn"] == t + 1]
+        how = failures.label(of_turn, tools(session))
+        failed[t][how] += 1
+        reply = " ".join((of_turn[-1]["model"]["text"] or "").split())
+        missed.append(f"{chat.parent.name} {chat.stem} turn {t + 1}  [{how}]  {reply}")
+    return missed
+
+
 def report(folder: Path) -> None:
     """Count done turns out of possible turns, per batch, and list the misses."""
     scenario = customer_of(read_conditions(folder))
     batches = sorted(folder.glob("batch*"))
     table = [[[0, 0] for _ in batches] for _ in scenario]  # [done, possible]
+    failed: list[Counter[str]] = [Counter() for _ in scenario]  # labels of the missed turns
     missed = []
     for b, batch in enumerate(batches):
+        column = [row[b] for row in table]
         for chat in sorted(batch.glob("chat*.jsonl")):
-            steps = load(chat)[1]
-            for t, outcome in enumerate(outcomes(steps, scenario)):
-                if outcome == "not possible":
-                    continue
-                table[t][b][1] += 1
-                if outcome == "done":
-                    table[t][b][0] += 1
-                    continue
-                reply = [s for s in steps if s["turn"] == t + 1][-1]["model"]["text"] or ""
-                missed.append(f"{batch.name} {chat.stem} turn {t + 1}  {' '.join(reply.split())}")
+            missed += tally(chat, scenario, column, failed)
     print(f"records: {folder}\ndone of possible")
     print("turn  " + "".join(f"{b.name:>9}" for b in batches) + "    total")
     for t, row in enumerate(table):
         done, possible = sum(c[0] for c in row), sum(c[1] for c in row)
         cells = "".join(f"{f'{c[0]}/{c[1]}':>9}" for c in row)
         print(f"{t + 1:>4}  {cells}  {done:>3}/{possible:<3} {scenario[t].says}")
+    print_failures(failed)
     print_claims(batches)
     print_requests(batches)
     print(

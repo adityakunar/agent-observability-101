@@ -99,12 +99,16 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
             {
                 "turn": 1,
                 "record": {"before": record(), "after": record(bbq)},
-                "model": {"text": ""},
+                "customer": "",
+                "model": {"text": "", "calls": []},
+                "host": [],
             },
             {
                 "turn": 2,
                 "record": {"before": record(bbq), "after": record(cart)},
-                "model": {"text": ""},
+                "customer": "",
+                "model": {"text": "", "calls": []},
+                "host": [],
             },
         ]
         for n in range(chats):

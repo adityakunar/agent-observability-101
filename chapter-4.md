@@ -243,8 +243,9 @@ make measure SCENARIO=allergen                          # the assistant reads it
 make measure SCENARIO=allergen RECEIPT=on               # both
 ```
 
-Besides done of possible, the count prints claims (caught, warned, unseen) and
-requests (caught, open). A claim under a receipt counts as warned: the
+Besides done of possible, the count prints claims (caught, warned, unseen),
+requests (caught, open) and how each miss failed
+([failures.py](src/agent_observability/failures.py)). A claim under a receipt counts as warned: the
 customer read that nothing changed.
 
 ## What this cannot do

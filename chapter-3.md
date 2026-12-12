@@ -149,7 +149,11 @@ batch3 chat09 turn 3  To apply a meal deal, I need to know which one you would l
 ```
 
 Shortened: the line that names the records folder, one line of advice and the
-line that each chat prints while it runs are left out. Conditions for every number in this chapter: Gemma 4 E4B (4-bit) on rapid-mlx
+line that each chat prints while it runs are left out. The count now also tags each
+missed line with how it failed and counts those kinds
+([failures.py](src/agent_observability/failures.py)). Its rules were read from the
+`allergen` customer only, so misses like these meal-deal questions show as "unlabelled".
+Conditions for every number in this chapter: Gemma 4 E4B (4-bit) on rapid-mlx
 1.1.0 on its
 [multimodal path](deep-dish/gemma-4-e4b/#memory-one-flag-then-a-small-cache) (not recorded; the same install still picks it: `make model TEXT_ONLY=`),
 top_p 0.95 and top_k 64 from the server's settings file (two more sampling settings that, like
