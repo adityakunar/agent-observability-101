@@ -18,9 +18,11 @@ first step of the turn that went wrong (failures.py).
 import asyncio
 import json
 import logging
+import math
+import statistics
 import sys
 import tomllib
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -289,6 +291,31 @@ def tools(session: dict[str, Any]) -> set[str]:
     return {tool["function"]["name"] for tool in session.get("tools", [])}
 
 
+def waits(steps: list[Step]) -> dict[int, float]:
+    """The seconds of each turn that the customer waits: from their message to the end of
+    the turn's last step. Records from before the clock (record.py) have none."""
+    turns: dict[int, list[Step]] = {}
+    for step in steps:
+        if "clock" in step:
+            turns.setdefault(step["turn"], []).append(step)
+    return {t: s[-1]["clock"]["written"] - s[0]["clock"]["sent"] for t, s in turns.items()}
+
+
+def print_waits(waited: dict[int, list[float]]) -> None:
+    """Print, per turn, the wait of the median chat and of the slowest one in ten."""
+    if not waited:
+        return  # a record from before the clock
+    print("\nseconds from the customer's message until the turn ends (the full answer, not")
+    print("its first words; p90: the wait one chat in ten exceeds, the slowest of under 10)")
+    print("turn")
+    for t, seconds in sorted(waited.items()):
+        ranked = sorted(seconds)
+        p90 = ranked[math.ceil(0.9 * len(ranked)) - 1]  # nearest rank
+        print(
+            f"{t:>4}  median {statistics.median(ranked):5.1f}   p90 {p90:5.1f}   of {len(ranked)} chats"
+        )
+
+
 def print_failures(failed: list[Counter[str]]) -> None:
     """Print, per turn, how its missed turns failed: the first step that went wrong."""
     print(f"\nhow the missed turns failed (failure types v{failures.VERSION}, failures.py)")
@@ -340,10 +367,14 @@ def tally(
     scenario: tuple[Expectation, ...],
     column: list[list[int]],
     failed: list[Counter[str]],
+    waited: defaultdict[int, list[float]],
 ) -> list[str]:
-    """Add one chat to its batch's [done, possible] per turn and label its misses; return
-    one line per missed turn."""
+    """Add one chat to its batch's [done, possible] per turn, label its misses and keep the
+    wait of each turn; return one line per missed turn."""
     session, steps = load(chat)
+    for t, seconds in waits(steps).items():
+        if t <= len(scenario):
+            waited[t].append(seconds)
     missed = []
     for t, outcome in enumerate(outcomes(steps, scenario)):
         if outcome == "not possible":
@@ -366,11 +397,12 @@ def report(folder: Path) -> None:
     batches = sorted(folder.glob("batch*"))
     table = [[[0, 0] for _ in batches] for _ in scenario]  # [done, possible]
     failed: list[Counter[str]] = [Counter() for _ in scenario]  # labels of the missed turns
+    waited: defaultdict[int, list[float]] = defaultdict(list)  # turn: seconds, every chat
     missed = []
     for b, batch in enumerate(batches):
         column = [row[b] for row in table]
         for chat in sorted(batch.glob("chat*.jsonl")):
-            missed += tally(chat, scenario, column, failed)
+            missed += tally(chat, scenario, column, failed, waited)
     print(f"records: {folder}\ndone of possible")
     print("turn  " + "".join(f"{b.name:>9}" for b in batches) + "    total")
     for t, row in enumerate(table):
@@ -378,6 +410,7 @@ def report(folder: Path) -> None:
         cells = "".join(f"{f'{c[0]}/{c[1]}':>9}" for c in row)
         print(f"{t + 1:>4}  {cells}  {done:>3}/{possible:<3} {scenario[t].says}")
     print_failures(failed)
+    print_waits(waited)
     print_claims(batches)
     print_requests(batches)
     print(

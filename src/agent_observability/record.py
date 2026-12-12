@@ -5,10 +5,12 @@ host    what the host did with each call: ran it, rejected it, or blocked a repe
 record  the customer's cart and orders, before and after the step
 
 A layer alone says little. A fault is where two layers disagree, and
-inspector.py finds that place.
+inspector.py finds that place. Each step also carries its clock: when its request went
+out, its reply came back, and it was written. From them, the wait the customer feels.
 """
 
 import json
+import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
@@ -56,6 +58,10 @@ class Recorder:
         self.step = 0
         self.state: dict[str, Any] = {}  # the business record after the last step
         self.turn_start: dict[str, Any] = {}  # the business record when the turn began
+        # When the next request goes out: the turn's start, or the end of the step before.
+        # The host does nothing between them but build the request, so the gap from here
+        # to begin_step is the model's answer time.
+        self.sent: float | None = None
 
     def start(self, session_id: str, **facts: Any) -> None:
         """Write the first line: the facts that hold for the whole chat."""
@@ -66,6 +72,7 @@ class Recorder:
         self.customer = customer
         self.turn += 1
         self.step = 0
+        self.sent = time.time()  # the customer's message is in: the wait starts
         self.state = self.turn_start = await self._read_record()
 
     def turn_records(self) -> tuple[dict[str, Any], dict[str, Any]] | None:
@@ -79,6 +86,7 @@ class Recorder:
         self, request: list[dict[str, Any]] | None, reply: Reply | None, with_tools: bool = True
     ) -> Step:
         """Start the entry for one model request. The host adds its decisions to "host"."""
+        assert self.sent is not None, "begin_turn starts the clock"
         self.step += 1
         return {
             "kind": "step",
@@ -100,12 +108,17 @@ class Recorder:
                 ],
             },
             "host": [],
+            # Seconds since 1970. replied - sent: the model; written - replied: the host's
+            # tools and checks. A turn's wait is its last written minus its first sent.
+            "clock": {"sent": round(self.sent, 3), "replied": round(time.time(), 3)},
         }
 
     async def end_step(self, step: Step) -> None:
         """Read the business record again and write the entry."""
         before, self.state = self.state, await self._read_record()
         step["record"] = {"before": before, "after": self.state}
+        self.sent = time.time()
+        step["clock"]["written"] = round(self.sent, 3)
         self._write(step)
 
     async def _read_record(self) -> dict[str, Any]:
