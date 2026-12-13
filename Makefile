@@ -11,6 +11,9 @@ LLM_MODEL   ?= gemma-4-e4b-4bit
 # Serve text only: the chat sends no images or audio, so skip their encoders, 0.95 GB of
 # weights (deep-dish/gemma-4-e4b). TEXT_ONLY= brings back the multimodal path.
 TEXT_ONLY   ?= --text-only
+# No prompt cache saved at stop or loaded at start, so no chat outlives the server
+# (SECURITY.md 3.5). DISK_CACHES= brings it back.
+DISK_CACHES ?= --disable-disk-caches
 MLX_ARGS    ?=
 # rapid-mlx kill switches: no telemetry, no version check, no web tools in chat (SECURITY.md 3.5).
 MLX_ENV     := DO_NOT_TRACK=1 RAPID_MLX_TELEMETRY=0 RAPID_MLX_DISABLE_VERSION_CHECK=1 RAPID_MLX_CHAT_WEB_TOOLS=0
@@ -115,7 +118,7 @@ check-model:
 # Runs in the foreground. When rapid-mlx lives in $(MODEL_USER), sudo asks for your password once.
 model: check-model
 	@$(RUN_AS) mkdir -p -m 700 $(MLX_RUN)
-	$(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS)
+	$(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(DISK_CACHES) $(TEXT_ONLY) $(MLX_ARGS)
 
 # The one step with network: fetch the weights into the Hub cache, then exit. The offline
 # switches are set to 0 because a shell profile may export them.
@@ -204,7 +207,7 @@ up:
 		case "$(RAPID_MLX)" in sudo*) sudo -v || exit 1;; esac; \
 		echo "-> starting the local model on :$(LLM_PORT)"; \
 		$(RUN_AS) mkdir -p -m 700 $(MLX_RUN); \
-		($(DETACH) $(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(TEXT_ONLY) $(MLX_ARGS)) > $(RUN_DIR)/model.log 2>&1 & \
+		($(DETACH) $(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(DISK_CACHES) $(TEXT_ONLY) $(MLX_ARGS)) > $(RUN_DIR)/model.log 2>&1 & \
 		echo $$! > $(RUN_DIR)/model.pid; \
 	fi
 	@if [ -s $(RUN_DIR)/server.pid ]; then \
