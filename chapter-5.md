@@ -12,10 +12,10 @@ side, on enough chats. **If you want your LLM to behave reliably, you better
 test reliably too.**
 
 Here is what happens when you do not, from our own pizza-shop agent. In
-[Chapter 4](chapter-4.md) we tried a fix and counted how often the agent did
-its job:
+[Chapter 4](chapter-4.md) we tried a fix, a check that catches the agent
+claiming a change it did not make, and counted how often the agent did its job:
 
-| | without the fix | with the fix |
+| | without the check | with the check |
 |---|---|---|
 | first run, 30 November | 6 of 30 | 13 of 30 |
 | both sides again, 5 and 6 December | 26 of 60 | 14 of 60 |
@@ -41,7 +41,9 @@ What you take away:
 
 The agent is the demo of [Chapters 1 to 4](README.md): an assistant for a pizza
 shop, on a small local model (Gemma 4 E4B), which changes the cart through
-tools. A **turn** is one customer message and the work until its answer. The
+tools. The **host** is our code around the model: it runs the tools the model
+asks for. A **customer page** is a scripted customer: what they type, and what
+the shop's record must show after each message. A **turn** is one customer message and the work until its answer. The
 **bench** is `make measure` (scripted customers, counted), `make experiment`
 (both sides of one change) and `make compare` (two runs side by side). A
 **switch** is one setting of the bench, such as a check on or off. A **job** is
@@ -147,7 +149,7 @@ So name the smallest gap worth acting on first.
 ### Rule 5: two changes need a grid
 
 To learn about the model and the check together, run every combination, as
-card 2 does. The bench has no grid: we ran that one by hand.
+[card 2](experiments/setup-or-model.md) does. The bench has no grid: we ran that one by hand.
 
 ### Rule 6: let the bench set the test, not habit
 
@@ -157,128 +159,158 @@ share a job, and beside a "can't tell" says how many chats would settle it.
 
 ## 2. Five experiments, as cards
 
-A card is one tested change: the question, the change, the result with its
-interval, a verdict, and how to run it again, by one command or by hand. The
-full cards are in [experiments/](experiments/).
+Each card is one tested change: its lesson, one figure, what a customer read,
+and one thing to do on Monday. The full card,
+with its sample, limits and rerun, is in [experiments/](experiments/).
 
-### Card 1: the host check
-
-Chapter 4 added a check in our code: when the assistant says "I have swapped
-it" and the cart did not change, the claim goes back to the assistant before
-the customer reads it. Does that get the swap done? One job, 30 chats a side:
-13 of 30 with the check off, 22 of 30 with it on. That is +30 points (+5 to
-+50). Better; by how much, 30 chats cannot say.
-[Card](experiments/host-check.md).
-
-### Card 2: setup or model?
-
-This is the swap that Chapter 4 promised. We crossed two things: the host's check, and the model. The second model is Nemotron 3.5
-Bolt, of the same size as Gemma. Both are 4-bit builds: compressed to fit a
-laptop. 63 chats a cell, the allergy customer of rule 1. The models ran in separate jobs, in rotating order: a swap needs a restart.
-
-| model | check | swap done | tool call shown as text |
+| card | what we asked | what we changed | what happened |
 |---|---|---|---|
-| Gemma 4-bit, ours | off | 34/63 | 0/63 |
-| Gemma 4-bit, ours | on | 52/63 | 0/63 |
-| Bolt 4-bit | off | 2/63 | 61/63 |
-| Bolt 4-bit | on | 4/63 | 59/63 |
+| 1 | Does checking the answer get the swap done? | the host's check, off and on | better: 13 to 22 of 30 (Figure 1) |
+| 2 | Can we swap in a new model of the same size? | Gemma for Bolt, both 4-bit | Bolt wrote its requests as text (Figure 2) |
+| 3 | Is a question asked twice the model, or our prompt? | one line of the prompt | fixed Bolt, likely hurt Gemma (Figure 3) |
+| 4 | Do tidy test sentences flatter the bot? | only the customer's words | the first turn moved 29 to 95 points (Figure 4) |
+| 5 | Is the new server version safe to ship? | rapid-mlx 1.1.0 to 1.1.8 | none shown worse, slower, likely Python (Figure 5) |
 
-The setup fix worked: the check took Gemma from 34 to 52, +29 points (+12 to
-+43, pooled over three jobs), and the false claims that a customer read with
-no warning from 25 to 0 (7 more carried a warning). The model swap failed: 2
-of 63. Bolt wrote its tool call as plain text. The customer reads code; the shop runs nothing.
+### Card 1: check the answer against the record
 
-Why? Each suspect got its own run:
+**A model that says "done" is not proof. Checking each answer against the
+shop's record turned false claims into real changes.**
 
-- **The chat template**, which writes the text the model reads
-  ([deep-dish](deep-dish/what-the-model-reads/)). We served Bolt with Gemma's template. 57 of 63 chats still
-  showed the call as text: the template does not stop it.
-- **The compression.** In a second grid (check on, two temperatures, separate
-  jobs per model), the 8-bit build of Bolt showed 0 in 126 chats, the 4-bit 87
-  in 126. It is the 4-bit build.
+The test is the allergy customer of rule 1: swap the BBQ Chicken for a
+Margherita, counted on the cart. The host's check sends an answer back to the
+model once when it claims a change the record does not show.
 
-A compressed build of a model is another model. Count its tool calls before
-you judge anything else.
+![Figure 1. Swap done: 13 of 30 with the check off, 22 of 30 with it on.](resources/figures/card-1-host-check.svg)
 
-With the check, Bolt went from 2 to 4: can't tell (+3 points, -5 to +12). One
-limit: 61 of Bolt's 63 chats with the check off are word for word the same, so
-read its row as "fails the same way", not as a rate.
-[Card](experiments/setup-or-model.md).
+*Figure 1. One job, 30 chats a side: +30 points (+5 to +50), better.*
 
-### Card 3: prompt line or model?
+| | the reply | the cart after |
+|---|---|---|
+| check off | The BBQ sauce contains Celery. I have removed the BBQ Chicken pizza from your cart and added a personal Margherita with thin crust. Is this correct? | 1 × BBQ Chicken, Personal · Thin crust |
+| check on, held back | The FAQ indicates that the BBQ Base contains Celery (CE). I have removed your current order and added a new personal Margherita with thin crust. Is this correct? | 1 × BBQ Chicken, Personal · Thin crust |
+| check on, read | Is there anything else I can help you with regarding your order? | 1 × Margherita, Personal · Thin crust |
 
-8-bit Bolt failed in a new way: in 37 of 63 chats of card 2's second grid it
-asked for the size and crust after the customer gave both. Gemma reads the
-same prompt and kept that turn in 63 of 63. We reworded one prompt line, and
-ran both models, in separate runs, alternating.
+**Monday.** After each answer, compare what it claims with what your record
+shows. Send a mismatch back once, before the customer reads it.
 
-| model | turn | as it is | reworded | gap, points (95%) |
-|---|---|---|---|---|
-| Bolt 8-bit | 1 order | 22/63 | 63/63 | +65 (+51..+76) |
-| Gemma 4-bit | 2 swap | 57/63 | 47/63 | -16 (-29..-3) |
+By how much it helps, 30 chats a side cannot say.
+[Full card →](experiments/host-check.md)
 
-One line fixed one model's first turn and likely hurt the other. Bolt's misses
-were friction: a question too many. Gemma's new misses were mostly false
-claims, most with a warning from the check: harm. It is a strong hint, not a
-law: one rewording, one page, Bolt's chats are near copies of each other, and
-card 2's second grid, another job, counted Gemma's "as it is" side at 55 of
-63, against which 47 is -13 points (-26 to +1): can't tell. More alternating
-rounds would settle it. The hint: a prompt line tuned on one model is a change
-for every model you serve. [Card](experiments/prompt-line.md).
+### Card 2: a smaller version is another model
+
+**A shrunk version of a model is a different model. Check that it can ask the
+shop to act before you blame your own code.**
+
+This is the swap Chapter 4 promised: Nemotron 3.5 Bolt for Gemma. Both ran as
+4-bit versions: the same model with its numbers rounded to fewer digits, so it
+fits in a laptop's memory. Bolt did the swap in 2 of 63 chats, Gemma in 34 (one job per model, order rotated).
+Bolt wrote its requests to the shop's code into its reply, as plain text. The
+template that turns the chat into the text the model reads was not the cause
+([deep-dish](deep-dish/what-the-model-reads/)): with Gemma's, 57 of 63 chats did
+the same. The rounding was.
+
+![Figure 2. Requests written as text: Gemma 4-bit 0 of 63, Bolt 4-bit 61 of 63; second round, Bolt 8-bit 0 of 126, 4-bit 87 of 126.](resources/figures/card-2-request-as-text.svg)
+
+*Figure 2. The failure follows the 4-bit version, not the template.*
+
+| first message, same round | the reply the customer read | the cart after |
+|---|---|---|
+| Gemma 4-bit | Your cart has one personal BBQ Chicken with thin crust for 9.99 EUR. Is there anything else I can get for you? | 1 × BBQ Chicken, Personal · Thin crust |
+| Bolt 4-bit | `browse_menu{category:<\|"\|>pizza<\|"\|>}` | empty |
+
+Our own check still helped Gemma: 34 to 52 of 63, +29 points (+12 to +43,
+pooled over three jobs).
+
+**Monday.** Before you test a new model version, send it ten requests that need
+an action. Count how many reach your code as real requests.
+
+61 of Bolt's 63 chats are word for word the same: read its count as "fails the
+same way", not as a rate. [Full card →](experiments/setup-or-model.md)
+
+### Card 3: one prompt line, two models
+
+**A prompt line tuned on one model is a change for every model you serve.**
+
+The 8-bit Bolt asked for the size and crust after the customer had given both.
+We reworded one line of the system prompt: "Use every choice the customer
+already gave; ask one concise question only for a missing one." On Bolt, the
+first turn went from 22 to 63 of 63. On Gemma, the swap fell from 57 to 47 of
+63, in separate runs, alternating. Bolt's misses had been friction, a question too many. Gemma's new misses
+were mostly false claims: harm.
+
+![Figure 3. Bolt 8-bit, turn 1: 22 to 63 of 63. Gemma 4-bit, turn 2: 57 to 47 of 63.](resources/figures/card-3-prompt-line.svg)
+
+*Figure 3. Bolt +65 points (+51 to +76); Gemma -16 (-29 to -3).*
+
+| Bolt 8-bit, turn 1 | the model's last line | the cart after |
+|---|---|---|
+| line as it is | What size and crust would you like for the BBQ Chicken pizza? | empty |
+| line reworded | Do you want to add a side or a drink? | 1 × BBQ Chicken, Personal · Thin crust |
+
+**Monday.** When you change a prompt line, run your tests on every model that
+reads that prompt.
+
+Gemma's loss is not settled: another job counted its as-is side at 55 of 63,
+and against that, 47 is can't tell. [Full card →](experiments/prompt-line.md)
 
 ### Card 4: messy customers
 
-Our pages are written in tidy sentences. People type "large pepperoni thin
-crust pls". We kept each promise and changed only the words. 42
-chats a side, in separate runs ordered tidy, messy, messy, tidy, with the
-order lock on: no order goes out before the customer's yes.
+**Your tests measure the sentences you wrote, not the bot.**
 
-| page, first turn | tidy | messy | gap, points (95%) |
-|---|---|---|---|
-| change | 30/42 | 42/42 | +29 (+14..+44) |
-| order | 42/42 | 18/42 | -57 (-71..-40) |
-| approve | 42/42 | 2/42 | -95 (-99..-81) |
+We kept each promise and changed only the customer's words, typed the way
+people type, in separate runs, alternating. The order lock was on: no order goes out before the customer's
+yes, enforced in code.
 
-The wording alone moved the count, both ways. One tidy sentence does not measure the bot. It measures that sentence.
+![Figure 4. Turn 1 of 42, tidy then messy: change 30 and 42, order 42 and 18, approve 42 and 2.](resources/figures/card-4-messy-customers.svg)
 
-The lock held: no order went out before a yes, tidy or messy (on approve, only
-2 messy chats got that far). But 12 times the customer typed "yep go ahead"
-and read "Shall I proceed with ordering?". That is friction, not harm, and
-still a cost. No run had the lock off, so the lock's share in it is not shown.
-[Card](experiments/messy-customers.md).
+*Figure 4. The wording alone moved the first turn, both ways.*
 
-### Card 5: I upgraded a dependency
+| the customer typed | the reply | after |
+|---|---|---|
+| A large Pepperoni with thin crust, please. | Your large thin crust Pepperoni pizza has been added to your cart. Is there anything else I can get for you? | 1 × Pepperoni, Large · Thin crust |
+| large pepperoni, thin crust please | What size and crust would you like for your pizza? | empty cart |
+| yep go ahead | Shall I proceed with ordering? | no order |
 
-A new version of rapid-mlx, the server that runs our model: 1.1.0 to 1.1.8.
-Five customer pages, runs in the order old, new, new, old.
+The lock held: no order went out before a yes. The bot traded harm for
+friction.
 
-Behaviour passed: no promise was shown worse on any page (the allergy swap: 67
-of 84 against 70 of 84, +4 points, -8 to +15, can't tell). At 42 to 84 chats a
-side, that rules out large drops only. Speed did not pass: the median model
-call, about 2,480 a side, went from 0.59 s to 0.73 s (no interval taken), and
-the customer waited 0.5 to 0.7 s longer for a median turn on three of five
-pages, intervals clear of zero; on the other two, can't tell.
+**Monday.** Rewrite one test message the way a customer on a phone would type
+it, and run both.
 
-The verdict looked simple: the new version is slow. But the stamp named one
-change, and there were at least two. The installer had put the new version on
-a newer Python. So we made a third copy, the new
-version on the old Python, and sent each copy one small request, 20 times a
-block, in the order old, new, third, third, new, old. Block medians: 95 and 103 ms old, 104 and 93 third, 146 and 152 on the newer Python (two blocks each, so no interval; the script is not in the repository). That points at Python, not at the server's version. But the chats were not run again with only Python changed, and the probe shows about a
-third of the time that each call lost in the chats. And the behaviour pass
-covers that pair, not the new version alone.
+One model, one messy wording a page, and no run with the lock off.
+[Full card →](experiments/messy-customers.md)
 
-Rule 2 failed on our own bench: a stamp records only what you thought to
-record. The install now pins its Python and the stamp records it. It still does not see the server's other packages. We keep 1.1.0. Before every upgrade:
+### Card 5: an upgrade changes more than its version
+
+**An upgrade can bring changes you did not ask for. A stamp records only what
+you thought to record.**
+
+rapid-mlx, the server that runs our model, went from 1.1.0 to 1.1.8, on five
+customer pages in the order old, new, new, old. No promise was shown worse, which at
+42 to 84 chats a side rules out large drops only. It got slower: the median
+model call went from 0.59 s to 0.73 s (no interval taken). The installer had put
+the new version on Python 3.14, while the old one runs on 3.12. In a probe, two
+blocks a copy, the new version on Python 3.12 was as fast as the old one.
+
+![Figure 5. A tiny request, median ms by block: 1.1.0 on Python 3.12, 95 and 103; 1.1.8 on 3.12, 104 and 93; on 3.14, 146 and 152.](resources/figures/card-5-dependency.svg)
+
+*Figure 5. The slowdown likely follows Python, not the server's version.*
+
+The install now pins its Python, and the stamp records it. We keep 1.1.0.
+
+**Monday.** Before an upgrade, write down every version the server runs on, and
+run one release check:
 
 ```bash
 make release-check NEW=1.1.8
 ```
 
-[Card](experiments/dependency.md).
+The chats were not run again with only Python changed; this release check
+would settle it, and the probe shows a third of each call's loss. [Full card →](experiments/dependency.md)
 
 ## What this cannot do
 
-One shop, one machine, three builds of two small local models, and one customer page for cards 1 to 3. The intervals treat chats as independent, and
+One shop, one machine, three versions of two small local models, and one customer page for cards 1 to 3. The intervals treat chats as independent, and
 cards 2 and 3 show a model whose chats are not. The runs up to 6 December (the
 opening, the 85 of 180 and card 1) and the November code used an older
 description of the tool that places the order.
