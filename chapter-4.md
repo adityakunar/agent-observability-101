@@ -98,15 +98,21 @@ line that forbade a swap. So the first row is not Chapter 3's tool row (4 of
 on its [multimodal path](deep-dish/gemma-4-e4b/#memory-one-flag-then-a-small-cache) (not recorded; the same install still picks it: `make model TEXT_ONLY=`),
 temperature 0.2, an M5 Pro with 24 GiB. Out of 30, per batch in brackets:
 
-| Who reads the receipt | Swap done | Customer read a false claim with nothing to correct it | Swap done, rerun on the text-only path |
+| Who reads the receipt | Swap done | Customer read a false claim with nothing to correct it | Swap done, December reruns |
 |---|---|---|---|
 | Nobody | 6 (2, 2, 2) | 21 | 12 (6, 4, 2) and 14 (4, 3, 7) |
 | The customer | 13 (7, 3, 3) | 0 | 5 (2, 2, 1) and 9 (1, 4, 4) |
 | The assistant first | 23 (9, 8, 6) | 0 | 25 (9, 9, 7) |
 | Both | 27 (10, 9, 8) | 0 | 29 (10, 9, 10) |
 
-The last column ran in December on the text-only path that `make model` now
-starts, with the path and the commit recorded in each run's `conditions.json`.
+The last column ran in December, after changes that include the text-only path that
+`make model` now starts, and a fix to how tool options reach the model
+([deep-dish](deep-dish/what-the-model-reads/#the-setting-the-template-dropped)).
+The path alone, in four separate runs alternated on 6 December, gave the
+no-receipt row 29 (text-only) against 30 of 60: +2 points (-16 to +19), can't
+tell, which rules out a large effect only. Like the runs before them, these used
+an older description of the tool that places the order. Each run records its
+path and commit in `conditions.json`.
 
 **The customer's receipt protects; it does not do the work.** No customer read
 a claim without the truth under it. But in 12 chats the customer read a claim like "I
@@ -115,7 +121,8 @@ comes after the answer, so in this two-message chat the assistant never reads a
 receipt that contradicts it. The rise from 6 to 13 did not hold: the reruns
 gave the customer's receipt 5 and 9, below 12 and 14 with no receipt. At 30
 chats a way, that gap is too small to call (more in
-[What this cannot do](#what-this-cannot-do)).
+[What this cannot do](#what-this-cannot-do); [Chapter 5](chapter-5.md) opens
+with this row).
 
 **The assistant reading first does the work.** With the check, 17 false claims
 were sent back, and 10 became a real swap. 3 offers ("Shall I proceed?" after

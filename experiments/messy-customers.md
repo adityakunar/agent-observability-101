@@ -31,7 +31,7 @@ to do what it was told.
 *Figure 4. The wording alone moved the first turn, and not always the same
 way.*
 
-**What the customer saw.** The approve page, chat 3 of each wording, word for
+**What the customer saw.** The approve page, chat 3 of the first batch of each wording's first run, word for
 word from the records:
 
 | turn | the customer | the reply | after |
@@ -76,7 +76,8 @@ messy, messy, tidy, 21 chats each: 42 chats a side. Separate runs, not one job:
   order, 19 on approve), or asked which pizza (3 on order, 21 on approve).
 - "ooh garlic bread too, and a coke": "Do you want one Garlic Bread and one
   Coke?" (16), asking leave to do what it was asked.
-- "yep go ahead": "Shall I proceed with ordering?" (12).
+- "yep go ahead": the bot asked leave to place the order (12), most often
+  "Shall I confirm the order?".
 - The tidy change page lost 12 first turns to the same size-and-crust question,
   worded as a statement. Its messy wording lost none.
 

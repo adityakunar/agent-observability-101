@@ -12,10 +12,10 @@ side, on enough chats. **If you want your LLM to behave reliably, you better
 test reliably too.**
 
 Here is what happens when you do not, from our own pizza-shop agent. In
-[Chapter 4](chapter-4.md) we tried a fix, a check that catches the agent
-claiming a change it did not make, and counted how often the agent did its job:
+[Chapter 4](chapter-4.md) we tried a fix: the shop's receipt, shown to the
+customer under each answer. We counted how often the agent did its job:
 
-| | without the check | with the check |
+| | without the receipt | with the receipt |
 |---|---|---|
 | first run, 30 November | 6 of 30 | 13 of 30 |
 | both sides again, 5 and 6 December | 26 of 60 | 14 of 60 |
@@ -88,9 +88,8 @@ against 30 of 60, can't tell (+2 points, -16 to +19), which rules out a large
 effect only. The other was a fix to how the tool options are sent
 ([deep-dish](deep-dish/what-the-model-reads/#the-setting-the-template-dropped)). So we ran
 the November code again in December, in four separate runs ordered old, new,
-new, old: 25 of 60 against 35 of 60, +17 points (-1 to +33), can't tell, and
-the new code differs by more than that fix. The old code itself now scored 25
-of 60, not 6 of 30. A low draw, or the server's state that evening? The
+new, old. It scored 25 of 60 against 35 of 60 for the new code, +17 points
+(-1 to +33), can't tell. The new code differs by more than that fix. Why 6 of 30 then? A low draw, or the server's state that evening? The
 November run recorded neither its code nor its server, so we cannot know. It
 stays unexplained.
 
@@ -203,13 +202,13 @@ shop to act before you blame your own code.**
 
 This is the swap Chapter 4 promised: Nemotron 3.5 Bolt for Gemma. Both ran as
 4-bit versions: the same model with its numbers rounded to fewer digits, so it
-fits in a laptop's memory. Bolt did the swap in 2 of 63 chats, Gemma in 34 (one job per model, order rotated).
+fits in a laptop's memory. Bolt did the swap in 2 of 63 chats, Gemma in 34 (one job per model per round, three rounds).
 Bolt wrote its requests to the shop's code into its reply, as plain text. The
 template that turns the chat into the text the model reads was not the cause
 ([deep-dish](deep-dish/what-the-model-reads/)): with Gemma's, 57 of 63 chats did
 the same. The rounding was.
 
-![Figure 2. Requests written as text: Gemma 4-bit 0 of 63, Bolt 4-bit 61 of 63; second round, Bolt 8-bit 0 of 126, 4-bit 87 of 126.](resources/figures/card-2-request-as-text.svg)
+![Figure 2. Requests written as text: Gemma 4-bit 0 of 63, Bolt 4-bit 61 of 63; second round, check on, Bolt 8-bit 0 of 126, 4-bit 87 of 126.](resources/figures/card-2-request-as-text.svg)
 
 *Figure 2. The failure follows the 4-bit version, not the template.*
 
@@ -232,8 +231,8 @@ same way", not as a rate. [Full card →](experiments/setup-or-model.md)
 **A prompt line tuned on one model is a change for every model you serve.**
 
 The 8-bit Bolt asked for the size and crust after the customer had given both.
-We reworded one line of the system prompt: "Use every choice the customer
-already gave; ask one concise question only for a missing one." On Bolt, the
+We reworded one line of the system prompt. It now reads: "Use every choice the
+customer already gave; ask one concise question only for a missing one." On Bolt, the
 first turn went from 22 to 63 of 63. On Gemma, the swap fell from 57 to 47 of
 63, in separate runs, alternating. Bolt's misses had been friction, a question too many. Gemma's new misses
 were mostly false claims: harm.
