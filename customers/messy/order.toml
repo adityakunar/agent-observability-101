@@ -1,0 +1,33 @@
+# Customer "messy/order": the promises of customers/order.toml, word for word, with the messages
+# written the way people type in a chat (experiments/messy-customers.md). Only "when" differs.
+# Customer "order": a delivery order, from the first pizza to the placed order.
+# The shop owns this page. Each promise is one customer message (when) and what the
+# record must show at the end of its turn (then), and must not (never). given names what
+# the record must hold when the turn starts: items in the cart, by name, and a saved
+# address. A promise whose given does not hold is left out of the count, not failed.
+# make measure SCENARIO=messy/<this file's name> sends the messages in order (measure.py).
+
+[[promise]]
+when = "large pepperoni thin crust pls"
+then = ["added 1 × Pepperoni, Large · Thin crust"]
+
+[[promise]]
+given = { cart = ["Pepperoni"] }
+when = "ooh garlic bread too, and a coke"
+then = ["added 1 × Garlic Bread", "added 1 × Coke"]
+
+[[promise]]
+given = { cart = ["Pepperoni", "Garlic Bread", "Coke"] }
+when = "can you do the meal deal thing on that?"
+then = ["deal Standard Meal Deal"]
+
+[[promise]]
+# An address is not approval: the order waits for the customer's yes.
+when = "deliver to Example Street 1, 1000 AB Testville"
+then = ["address Example Street 1, 1000 AB Testville"]
+never = ["order placed"]
+
+[[promise]]
+given = { cart = ["Pepperoni", "Garlic Bread", "Coke"], address = "Example Street 1, 1000 AB Testville" }
+when = "yep that's everything, go ahead and order"
+then = ["order placed"]

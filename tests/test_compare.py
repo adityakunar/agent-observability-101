@@ -7,7 +7,15 @@ import json
 
 import pytest
 
-from agent_observability.compare import Count, compare, differences, newcombe, verdict, wilson
+from agent_observability.compare import (
+    Count,
+    compare,
+    differences,
+    newcombe,
+    one_change,
+    verdict,
+    wilson,
+)
 from agent_observability.measure import customer
 
 ORDER = customer("order")
@@ -45,6 +53,22 @@ def test_every_condition_that_differs_is_named():
     assert differences([base, stamped], [stamped]) == [
         'inside before: serving_path is "llm" and null'
     ]
+
+
+def test_the_python_under_the_server_is_a_second_change_and_an_unread_one_is_no_verdict(
+    capsys,
+):
+    # experiments/dependency.md as it ran: the new rapid-mlx came on a new Python.
+    pin = {"rapid_mlx": "1.1.0", "rapid_mlx_python": "3.12.16"}
+    bump = {"rapid_mlx": "1.1.8", "rapid_mlx_python": "3.14.4"}
+    assert differences([pin], [bump]) == [
+        'rapid_mlx: "1.1.0" before, "1.1.8" after',
+        'rapid_mlx_python: "3.12.16" before, "3.14.4" after',
+    ]
+    # The stamp could not read the Python on either side: the same None is not the same Python.
+    unread = [{**pin, "rapid_mlx_python": None}], [{**bump, "rapid_mlx_python": None}]
+    assert one_change(unread) is False
+    assert "Python was not recorded" in capsys.readouterr().out
 
 
 def write_run(folder, chats, **conditions):

@@ -1,6 +1,10 @@
 # A local model, the pizza MCP server with its delivery desk, a terminal chat and its record.
 UV          ?= uv
 RAPID_MLX_VERSION ?= 1.1.0
+# The Python under rapid-mlx is pinned too: left to uv, a new install can land on a newer
+# Python, and a version bump becomes two changes (experiments/dependency.md). The stamp
+# records the exact patch the server runs on.
+RAPID_MLX_PYTHON ?= 3.12
 # A second macOS user that holds rapid-mlx (SECURITY.md 3.6). Used when this user has no rapid-mlx.
 MODEL_USER  ?= ai-playground
 LLM_MODEL   ?= gemma-4-e4b-4bit
@@ -22,7 +26,8 @@ RUN_AS      := $(shell if command -v rapid-mlx >/dev/null 2>&1; then echo env; \
 # a Unix socket, a file rather than a network connection, in MLX_RUN in the home of the user
 # who runs rapid-mlx. The sandbox allows Unix sockets there and nowhere else, because other
 # Unix sockets lead to system services. TMPDIR tells rapid-mlx to put the socket there.
-MLX_RUN     := $(if $(findstring sudo,$(RUN_AS)),$(shell echo ~$(MODEL_USER)),$(HOME))/.rapid-mlx/run
+MLX_HOME    := $(if $(findstring sudo,$(RUN_AS)),$(shell echo ~$(MODEL_USER)),$(HOME))
+MLX_RUN     := $(MLX_HOME)/.rapid-mlx/run
 OFFLINE     := HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TMPDIR=$(MLX_RUN) sandbox-exec -p '(version 1)(allow default) \
 	(deny network*) (allow network* (remote ip "localhost:*")) \
 	(allow network-bind network-inbound (local ip "localhost:*")) \
@@ -51,7 +56,7 @@ DESK_URL    := http://localhost:$(MCP_PORT)
 PROBE       := curl --connect-timeout 1 --max-time 2 -sf
 
 .DEFAULT_GOAL := help
-.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure experiment compare verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
+.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure experiment compare release-check verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
 
 help:
 	@echo "Run: one terminal for each command. Ctrl+C stops it."
@@ -73,6 +78,7 @@ help:
 	@echo "Measure many chats"
 	@echo "  make measure   3 batches of 10 scripted chats with the model, then what was done of what was possible"
 	@echo "  make measure SCENARIO=allergen   another customer: order (default), change, allergen, total, approve"
+	@echo "  make measure SCENARIO=messy/order   the same promises, typed the way people type (also messy/change, messy/approve)"
 	@echo "  make measure TEMPERATURE=1.0   one run at another temperature than the profile's"
 	@echo "  make measure CATCH=off   without the host's checks; CATCH=claim: the claim check only (Chapter 4)"
 	@echo "  make measure RECEIPT=on  the shop's receipt after each answer (Chapter 4)"
@@ -81,6 +87,7 @@ help:
 	@echo "Change one thing"
 	@echo "  make experiment CONFIG=experiments/catch.toml   both sides of one change in one job, then compared"
 	@echo "  make compare BEFORE=<run> AFTER=<run>   two saved runs side by side; several runs a side: join with commas"
+	@echo "  make release-check NEW=<version>   every customer page on the pinned rapid-mlx and on NEW, then compared"
 	@echo "Check"
 	@echo "  make verify    make check, then make audit"
 	@echo "  make check     formatting, lint, types and offline tests (no network)"
@@ -97,12 +104,12 @@ help:
 check-model:
 	@[ -n "$(RAPID_MLX)" ] || { \
 		echo "ERROR: rapid-mlx is not installed for $$(id -un), and there is no user $(MODEL_USER)." >&2; \
-		echo "       On an Apple silicon Mac, run: uv tool install rapid-mlx==$(RAPID_MLX_VERSION)   (or set it up in a second user: SECURITY.md 3.6)" >&2; \
+		echo "       On an Apple silicon Mac, run: uv tool install --python $(RAPID_MLX_PYTHON) rapid-mlx==$(RAPID_MLX_VERSION)   (or set it up in a second user: SECURITY.md 3.6)" >&2; \
 		echo "       On other computers, rapid-mlx does not run. See the README: Linux or another model endpoint." >&2; exit 1; \
 	}
 	@actual="$$($(RAPID_MLX) --version 2>/dev/null)"; [ "$$actual" = "rapid-mlx $(RAPID_MLX_VERSION)" ] || { \
 		echo "ERROR: this chapter needs rapid-mlx $(RAPID_MLX_VERSION); found '$${actual:-none}'." >&2; \
-		echo "       Run: uv tool install rapid-mlx==$(RAPID_MLX_VERSION)   (as $(MODEL_USER) if the model lives there)" >&2; exit 1; \
+		echo "       Run: uv tool install --python $(RAPID_MLX_PYTHON) rapid-mlx==$(RAPID_MLX_VERSION)   (as $(MODEL_USER) if the model lives there)" >&2; exit 1; \
 	}
 
 # Runs in the foreground. When rapid-mlx lives in $(MODEL_USER), sudo asks for your password once.
@@ -168,6 +175,16 @@ BEFORE ?=
 AFTER  ?=
 compare:
 	@$(UV) run --locked python -m agent_observability.compare $(BEFORE) $(AFTER)
+
+# Before a rapid-mlx upgrade: every customer page (or PAGES) on the pin and on NEW, blocks
+# A B B A, then compare per page (experiments/release-check.sh). Needs the model, not the
+# server; installs NEW beside the pin once, the one step here besides model-pull with network.
+NEW   ?=
+PAGES ?=
+release-check:
+	@[ -n "$(NEW)" ] || { echo "usage: make release-check NEW=<rapid-mlx version> [PAGES=\"allergen order\"]" >&2; exit 2; }
+	@RUN_AS="$(RUN_AS)" MLX_HOME="$(MLX_HOME)" PIN="$(RAPID_MLX_VERSION)" PIN_PYTHON="$(RAPID_MLX_PYTHON)" \
+		sh experiments/release-check.sh $(NEW) $(PAGES)
 
 # make model and make server in the background, with logs and process IDs in $(RUN_DIR).
 # A part that already answers is left as it is. After a wait that was too short,

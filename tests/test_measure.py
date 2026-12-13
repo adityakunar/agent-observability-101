@@ -5,6 +5,7 @@ uv run pytest tests/test_measure.py -v
 
 import pytest
 
+from agent_observability import measure
 from agent_observability.measure import Expectation, customer, customer_of, outcomes
 
 ORDER = customer("order")
@@ -65,6 +66,25 @@ def test_a_customer_page_reads_as_its_promises():
         2,
         3,
     ]
+
+
+@pytest.mark.parametrize("name", ["order", "change", "approve"])
+def test_a_messy_page_keeps_the_tidy_pages_promises(name):
+    tidy, messy = customer(name), customer(f"messy/{name}")
+    assert [e.says for e in messy] != [e.says for e in tidy]
+    assert [(e.then, e.never, e.cart, e.address, e.total) for e in messy] == [
+        (e.then, e.never, e.cart, e.address, e.total) for e in tidy
+    ]
+
+
+def test_a_messy_run_gets_one_folder(monkeypatch, tmp_path):
+    async def record(folder, *args):
+        folder.mkdir(parents=True)
+
+    monkeypatch.setattr(measure, "record", record)
+    monkeypatch.setattr(measure, "RUNS", tmp_path)
+    folder = measure.run(["messy/order", "1"])
+    assert folder.parent == tmp_path and folder.name.endswith("-messy-order")
 
 
 def test_a_typo_on_a_page_is_refused_not_ignored(tmp_path):

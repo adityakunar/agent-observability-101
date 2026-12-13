@@ -7,7 +7,8 @@
         yes in code (client.py), off (default) leaves the approval to the prompt
     python -m agent_observability.measure read [DIR]    count again from the records in DIR
 
-Each chat of a scenario sends the same customer messages, from its page in customers/. Each
+Each chat of a scenario sends the same customer messages, from its page in customers/
+(customers/messy/: the same promises, typed the way people type; SCENARIO=messy/order). Each
 one comes with an expectation: a business rule written as a check on the events of its turn
 (events.py). A turn counts only when its action was possible: the meal deal needs a pizza, a
 side and a drink in the cart. The turns that were possible and missed are listed, for a
@@ -219,6 +220,7 @@ async def record(
         # What served the model and which code ran: without them, two counts can't be compared.
         **await stamp.serving(settings.llm_base_url, llm_api_key()),
         **stamp.code(),
+        **stamp.machine(),
         **(job or {}),
     }
     folder.mkdir(parents=True)
@@ -263,6 +265,8 @@ def read_conditions(folder: Path) -> dict[str, Any]:
         f" checks {catch}, receipt {receipt}, consent {consent}"
     )
     print(f"server: {served_by(conditions)}; code: {code_of(conditions)}")
+    if "power" in conditions:  # runs from before 13 December 2026 have no machine stamp
+        print(f"machine: {conditions['power'] or 'not recorded'}")
     return conditions
 
 
@@ -272,8 +276,9 @@ def served_by(conditions: dict[str, Any]) -> str:
         return "not recorded"
     # None: the server did not say, as a hosted model or a server other than rapid-mlx.
     said = {k: "not reported" if v is None else v for k, v in conditions.items()}
+    python = f" on Python {said['rapid_mlx_python']}" if "rapid_mlx_python" in said else ""
     return (
-        f"serving path {said['serving_path']}, rapid-mlx {said['rapid_mlx']},"
+        f"serving path {said['serving_path']}, rapid-mlx {said['rapid_mlx']}{python},"
         f" prefix cache {said['prefix_cache']}, KV cache {said['kv_cache_dtype']}"
     )
 
@@ -433,7 +438,8 @@ def run(args: list[str]) -> Path:
         locked = consent_option(consent)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
-    folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{name}"
+    # A page in a subfolder (messy/order) gets one run folder, not a folder in a folder.
+    folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{name.replace('/', '-')}"
     # A temperature here replaces the one of the profile, for this run only.
     sampling = float(temperature) if temperature else settings.llm_temperature
     asyncio.run(record(folder, name, int(chats), catch, host, sampling, locked))
