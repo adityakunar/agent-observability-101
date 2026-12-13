@@ -11,12 +11,12 @@ license = "MIT"
 requires-python = ">=3.11"
 authors = [{ name = "Aditya Kunar" }]
 dependencies = [
-    "fastmcp[apps]==4.2.5",
+    "fastmcp[apps]==4.2.7",
     "prefab-ui==0.21.1",
-    "openai==3.58.0",
-    "httpx2==2.16.2",
+    "openai==3.66.0",
+    "httpx2==2.18.1",
     "pydantic==2.14.4",
-    "pydantic-settings==2.16.3",
+    "pydantic-settings==2.16.4",
     # Retain the reviewed security versions when installing without uv.lock, too.
     "pyjwt[crypto]==2.15.1",
     "pyyaml==6.0.4",
