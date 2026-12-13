@@ -6,21 +6,26 @@ can point the wrong way. These cards are five changes we tested on the pizza sho
 of this repository, with what we got wrong on the way.
 [Chapter 5](../chapter-5.md) tells them in short, after six rules of a fair test.
 
-Each card is written the way it ran: the question, the one change, the result, a
-verdict, and the command to run it again. Each result has its 95% interval, the
-range the true rate likely falls in. A *customer page* is a scripted customer:
-what they type, and what the shop's record must show after each message (a
-*promise*). The *stamp* is what each run records about itself: model, server,
-code, Python. *A B B A* is the run order when the sides cannot share one
-job. The old side runs first and last, so a slow drift falls on both sides.
+Each card opens with its lesson in bold, then the test in plain words, the
+situation, the challenge, what we tested and the finding with its figure. Where
+it helps, it shows what the customer read, word for word from the records. Then
+who loses what in a real shop, one thing to do on Monday, and, for those who
+want them, the sample, its limits and the command to run it again.
 
-| Card | Question | Verdict |
+Each result has its 95% interval, the range the true rate likely falls in. A
+*customer page* is a scripted customer: what they type, and what the shop's
+record must show after each message (a *promise*). The *stamp* is what each run
+records about itself: model, server, code, Python. *A B B A* is the run order
+when the sides cannot share one job. The old side runs first and last, so a slow
+drift falls on both sides.
+
+| Card | The lesson | Verdict |
 |---|---|---|
-| 1 [The host check](host-check.md) | Does the host's check get the allergen swap done? | Better: 13 to 22 of 30 |
-| 2 [Setup or model?](setup-or-model.md) | Change the model, or fix the setup around it? | The setup fix won; the model swap broke tool calls |
-| 3 [Prompt line or model?](prompt-line.md) | Is a question the bot asks twice the model, or our prompt line? | One rewording fixed one model's first turn; the other likely got worse, not settled (separate runs) |
-| 4 [Messy customers](messy-customers.md) | Do tidy customer pages overstate the bot? | Wording alone moved the first turn by 29 to 95 points (separate runs) |
-| 5 [I upgraded a dependency](dependency.md) | Is rapid-mlx 1.1.8 safe to ship? | Keep 1.1.0; the stamp missed a second change, Python |
+| 1 [Check the answer against the record](host-check.md) | A model saying "done" is not proof; check each answer against the shop's record | Better: 13 to 22 of 30 |
+| 2 [A smaller version is another model](setup-or-model.md) | Check that a shrunk model can ask the shop to act before blaming your code | The 4-bit Bolt wrote its requests as text; our own check lifted Gemma |
+| 3 [One prompt line, two models](prompt-line.md) | A prompt line tuned on one model is a change for every model | Fixed Bolt's first turn; Gemma likely worse, not settled (separate runs) |
+| 4 [Messy customers](messy-customers.md) | Your tests measure the sentences you wrote, not the bot | Wording alone moved the first turn by 29 to 95 points (separate runs) |
+| 5 [An upgrade changes more than its version](dependency.md) | An upgrade can bring changes the stamp does not see | Keep 1.1.0; the slowdown likely came with Python 3.14 |
 
 **How to read a verdict.** "Better" or "worse" means the gap's interval does not
 reach zero. "Can't tell" means it does, and compare prints about how many chats
