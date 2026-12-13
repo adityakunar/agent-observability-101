@@ -234,9 +234,14 @@ chats have the same shape: the model reads the FAQ, finds celery, and makes no
 cart call. Most then claim the swap, for example "I have removed the BBQ
 Chicken pizza from your cart and added a personal Margherita"; one or two in
 each arm ask instead. The tool arm reached 4 of 30 and the
-prompt arm 10 of 30, against 11 of 30 before. That is not a difference: the
-same baseline reached 1 of 21 in another run of 3 batches of 7, and single batches ranged
-from 1 to 6 of 10. When no lever moves the count, look at the model, or at a
+prompt arm 10 of 30, against 11 of 30 before. The tool arm's drop, -23 points
+(-43 to -1), compares separate runs. The same baseline reached 1 of 21 in another run of
+3 batches of 7 (22 November, the same prompt, tools and temperature; its code was not
+recorded), and single batches ranged from 1 to 6 of 10. Batches of this customer swing
+as much as the gap, so we do not call it. One lever we did not test: the prompt also said
+"Never replace a removed item", a line that forbids exactly this swap. Chapter 4 removed
+it in the same change that named the new tool in the prompt, so its own effect is not
+measured. Read your prompt for lines that forbid the action you are counting. When no lever moves the count, look at the model, or at a
 host that lets a claim stand without the event. That is the subject of [Chapter 4](#next-chapter-4).
 
 Two warnings. A fix for one expectation can break another, so run every
