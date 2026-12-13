@@ -10,7 +10,7 @@ verdict, and the command to run it again. Each result has its 95% interval, the
 range the true rate likely falls in. A *customer page* is a scripted customer:
 what they type, and what the shop's record must show after each message (a
 *promise*). The *stamp* is what each run records about itself: model, server,
-code, Python, power. *A B B A* is the run order when the sides cannot share one
+code, Python. *A B B A* is the run order when the sides cannot share one
 job. The old side runs first and last, so a slow drift falls on both sides.
 
 | Card | Question | Verdict |

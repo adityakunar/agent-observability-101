@@ -1,6 +1,5 @@
-"""The conditions of a run, stamped beside its records: what served the model, which code
-ran, and what the machine ran on. A count can be set beside another only when both say
-what produced them.
+"""The conditions of a run, stamped beside its records: what served the model, and which
+code ran. A count can be set beside another only when both say what produced them.
 
 The server is asked, not the settings: a run on another rapid-mlx or on the multimodal path
 says so even when nobody meant to change it. A field the server does not report stays None
@@ -61,12 +60,6 @@ def server_python(port: int | None) -> str | None:
             if found:
                 return found[1]
     return None
-
-
-def machine() -> dict[str, Any]:
-    """What the Mac ran on: the power source, from pmset (no password needed)."""
-    power = re.search(r"drawing from '([^']+)'", run("pmset", "-g", "batt") or "")
-    return {"power": power[1] if power else None}  # "AC Power" or "Battery Power"
 
 
 def code(where: Path = Path(__file__).parent) -> dict[str, Any]:
