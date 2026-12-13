@@ -110,6 +110,14 @@ def test_the_servers_python_comes_from_its_process_and_the_link_it_runs(tmp_path
     assert conditions.server_python(9000) is None
 
 
+def test_the_machine_stamp_names_the_power_source(monkeypatch):
+    battery = "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t88%; discharging\n"
+    monkeypatch.setattr(conditions, "run", lambda *command: battery)
+    assert conditions.machine() == {"power": "Battery Power"}
+    monkeypatch.setattr(conditions, "run", lambda *command: None)  # no pmset: not a Mac
+    assert conditions.machine() == {"power": None}
+
+
 def test_the_stamp_names_the_commit_and_whether_the_code_had_changes(tmp_path):
     def git(*args):
         subprocess.run(["git", "-C", str(tmp_path), *args], check=True, capture_output=True)
@@ -135,7 +143,7 @@ def test_a_run_from_before_the_stamp_still_reads(tmp_path, capsys):
     assert "server: not recorded; code: not recorded" in capsys.readouterr().out
 
 
-def test_a_run_prints_the_servers_python(tmp_path, capsys):
+def test_a_run_prints_the_servers_python_and_the_machine(tmp_path, capsys):
     stamped = {
         "model": "model: m",
         "temperature": 0.2,
@@ -144,11 +152,13 @@ def test_a_run_prints_the_servers_python(tmp_path, capsys):
         "rapid_mlx_python": "3.14.4",
         "prefix_cache": True,
         "kv_cache_dtype": "bf16",
+        "power": "AC Power",
     }
     (tmp_path / "conditions.json").write_text(json.dumps(stamped))
     read_conditions(tmp_path)
     out = capsys.readouterr().out
     assert "rapid-mlx 1.1.8 on Python 3.14.4, prefix cache" in out
+    assert "machine: AC Power" in out
 
 
 def test_a_stamped_run_prints_its_server_and_code(tmp_path, capsys):

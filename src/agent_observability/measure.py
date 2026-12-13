@@ -219,6 +219,7 @@ async def record(
         # What served the model and which code ran: without them, two counts can't be compared.
         **await stamp.serving(settings.llm_base_url, llm_api_key()),
         **stamp.code(),
+        **stamp.machine(),
         **(job or {}),
     }
     folder.mkdir(parents=True)
@@ -263,6 +264,8 @@ def read_conditions(folder: Path) -> dict[str, Any]:
         f" checks {catch}, receipt {receipt}, consent {consent}"
     )
     print(f"server: {served_by(conditions)}; code: {code_of(conditions)}")
+    if "power" in conditions:  # runs from before 13 December 2026 have no machine stamp
+        print(f"machine: {conditions['power'] or 'not recorded'}")
     return conditions
 
 
