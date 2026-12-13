@@ -152,7 +152,6 @@ what they add.
 
 ## The setting the template dropped
 
-We found this by accident, while rendering prompts for the cache work.
 `change_pizza` takes an optional size, written in Python as
 `size: Size | None = None`. FastMCP, the library that serves our tools,
 writes that in JSON Schema, the standard way to describe tool settings, as
@@ -166,20 +165,18 @@ way the sizes never reach the model. The same happened to `crust`,
 It did not break Chapter 3's resize: all 99 `change_pizza` calls in
 Chapter 4's records used real values. The sizes reached the model by other
 routes: the customer's own words, the menu, the cart, and
-`customize_and_add`, where size is required and its list survives. Which one
-the model used, the records cannot say. Nor does it explain Chapter 4's
+`customize_and_add`, where size is required and its list survives. Nor does it explain Chapter 4's
 misses: the 2 rejected calls lacked `line_id`, which is required and
 renders intact.
 
-The fix sits where the host already shapes each schema for the model, next
-to removing the session ID: turn "X or nothing" into plain X, still
-optional. Rendered again:
+The fix sits where the host already shapes each schema: turn "X or nothing"
+into plain X, still optional. Rendered:
 
 ```text
 size:{enum:[<|"|>personal<|"|>,<|"|>medium<|"|>,<|"|>large<|"|>],type:<|"|>STRING<|"|>}
 ```
 
-Then we ran Chapter 4's change and allergen customers again, 3 batches of
+Then we ran the change and allergen customers again, 3 batches of
 10 each, receipt and checks on, and compared them with Chapter 4's runs:
 
 | | Before | After |
@@ -190,10 +187,12 @@ Then we ran Chapter 4's change and allergen customers again, 3 batches of
 
 The allergen customer's first order stayed 30 of 30. Twice the change
 customer's bot asked for a size and crust the customer had already given.
-That first request is the same text in all 30 chats, so this is sampling at
-temperature 0.2 on a new prompt; 2 against 0 of 30 is too few to tell from
-chance. The fix makes the schema say what we wrote. It did not help the bot
-at these tasks, and nothing here says it should.
+2 against 0 of 30 is too few to tell from chance. The fix makes the schema
+say what we wrote. With the receipt and checks on, it did not help at these
+tasks, but those runs sit near 30 of 30, so a small gain could not show. With
+the checks off, old code against new gave 25 against 35 of 60 in four
+separate runs, too few to call (the old code writes no stamp), and the two differ by more than this fix
+([Chapter 5, rule 2](../../chapter-5.md#rule-2-change-one-thing-and-stamp-the-rest)).
 
 ## Take these home
 
