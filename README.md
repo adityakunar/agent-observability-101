@@ -22,6 +22,7 @@ The chapters, each with its own Git tag:
 | [Chapter 2](chapter-2.md) | record each step of a chat and find the one where a false answer went wrong | `make inspect` |
 | [Chapter 3](chapter-3.md) | count how often the assistant does what it is asked, and find which part to blame | `make measure` |
 | [Chapter 4](chapter-4.md) | write a receipt from the record, and show it to the assistant before the customer | [catch.py](src/agent_observability/catch.py), `make measure RECEIPT=on` |
+| [Chapter 5](chapter-5.md) | test a change fairly: six rules, and five experiments with how each ran | [experiments/](experiments/), `make experiment CONFIG=experiments/catch.toml` |
 
 Each chapter ends with a list to use in your own project. Three deep-dishes go
 further: [when the model replies with nothing](deep-dish/fallback/),
@@ -375,8 +376,9 @@ keeps conversations only in local records.
 
 ## What comes next
 
-Chapter 5 swaps the model on purpose and checks which parts still hold. A later
-chapter uses a second model as a judge for what the assistant said.
+Chapter 6 tests the checks themselves: would the word lists that name each miss
+notice if they were wrong? A later chapter uses a second model as a judge for
+what the assistant said.
 
 Each released chapter keeps its own Git tag.
 
