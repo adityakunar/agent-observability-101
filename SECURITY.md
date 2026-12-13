@@ -15,7 +15,7 @@ action per step. That is on purpose: you may read it at 2 a.m. with a leaked key
 | Outbound traffic | The app sends the key only to a local model or to an allowlisted HTTPS host. |
 | Inbound traffic | The server listens on `127.0.0.1` only. It refuses requests from other websites. |
 | macOS sandbox | `make server-offline` and `make chat-offline` block all traffic that leaves the computer. |
-| Local model server | `make model` starts rapid-mlx with telemetry, version check and web tools off, in the macOS sandbox with no route off the computer. Run it as a second macOS user (3.6). |
+| Local model server | `make model` starts rapid-mlx with telemetry, version check, web tools and disk caches off, in the macOS sandbox with no route off the computer. Run it as a second macOS user (3.6). |
 | Leak scan | `make scan-secrets` scans the files and the git history with gitleaks. |
 | Dependency scan | `make audit` compares each locked package with known vulnerabilities. `make verify` runs it. |
 
@@ -231,7 +231,7 @@ when the code, the packages or the network are not under your control.
 ### 3.5 Tidbit: the model server phones home
 
 `make model` starts rapid-mlx, a small server that runs Gemma on the Apple GPU. It is
-a fast, single-maintainer project. Out of the box it does five things that a security
+a fast, single-maintainer project. Out of the box it does six things that a security
 page must tell you about:
 
 1. It sends usage telemetry to PostHog. This is on by default since version 0.15.0.
@@ -242,14 +242,25 @@ page must tell you about:
 5. A model folder can ship Python. A loader imports it from `config.json` (`auto_map`).
    In `mlx-lm` this ran with no opt-in flag (CVE-2026-5843). rapid-mlx asks for consent first.
    Read that prompt. A `.safetensors` file runs no code; the Python next to it can.
+6. It saves its prompt cache to disk when it stops and loads it at the next start. Per its
+   code, each entry keeps the prompt's token ids, which the tokenizer turns back into the chat
+   text: system prompt, customer messages, tool results. They stay in the home folder of the
+   user that runs rapid-mlx.
 
 None of these is an attack. The first four are traffic that leaves your computer, from a
 process that holds a 5 GB model and reads your prompts. The fifth is code that runs on
-your computer. The Makefile starts rapid-mlx with the kill switches set:
+your computer. The sixth keeps customer chats that nobody chose to keep. The Makefile
+starts rapid-mlx with the kill switches set:
 
 ```bash
 DO_NOT_TRACK=1 RAPID_MLX_TELEMETRY=0 RAPID_MLX_DISABLE_VERSION_CHECK=1 RAPID_MLX_CHAT_WEB_TOOLS=0
 ```
+
+For the sixth, `make model` and `make up` pass `--disable-disk-caches`. The server log then
+says the prefix-cache auto-load and auto-save are skipped. The expected cost, not measured:
+the first request after each start reads the system prompt again. The switch does not delete
+a cache saved before. Remove it once, in the home folder of the user that runs rapid-mlx; for
+the second user of 3.6: `sudo -u ai-playground rm -r ~ai-playground/.cache/rapid-mlx/prefix_cache`.
 
 To check: type `rapid-mlx telemetry status`. The output must show `Reporting: OFF`
 and the reason `kill_switch`. An environment variable wins over any saved consent.

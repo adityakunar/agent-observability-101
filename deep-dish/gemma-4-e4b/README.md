@@ -193,10 +193,9 @@ One cache-off run was slow.
 
 It costs memory: 0.3 GB per turn here.
 
-If other people use the machine, or it serves real customers, add
-`--disable-disk-caches`. The server writes the cache to disk when it stops
-(one run wrote 1.1 GB). Per the code, it loads it at the next start; we did
-not restart to check. [Next to the
+`make model` now passes `--disable-disk-caches`. Without it, the server writes
+the cache to disk when it stops (one run wrote 1.1 GB) and loads it at the next
+start (seen on 1.1.0 starts: `LOADED 11 entries`). [Next to the
 cache](https://github.com/raullenchai/Rapid-MLX/blob/v1.0.1/rapid_mlx/memory_cache.py)
 the code saves each chat's tokens, which turn back into the text.
 

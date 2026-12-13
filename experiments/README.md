@@ -36,5 +36,12 @@ is the order lock's page). A rapid-mlx upgrade has its own command,
 [release-check.sh](release-check.sh) behind `make release-check`. A model, a prompt
 line or a customer's wording is not a switch: cards 2 to 4 say how they ran by hand.
 
+**Disk cache.** From 13 December 2026, `make model` and `make up` start rapid-mlx
+with no prompt cache loaded from disk (`--disable-disk-caches`). Most recorded starts
+loaded one (8 to 14 entries). The exceptions: card 1's job kept no model log, card
+2's two Bolt starts found no cache to load, and one of the two recorded logs of card
+5's first 1.1.8 start shows no load. Per the code, only the first request after each
+start differs, so the medians on the cards should barely move: a guess, not measured. The stamp does not record this setting.
+
 The run records are not in the repository; every number on a card was copied
 from them. The rerun commands let you make your own.

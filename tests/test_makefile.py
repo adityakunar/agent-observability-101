@@ -17,7 +17,7 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
     binary = tmp_path / "rapid-mlx"
     binary.write_text(
         f'#!/bin/sh\nif [ "$1" = --version ]; then echo "rapid-mlx {version}"; '
-        "else touch model-started; fi\n"
+        'else echo "$@" > model-args; touch model-started; fi\n'
     )
     binary.chmod(493)
     # Stands in for the macOS sandbox: keeps the profile it was given, then runs the command.
@@ -43,6 +43,8 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
         run = tmp_path / ".rapid-mlx" / "run"
         assert run.is_dir()
         assert f'(local unix-socket (subpath "{run}"))' in profile
+        # The server is asked to keep no prompt cache on disk (SECURITY.md 3.5).
+        assert "--disable-disk-caches" in (tmp_path / "model-args").read_text().split()
     else:
         assert result.returncode != 0
         assert f"uv tool install --python 3.12 rapid-mlx=={PINNED}" in result.stderr
