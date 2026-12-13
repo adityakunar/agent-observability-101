@@ -57,8 +57,10 @@ collection cost about 120 ms a request there.
 **Verdict.** Keep 1.1.0. The behaviour pass was measured on 1.1.8 with Python
 3.14, not on 1.1.8 alone, and on Python 3.12 the new version brings nothing this
 shop needs. The bench now catches this one: the install pins Python 3.12, the
-stamp records the server's Python, and compare gives no verdict when it differs
-or could not be read. It still does not stamp the server's other packages: the
+stamp records the server's Python when `make model` or `make up` starts it, and
+compare gives no verdict when it differs, or when separate jobs did not record it.
+Inside one job both sides share one server, so there an unrecorded Python does
+not block the verdict. It still does not stamp the server's other packages: the
 bump also brought mlx 0.32.4 to 0.32.5, and a stamp would not see that.
 
 Our pinned setup likely pays the collection too, but that is an estimate: no run

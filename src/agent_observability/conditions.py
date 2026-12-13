@@ -36,30 +36,24 @@ async def serving(base_url: str, api_key: str) -> dict[str, Any]:
     }
 
 
-def run(*command: str) -> str | None:
-    """The output of a command, or None when it is missing, refused or fails."""
-    try:
-        done = subprocess.run(command, capture_output=True, text=True, timeout=10)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    return done.stdout if done.returncode == 0 else None
+# make model and make up write the server's Python here at start, and empty it when they
+# stop that server.
+RECORDED_PYTHON = Path(".run/model-python")
 
 
 def server_python(port: int | None) -> str | None:
     """The Python of the rapid-mlx server on this port, as "3.12.16", or None.
 
-    The server runs as another user, maybe (SECURITY.md 3.6), and does not report its
-    Python. So the stamp reads the process list, which shows every user's command line:
-    a uv tool runs as <tool folder>/bin/python <...>/rapid-mlx serve ... --port 9000. That
-    python is a link into uv's Python store, whose folder names the exact version
-    (cpython-3.12.16-macos-aarch64-none). Following links runs nothing of the other user's."""
-    for line in (run("ps", "-axww", "-o", "command=") or "").splitlines():
-        words = line.split()
-        if "serve" in words and str(port) in words and any("rapid-mlx" in w for w in words):
-            found = re.search(r"cpython-(\d+\.\d+\.\d+)", str(Path(words[0]).resolve()))
-            if found:
-                return found[1]
-    return None
+    The server does not report it, and may run as another user whose home this user cannot
+    enter (SECURITY.md 3.6), so the stamp cannot look itself. make model asks rapid-mlx's own
+    Python, as the user who runs it, and records it with the server's port in this folder's
+    .run/: "3.12.16 9000". A server on another port, or started another way or from another
+    folder, leaves it unrecorded."""
+    try:
+        said = re.fullmatch(r"(\d+\.\d+\.\d+) (\d+)", RECORDED_PYTHON.read_text().strip())
+    except OSError:
+        return None
+    return said[1] if said and said[2] == str(port) else None
 
 
 def code(where: Path = Path(__file__).parent) -> dict[str, Any]:
