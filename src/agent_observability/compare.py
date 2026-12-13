@@ -138,10 +138,14 @@ def rate(k: int, n: int) -> str:
     return f"{k}/{n} ({100 * low:.0f}-{100 * high:.0f}%)"
 
 
-def python_known(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool:
-    """False when a server named its rapid-mlx but its Python could not be read (ps refused,
-    as in a sandbox): None on both sides would look the same, and that is not knowing."""
+def python_known(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]], one_job: bool) -> bool:
+    """False when a server named its rapid-mlx but its Python was not recorded, across jobs:
+    None on both sides would look the same, and that is not knowing. Inside one job both
+    sides asked the same server, so its Python cannot differ between them."""
     if any(c.get("rapid_mlx") and c.get("rapid_mlx_python", "") is None for s in conds for c in s):
+        if one_job:
+            print("the server's Python was not recorded; one job, so the same server on both sides")
+            return True
         print("the server's Python was not recorded, so it may differ: no verdict")
         return False
     return True
@@ -153,10 +157,13 @@ def one_change(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool
     print("conditions that differ:" if differ else "conditions: the same on both sides")
     print("".join(f"  {line}\n" for line in differ), end="")
     jobs = {c.get("job") for c in conds[0] + conds[1]}
-    if len(jobs) != 1 or None in jobs:
+    one_job = len(jobs) == 1 and None not in jobs
+    if not one_job:
         print("not one job: a side can drift between runs, so read a gap with care")
     # Two changes give a gap two causes: count, but give no word.
-    single = len(differ) == 1 and not differ[0].startswith("inside") and python_known(conds)
+    single = (
+        len(differ) == 1 and not differ[0].startswith("inside") and python_known(conds, one_job)
+    )
     if not single:
         print("not exactly one change, so no verdict: the counts follow for reading only")
     return single

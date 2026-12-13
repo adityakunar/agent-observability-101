@@ -71,6 +71,17 @@ def test_the_python_under_the_server_is_a_second_change_and_an_unread_one_is_no_
     assert "Python was not recorded" in capsys.readouterr().out
 
 
+def test_an_unread_python_is_no_obstacle_inside_one_job(capsys):
+    # Both sides of one make experiment job ask the same server, so their Python cannot differ.
+    side = {"rapid_mlx": "1.1.0", "rapid_mlx_python": None}
+    job = (
+        [{**side, "catch": "off", "job": "20261213-161929-catch"}],
+        [{**side, "catch": "on", "job": "20261213-161929-catch"}],
+    )
+    assert one_change(job) is True
+    assert "same server on both sides" in capsys.readouterr().out
+
+
 def write_run(folder, chats, **conditions):
     """A saved run of the order customer: each chat places the order at turn 4 or turn 5."""
     folder.mkdir()
