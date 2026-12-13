@@ -45,7 +45,7 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
         assert f'(local unix-socket (subpath "{run}"))' in profile
     else:
         assert result.returncode != 0
-        assert f"uv tool install rapid-mlx=={PINNED}" in result.stderr
+        assert f"uv tool install --python 3.12 rapid-mlx=={PINNED}" in result.stderr
 
 
 def _audit(tmp_path: Path, uv_script: str) -> subprocess.CompletedProcess[str]:

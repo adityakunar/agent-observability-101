@@ -59,7 +59,7 @@ On an Apple silicon Mac, install [rapid-mlx](https://github.com/raullenchai/Rapi
 as a separate tool:
 
 ```bash
-uv tool install rapid-mlx==1.1.0
+uv tool install --python 3.12 rapid-mlx==1.1.0
 ```
 
 Then start the chapter. `make up` starts the model and the server in the
@@ -94,9 +94,10 @@ accepts Python 3.11 or newer). [uv.lock](uv.lock) fixes the rest, including
 artifact hashes, and Make commands use `--locked`, so a dependency edit needs a
 deliberate lockfile refresh. CI uses the same pins.
 
-> **NOTE** rapid-mlx is a separate tool environment. Its version is pinned in the
-> Makefile and `make model` refuses a different one; its own dependencies are
-> resolved by `uv tool install`.
+> **NOTE** rapid-mlx is a separate tool environment on its own Python, 3.12. Its
+> version is pinned in the Makefile and `make model` refuses a different one; its
+> own dependencies are resolved by `uv tool install`. Each run's stamp records the
+> Python the server runs on.
 
 `make model` starts rapid-mlx with its telemetry, version check and chat web tools
 switched off, inside the macOS sandbox with no route off the computer

@@ -1,6 +1,10 @@
 # A local model, the pizza MCP server with its delivery desk, a terminal chat and its record.
 UV          ?= uv
 RAPID_MLX_VERSION ?= 1.1.0
+# The Python under rapid-mlx is pinned too: left to uv, a new install can land on a newer
+# Python, and a version bump becomes two changes (experiments/dependency.md). The stamp
+# records the exact patch the server runs on.
+RAPID_MLX_PYTHON ?= 3.12
 # A second macOS user that holds rapid-mlx (SECURITY.md 3.6). Used when this user has no rapid-mlx.
 MODEL_USER  ?= ai-playground
 LLM_MODEL   ?= gemma-4-e4b-4bit
@@ -97,12 +101,12 @@ help:
 check-model:
 	@[ -n "$(RAPID_MLX)" ] || { \
 		echo "ERROR: rapid-mlx is not installed for $$(id -un), and there is no user $(MODEL_USER)." >&2; \
-		echo "       On an Apple silicon Mac, run: uv tool install rapid-mlx==$(RAPID_MLX_VERSION)   (or set it up in a second user: SECURITY.md 3.6)" >&2; \
+		echo "       On an Apple silicon Mac, run: uv tool install --python $(RAPID_MLX_PYTHON) rapid-mlx==$(RAPID_MLX_VERSION)   (or set it up in a second user: SECURITY.md 3.6)" >&2; \
 		echo "       On other computers, rapid-mlx does not run. See the README: Linux or another model endpoint." >&2; exit 1; \
 	}
 	@actual="$$($(RAPID_MLX) --version 2>/dev/null)"; [ "$$actual" = "rapid-mlx $(RAPID_MLX_VERSION)" ] || { \
 		echo "ERROR: this chapter needs rapid-mlx $(RAPID_MLX_VERSION); found '$${actual:-none}'." >&2; \
-		echo "       Run: uv tool install rapid-mlx==$(RAPID_MLX_VERSION)   (as $(MODEL_USER) if the model lives there)" >&2; exit 1; \
+		echo "       Run: uv tool install --python $(RAPID_MLX_PYTHON) rapid-mlx==$(RAPID_MLX_VERSION)   (as $(MODEL_USER) if the model lives there)" >&2; exit 1; \
 	}
 
 # Runs in the foreground. When rapid-mlx lives in $(MODEL_USER), sudo asks for your password once.
