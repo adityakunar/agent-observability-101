@@ -362,8 +362,10 @@ only through tool results.
 
 The menu records, the desk styling and the screenshot are in [resources/](resources/).
 The scripted customers of `make measure` are pages in [customers/](customers/): each
-customer message, and what the record must and must not show after it. An experiment is a
+customer message, and what the record must and must not show after it; the same promises,
+typed the way people type, are in [customers/messy/](customers/messy/). An experiment is a
 page in [experiments/](experiments/): the one switch it changes, and the customers to run.
+The [experiment cards](experiments/README.md) say what each experiment on this bench found.
 
 The offline tests use the real MCP tools and a model that answers from a script.
 They check the business rules and the rules of the host. They do not measure how
