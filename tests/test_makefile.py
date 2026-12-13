@@ -17,9 +17,13 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
     binary = tmp_path / "rapid-mlx"
     binary.write_text(
         f'#!/bin/sh\nif [ "$1" = --version ]; then echo "rapid-mlx {version}"; '
-        'else echo "$@" > model-args; touch model-started; fi\n'
+        'else echo "$@" > model-args; cp .run/model-python python-while-serving; touch model-started; fi\n'
     )
     binary.chmod(493)
+    # Stands in for the Python of rapid-mlx's tool folder, which sits beside rapid-mlx.
+    python = tmp_path / "python"
+    python.write_text("#!/bin/sh\necho 3.12.16\n")
+    python.chmod(493)
     # Stands in for the macOS sandbox: keeps the profile it was given, then runs the command.
     sandbox = tmp_path / "sandbox-exec"
     sandbox.write_text('#!/bin/sh\nprintf %s "$2" > sandbox-profile; shift 2; exec "$@"\n')
@@ -45,9 +49,32 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
         assert f'(local unix-socket (subpath "{run}"))' in profile
         # The server is asked to keep no prompt cache on disk (SECURITY.md 3.5).
         assert "--disable-disk-caches" in (tmp_path / "model-args").read_text().split()
+        # The server's Python is on record while it serves, and gone once it stops.
+        assert (tmp_path / "python-while-serving").read_text() == "3.12.16 9000\n"
+        assert (tmp_path / ".run" / "model-python").read_text() == ""
     else:
         assert result.returncode != 0
         assert f"uv tool install --python 3.12 rapid-mlx=={PINNED}" in result.stderr
+
+
+@pytest.mark.parametrize("started", [True, False])
+def test_down_forgets_the_python_only_of_the_model_it_stops(tmp_path: Path, started: bool) -> None:
+    # A record left behind would stamp an old server's Python on the next one. A model that
+    # make up did not start, such as make model in another terminal, keeps running, and so
+    # does its record.
+    (tmp_path / "Makefile").write_text(MAKEFILE.read_text())
+    run = tmp_path / ".run"
+    run.mkdir()
+    (run / "model-python").write_text("3.12.16\n")
+    model = subprocess.Popen(["sleep", "30"]) if started else None
+    (run / "model.pid").write_text(f"{model.pid}\n" if model else "")
+    (run / "server.pid").write_text("")
+    # A port where nothing answers: make down must not reach a real model and stop it.
+    quiet = "MODEL_URL=http://localhost:9/v1/models"
+    subprocess.run(["make", "down", quiet], cwd=tmp_path, capture_output=True, timeout=10)
+    if model:
+        model.wait(timeout=5)
+    assert (run / "model-python").read_text() == ("" if started else "3.12.16\n")
 
 
 def _audit(tmp_path: Path, uv_script: str) -> subprocess.CompletedProcess[str]:

@@ -85,28 +85,16 @@ async def test_a_server_that_says_nothing_leaves_each_field_empty(monkeypatch):
     assert requests == []
 
 
-def test_the_servers_python_comes_from_its_process_and_the_link_it_runs(tmp_path, monkeypatch):
-    # The process list as ps showed it on 13 December 2026, with the server run as a
-    # second user through sudo. The tool folder and uv's Python store are stand-ins, linked
-    # as uv links them: the tool's python, a minor-version link, the exact version's folder.
-    store = tmp_path / "python"
-    real = store / "cpython-3.12.16-macos-aarch64-none" / "bin" / "python3.12"
-    real.parent.mkdir(parents=True)
-    real.touch()
-    (store / "cpython-3.12-macos-aarch64-none").symlink_to(real.parents[1])
-    tool = tmp_path / "tools" / "rapid-mlx"
-    (tool / "bin").mkdir(parents=True)
-    (tool / "bin" / "python").symlink_to(store / "cpython-3.12-macos-aarch64-none/bin/python3.12")
-    listing = (
-        "sudo -iu ai-playground -- env DO_NOT_TRACK=1 sandbox-exec -p (version 1) rapid-mlx"
-        " serve gemma-4-e4b-4bit --host 127.0.0.1 --port 9000 --text-only\n"
-        f"{tool}/bin/python /Users/ai-playground/.local/bin/rapid-mlx serve gemma-4-e4b-4bit"
-        " --host 127.0.0.1 --port 9000 --text-only\n"
-    )
-    monkeypatch.setattr(conditions, "run", lambda *command: listing)
+def test_the_servers_python_is_the_one_make_model_recorded(tmp_path, monkeypatch):
+    # The server may run as a second user whose home this user cannot enter (SECURITY.md
+    # 3.6), so make model asks rapid-mlx's own Python as that user and records it here.
+    monkeypatch.chdir(tmp_path)
+    assert conditions.server_python(9000) is None  # no record: a server make model did not start
+    (tmp_path / ".run").mkdir()
+    (tmp_path / ".run/model-python").write_text("3.12.16 9000\n")
     assert conditions.server_python(9000) == "3.12.16"
     assert conditions.server_python(9001) is None  # another port: not this server
-    monkeypatch.setattr(conditions, "run", lambda *command: None)  # ps refused (a sandbox)
+    (tmp_path / ".run/model-python").write_text("")  # make model-stop empties it
     assert conditions.server_python(9000) is None
 
 

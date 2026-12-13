@@ -98,7 +98,7 @@ deliberate lockfile refresh. CI uses the same pins.
 > **NOTE** rapid-mlx is a separate tool environment on its own Python, 3.12. Its
 > version is pinned in the Makefile and `make model` refuses a different one; its
 > own dependencies are resolved by `uv tool install`. Each run's stamp records the
-> Python the server runs on.
+> Python the server runs on, when `make model` or `make up` in this folder started it.
 
 `make model` starts rapid-mlx with its telemetry, version check and chat web tools
 switched off, inside the macOS sandbox with no route off the computer
