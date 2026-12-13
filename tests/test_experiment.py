@@ -129,3 +129,10 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
     out = capsys.readouterr().out
     assert 'catch: "off" before, "on" after' in out and "not one job" not in out
     assert "0/30 (0-11%)    30/30 (89-100%)" in out
+
+
+def test_a_page_without_customers_runs_the_tidy_pages_only(tmp_path):
+    names = page(
+        write(tmp_path, PAGE.replace('customers = ["allergen"]', "") + '[after]\ncatch = "on"')
+    )["customers"]
+    assert names == ["allergen", "approve", "change", "order", "total"]

@@ -7,7 +7,8 @@
         yes in code (client.py), off (default) leaves the approval to the prompt
     python -m agent_observability.measure read [DIR]    count again from the records in DIR
 
-Each chat of a scenario sends the same customer messages, from its page in customers/. Each
+Each chat of a scenario sends the same customer messages, from its page in customers/
+(customers/messy/: the same promises, typed the way people type; SCENARIO=messy/order). Each
 one comes with an expectation: a business rule written as a check on the events of its turn
 (events.py). A turn counts only when its action was possible: the meal deal needs a pizza, a
 side and a drink in the cart. The turns that were possible and missed are listed, for a
@@ -437,7 +438,8 @@ def run(args: list[str]) -> Path:
         locked = consent_option(consent)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
-    folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{name}"
+    # A page in a subfolder (messy/order) gets one run folder, not a folder in a folder.
+    folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{name.replace('/', '-')}"
     # A temperature here replaces the one of the profile, for this run only.
     sampling = float(temperature) if temperature else settings.llm_temperature
     asyncio.run(record(folder, name, int(chats), catch, host, sampling, locked))

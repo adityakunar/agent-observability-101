@@ -52,6 +52,7 @@ def page(path: Path) -> dict[str, Any]:
     after = before | p.get("after", {})
     if problems := page_problems(p, before, after):
         raise SystemExit(f"{path}: {'; '.join(problems)}.")
+    # Every page in customers/, not its subfolders: the messy pages are a test of wording.
     names = p.get("customers") or sorted(c.stem for c in CUSTOMERS.glob("*.toml"))
     for name in names:
         customer(name)  # an unknown customer stops here, before the model
@@ -130,7 +131,7 @@ async def run_job(folder: Path, experiment: dict[str, Any]) -> None:
             host = host_options(switches["catch"], switches["receipt"], CHECKS)
             print(f"{name}: batch {n} of {len(ORDER)}, {side}")
             await record(
-                folder / name / f"{n}-{side}",
+                folder / name.replace("/", "-") / f"{n}-{side}",
                 name,
                 experiment["chats"],
                 switches["catch"],
