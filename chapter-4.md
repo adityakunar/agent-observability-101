@@ -315,5 +315,5 @@ test results, a booking agent the booking system.
 ## Next: Chapter 5
 
 The receipt never looks at the model; it looks at the record. That is a
-promise we can test. Chapter 5 swaps the model, on purpose, and checks which
+promise we can test. [Chapter 5](chapter-5.md) swaps the model, on purpose, and checks which
 parts of the series still hold: the events, the measure, and this gate.

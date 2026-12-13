@@ -4,6 +4,7 @@ For anyone who changes an AI agent in front of customers: a prompt, a model, a
 dependency. Such a change usually ships on a few good demo chats, and a few chats
 can point the wrong way. These cards are five changes we tested on the pizza shop
 of this repository, with what we got wrong on the way.
+[Chapter 5](../chapter-5.md) tells them in short, after six rules of a fair test.
 
 Each card is written the way it ran: the question, the one change, the result, a
 verdict, and the command to run it again. Each result has its 95% interval, the
