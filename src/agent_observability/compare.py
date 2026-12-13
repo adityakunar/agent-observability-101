@@ -138,6 +138,15 @@ def rate(k: int, n: int) -> str:
     return f"{k}/{n} ({100 * low:.0f}-{100 * high:.0f}%)"
 
 
+def python_known(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool:
+    """False when a server named its rapid-mlx but its Python could not be read (ps refused,
+    as in a sandbox): None on both sides would look the same, and that is not knowing."""
+    if any(c.get("rapid_mlx") and c.get("rapid_mlx_python", "") is None for s in conds for c in s):
+        print("the server's Python was not recorded, so it may differ: no verdict")
+        return False
+    return True
+
+
 def one_change(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool:
     """Print what differs between the two sides; return whether it is exactly one thing."""
     differ = differences(*conds)
@@ -147,7 +156,7 @@ def one_change(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool
     if len(jobs) != 1 or None in jobs:
         print("not one job: a side can drift between runs, so read a gap with care")
     # Two changes give a gap two causes: count, but give no word.
-    single = len(differ) == 1 and not differ[0].startswith("inside")
+    single = len(differ) == 1 and not differ[0].startswith("inside") and python_known(conds)
     if not single:
         print("not exactly one change, so no verdict: the counts follow for reading only")
     return single

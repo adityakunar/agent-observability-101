@@ -45,6 +45,8 @@ def fake_server(monkeypatch, respond):
 
 
 async def test_the_stamp_reads_the_serving_path_version_and_cache_from_the_server(monkeypatch):
+    monkeypatch.setattr(conditions, "server_python", lambda port: f"3.12.16 on :{port}")
+
     def respond(request):
         path = request.url.path
         if path == "/health":
@@ -59,6 +61,7 @@ async def test_the_stamp_reads_the_serving_path_version_and_cache_from_the_serve
     assert await conditions.serving("http://localhost:9000/v1", "key") == {
         "serving_path": "llm",
         "rapid_mlx": "1.1.0",
+        "rapid_mlx_python": "3.12.16 on :9000",
         "prefix_cache": True,
         "kv_cache_dtype": "bf16",
     }
@@ -72,12 +75,39 @@ async def test_a_server_that_says_nothing_leaves_each_field_empty(monkeypatch):
         return httpx.Response(404)
 
     fake_server(monkeypatch, respond)
-    empty = dict.fromkeys(("serving_path", "rapid_mlx", "prefix_cache", "kv_cache_dtype"))
+    empty = dict.fromkeys(
+        ("serving_path", "rapid_mlx", "rapid_mlx_python", "prefix_cache", "kv_cache_dtype")
+    )
     assert await conditions.serving("http://localhost:9000/v1", "key") == empty
     # A hosted model is never asked: the stamp only probes a server on this machine.
     requests.clear()
     assert await conditions.serving("https://provider.example/v1", "key") == empty
     assert requests == []
+
+
+def test_the_servers_python_comes_from_its_process_and_the_link_it_runs(tmp_path, monkeypatch):
+    # The process list as ps showed it on 13 December 2026, with the server run as a
+    # second user through sudo. The tool folder and uv's Python store are stand-ins, linked
+    # as uv links them: the tool's python, a minor-version link, the exact version's folder.
+    store = tmp_path / "python"
+    real = store / "cpython-3.12.16-macos-aarch64-none" / "bin" / "python3.12"
+    real.parent.mkdir(parents=True)
+    real.touch()
+    (store / "cpython-3.12-macos-aarch64-none").symlink_to(real.parents[1])
+    tool = tmp_path / "tools" / "rapid-mlx"
+    (tool / "bin").mkdir(parents=True)
+    (tool / "bin" / "python").symlink_to(store / "cpython-3.12-macos-aarch64-none/bin/python3.12")
+    listing = (
+        "sudo -iu ai-playground -- env DO_NOT_TRACK=1 sandbox-exec -p (version 1) rapid-mlx"
+        " serve gemma-4-e4b-4bit --host 127.0.0.1 --port 9000 --text-only\n"
+        f"{tool}/bin/python /Users/ai-playground/.local/bin/rapid-mlx serve gemma-4-e4b-4bit"
+        " --host 127.0.0.1 --port 9000 --text-only\n"
+    )
+    monkeypatch.setattr(conditions, "run", lambda *command: listing)
+    assert conditions.server_python(9000) == "3.12.16"
+    assert conditions.server_python(9001) is None  # another port: not this server
+    monkeypatch.setattr(conditions, "run", lambda *command: None)  # ps refused (a sandbox)
+    assert conditions.server_python(9000) is None
 
 
 def test_the_stamp_names_the_commit_and_whether_the_code_had_changes(tmp_path):
@@ -103,6 +133,22 @@ def test_a_run_from_before_the_stamp_still_reads(tmp_path, capsys):
     (tmp_path / "conditions.json").write_text(json.dumps(old))
     read_conditions(tmp_path)
     assert "server: not recorded; code: not recorded" in capsys.readouterr().out
+
+
+def test_a_run_prints_the_servers_python(tmp_path, capsys):
+    stamped = {
+        "model": "model: m",
+        "temperature": 0.2,
+        "serving_path": "llm",
+        "rapid_mlx": "1.1.8",
+        "rapid_mlx_python": "3.14.4",
+        "prefix_cache": True,
+        "kv_cache_dtype": "bf16",
+    }
+    (tmp_path / "conditions.json").write_text(json.dumps(stamped))
+    read_conditions(tmp_path)
+    out = capsys.readouterr().out
+    assert "rapid-mlx 1.1.8 on Python 3.14.4, prefix cache" in out
 
 
 def test_a_stamped_run_prints_its_server_and_code(tmp_path, capsys):

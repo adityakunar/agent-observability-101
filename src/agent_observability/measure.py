@@ -272,8 +272,9 @@ def served_by(conditions: dict[str, Any]) -> str:
         return "not recorded"
     # None: the server did not say, as a hosted model or a server other than rapid-mlx.
     said = {k: "not reported" if v is None else v for k, v in conditions.items()}
+    python = f" on Python {said['rapid_mlx_python']}" if "rapid_mlx_python" in said else ""
     return (
-        f"serving path {said['serving_path']}, rapid-mlx {said['rapid_mlx']},"
+        f"serving path {said['serving_path']}, rapid-mlx {said['rapid_mlx']}{python},"
         f" prefix cache {said['prefix_cache']}, KV cache {said['kv_cache_dtype']}"
     )
 
