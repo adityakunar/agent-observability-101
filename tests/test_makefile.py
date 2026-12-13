@@ -95,3 +95,67 @@ def test_one_switch_selects_the_model(tmp_path: Path, argument: list[str], profi
         check=True,
     )
     assert (tmp_path / "seen").read_text() == f"PROFILE={profile}\n"
+
+
+RELEASE_CHECK = MAKEFILE.parent / "experiments" / "release-check.sh"
+# Stands in for make: logs each call, records a run for measure, and lets compare fail on
+# the page named in FAIL.
+FAKE_MAKE = """#!/bin/sh
+echo "$*" >> calls.log
+case "$*" in
+    *"measure SCENARIO="*) mkdir -p .run/measure/$(date +%s)-$$ ;;
+    *"measure RUN="*) echo "   1  median   3.0   p90   3.1   of 21 chats" ;;
+    *compare*) case "$*" in *"$FAIL"*) exit 1 ;; esac ;;
+esac
+"""
+
+
+def _release_check(tmp_path: Path, fail: str) -> subprocess.CompletedProcess[str]:
+    (tmp_path / "customers").mkdir()
+    for page in ("allergen", "order"):
+        (tmp_path / "customers" / f"{page}.toml").touch()
+    home = tmp_path / "home"
+    (home / ".rapid-mlx/tools/rapid-mlx-1.1.8-py3.12" / "bin").mkdir(parents=True)
+    (home / ".rapid-mlx/tools/rapid-mlx-1.1.8-py3.12" / "bin" / "rapid-mlx").write_text("")
+    (home / ".rapid-mlx/tools/rapid-mlx-1.1.8-py3.12" / "bin" / "rapid-mlx").chmod(
+        493
+    )  # installed: no uv
+    make = tmp_path / "make"
+    make.write_text(FAKE_MAKE)
+    make.chmod(493)
+    (tmp_path / ".run").mkdir()
+    (tmp_path / ".run" / "model.log").touch()
+    env = {"PATH": f"{tmp_path}:/usr/bin:/bin", "RUN_AS": "env", "MLX_HOME": str(home)}
+    return subprocess.run(
+        ["sh", str(RELEASE_CHECK), "1.1.8"],
+        cwd=tmp_path,
+        env={**env, "PIN": "1.1.0", "PIN_PYTHON": "3.12", "FAIL": fail},
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+
+@pytest.mark.parametrize("fail", ["nothing", "B1-order"])
+def test_the_release_check_runs_a_b_b_a_and_fails_when_one_page_does(
+    tmp_path: Path, fail: str
+) -> None:
+    result = _release_check(tmp_path, fail)
+    assert result.returncode == (fail != "nothing"), result.stderr
+    calls = (tmp_path / "calls.log").read_text().splitlines()
+    ups = [c for c in calls if c.startswith("--no-print-directory up")]
+    assert [c.split("RAPID_MLX_VERSION=")[1] for c in ups] == ["1.1.0", "1.1.8", "1.1.8", "1.1.0"]
+    assert (
+        f"PATH={tmp_path}/home/.rapid-mlx/tools/rapid-mlx-1.1.8-py3.12/bin:" in ups[1]
+    )  # B runs the new copy
+    runs = sorted(p.name for p in next((tmp_path / ".run" / "release").iterdir()).iterdir())
+    assert [r for r in runs if r[0] in "AB"] == [
+        f"{b}-{p}" for b in ("A1", "A2", "B1", "B2") for p in ("allergen", "order")
+    ]
+    assert "-- B2, seconds per turn\n   1  median" in result.stdout
+
+
+def test_the_release_check_needs_a_version(tmp_path: Path) -> None:
+    (tmp_path / "Makefile").write_text(MAKEFILE.read_text())
+    result = subprocess.run(["make", "release-check"], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 2 and "usage: make release-check NEW=" in result.stderr

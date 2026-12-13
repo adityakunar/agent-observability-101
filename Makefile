@@ -26,7 +26,8 @@ RUN_AS      := $(shell if command -v rapid-mlx >/dev/null 2>&1; then echo env; \
 # a Unix socket, a file rather than a network connection, in MLX_RUN in the home of the user
 # who runs rapid-mlx. The sandbox allows Unix sockets there and nowhere else, because other
 # Unix sockets lead to system services. TMPDIR tells rapid-mlx to put the socket there.
-MLX_RUN     := $(if $(findstring sudo,$(RUN_AS)),$(shell echo ~$(MODEL_USER)),$(HOME))/.rapid-mlx/run
+MLX_HOME    := $(if $(findstring sudo,$(RUN_AS)),$(shell echo ~$(MODEL_USER)),$(HOME))
+MLX_RUN     := $(MLX_HOME)/.rapid-mlx/run
 OFFLINE     := HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TMPDIR=$(MLX_RUN) sandbox-exec -p '(version 1)(allow default) \
 	(deny network*) (allow network* (remote ip "localhost:*")) \
 	(allow network-bind network-inbound (local ip "localhost:*")) \
@@ -55,7 +56,7 @@ DESK_URL    := http://localhost:$(MCP_PORT)
 PROBE       := curl --connect-timeout 1 --max-time 2 -sf
 
 .DEFAULT_GOAL := help
-.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure experiment compare verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
+.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure experiment compare release-check verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
 
 help:
 	@echo "Run: one terminal for each command. Ctrl+C stops it."
@@ -86,6 +87,7 @@ help:
 	@echo "Change one thing"
 	@echo "  make experiment CONFIG=experiments/catch.toml   both sides of one change in one job, then compared"
 	@echo "  make compare BEFORE=<run> AFTER=<run>   two saved runs side by side; several runs a side: join with commas"
+	@echo "  make release-check NEW=<version>   every customer page on the pinned rapid-mlx and on NEW, then compared"
 	@echo "Check"
 	@echo "  make verify    make check, then make audit"
 	@echo "  make check     formatting, lint, types and offline tests (no network)"
@@ -173,6 +175,16 @@ BEFORE ?=
 AFTER  ?=
 compare:
 	@$(UV) run --locked python -m agent_observability.compare $(BEFORE) $(AFTER)
+
+# Before a rapid-mlx upgrade: every customer page (or PAGES) on the pin and on NEW, blocks
+# A B B A, then compare per page (experiments/release-check.sh). Needs the model, not the
+# server; installs NEW beside the pin once, the one step here besides model-pull with network.
+NEW   ?=
+PAGES ?=
+release-check:
+	@[ -n "$(NEW)" ] || { echo "usage: make release-check NEW=<rapid-mlx version> [PAGES=\"allergen order\"]" >&2; exit 2; }
+	@RUN_AS="$(RUN_AS)" MLX_HOME="$(MLX_HOME)" PIN="$(RAPID_MLX_VERSION)" PIN_PYTHON="$(RAPID_MLX_PYTHON)" \
+		sh experiments/release-check.sh $(NEW) $(PAGES)
 
 # make model and make server in the background, with logs and process IDs in $(RUN_DIR).
 # A part that already answers is left as it is. After a wait that was too short,
