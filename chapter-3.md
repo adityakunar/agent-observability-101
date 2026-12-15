@@ -21,8 +21,8 @@ What you take away from this chapter:
   reply, counted done out of possible, in batches.
 - **One method:** change one part of the loop, a lever, at a time, under the same
   conditions, and compare the counts.
-- **Two files to copy:** [events.py](src/agent_observability/events.py) and
-  [measure.py](src/agent_observability/measure.py).
+- **Two files to copy:** [events.py](src/agent_observability/observe/events.py) and
+  [measure.py](src/agent_observability/evaluate/measure.py).
 - **One command:** `make measure`.
 - **One list:** [Use this in your project](#use-this-in-your-project).
 
@@ -35,7 +35,7 @@ the server, not from the model.
 ## 1. Turn the record into events
 
 A sentence is hard to count. A change in a record is easy.
-[events.py](src/agent_observability/events.py) compares the business record at
+[events.py](src/agent_observability/observe/events.py) compares the business record at
 the start of a turn with the record at its end, and names each difference:
 
 ```text
@@ -126,7 +126,7 @@ make measure RUN=.run/measure/<time>-<customer>   # count a saved run again, no 
 The records go to `.run/measure/<time>-<customer>/`, one file for each chat, with a
 `conditions.json` that names the model, the temperature and the messages. Newer runs
 also stamp what the server reports (serving path, rapid-mlx version, cache
-settings) and the git commit ([conditions.py](src/agent_observability/conditions.py));
+settings) and the git commit ([conditions.py](src/agent_observability/observe/conditions.py));
 the count prints them as a `server:` and a `code:` line, and older runs, like the
 one below, as "not recorded".
 Git ignores the folder: a record holds the full conversation. This is our run
@@ -151,7 +151,7 @@ batch3 chat09 turn 3  To apply a meal deal, I need to know which one you would l
 Shortened: the line that names the records folder, one line of advice and the
 line that each chat prints while it runs are left out. The count now also tags each
 missed line with how it failed and counts those kinds
-([failures.py](src/agent_observability/failures.py)). Its rules were read from the
+([failures.py](src/agent_observability/evaluate/failures.py)). Its rules were read from the
 `allergen` customer only, so misses like these meal-deal questions show as "unlabelled".
 Conditions for every number in this chapter: Gemma 4 E4B (4-bit) on rapid-mlx
 1.1.0 on its

@@ -153,7 +153,7 @@ server:
 	$(UV) run --locked python -m agent_observability.pizza.server
 
 chat:
-	$(UV) run --locked python -m agent_observability.chat $(CATCH) $(RECEIPT) $(CONSENT)
+	$(UV) run --locked python -m agent_observability.agent.chat $(CATCH) $(RECEIPT) $(CONSENT)
 
 # The newest record in $(RUN_DIR)/records, or RECORD=path. check also needs the model:
 # it sends each recorded request again to compare token counts.
@@ -161,7 +161,7 @@ VERB   ?= check
 RECORD ?=
 
 inspect:
-	@$(UV) run --locked python -m agent_observability.inspector $(VERB) $(RECORD)
+	@$(UV) run --locked python -m agent_observability.evaluate.inspector $(VERB) $(RECORD)
 
 # Without RUN: record CHATS chats in each of 3 batches in $(RUN_DIR)/measure/<time>-<customer>/ (needs
 # the model, not the server: the tools run in the same process). TEMPERATURE replaces the
@@ -177,20 +177,20 @@ RECEIPT  ?= off
 CONSENT  ?= off
 
 measure:
-	@$(UV) run --locked python -m agent_observability.measure $(if $(RUN),read $(RUN),run $(SCENARIO) $(CHATS) $(CATCH) $(RECEIPT) $(CONSENT) $(TEMPERATURE))
+	@$(UV) run --locked python -m agent_observability.evaluate.measure $(if $(RUN),read $(RUN),run $(SCENARIO) $(CHATS) $(CATCH) $(RECEIPT) $(CONSENT) $(TEMPERATURE))
 
 # An experiment page: the same customers before and after one change, interleaved in one
 # job in $(RUN_DIR)/experiments/<time>-<page>/, then compared (needs the model).
 CONFIG ?=
 experiment:
-	@$(UV) run --locked python -m agent_observability.experiment $(CONFIG)
+	@$(UV) run --locked python -m agent_observability.evaluate.experiment $(CONFIG)
 
 # Two saved runs side by side, no model needed. BEFORE and AFTER: run folders, several
 # a side joined by commas.
 BEFORE ?=
 AFTER  ?=
 compare:
-	@$(UV) run --locked python -m agent_observability.compare $(BEFORE) $(AFTER)
+	@$(UV) run --locked python -m agent_observability.evaluate.compare $(BEFORE) $(AFTER)
 
 # Before a rapid-mlx upgrade: every customer page (or PAGES) on the pin and on NEW, blocks
 # A B B A, then compare per page (experiments/release-check.sh). Needs the model, not the
@@ -260,7 +260,7 @@ up:
 
 # The first line is the model that make chat will use with this PROFILE.
 status:
-	@$(UV) run --locked python -c 'from agent_observability.config import describe_model; print(describe_model())'
+	@$(UV) run --locked python -c 'from agent_observability.settings.config import describe_model; print(describe_model())'
 	@served="$$($(PROBE) $(MODEL_URL) | grep -o '"id": *"[^"]*"' | head -n 1 | cut -d'"' -f4)"; \
 		echo "  :$(LLM_PORT)  local model  $${served:-down}"
 	@if $(PROBE) $(DESK_URL)/desk/snapshot >/dev/null; then echo "  :$(MCP_PORT)  pizza server UP, delivery desk at $(DESK_URL)"; \
@@ -301,15 +301,15 @@ fmt:
 
 # Keys: macOS Keychain with an expiry date; see SECURITY.md.
 key-status:
-	@$(UV) run --locked python -m agent_observability.keys status
+	@$(UV) run --locked python -m agent_observability.settings.keys status
 
 key-set:
 	@[ -n "$(EXPIRES)" ] || { echo "usage: make key-set EXPIRES=YYYY-MM-DD" >&2; exit 2; }
-	@$(UV) run --locked python -m agent_observability.keys set --expires $(EXPIRES)
+	@$(UV) run --locked python -m agent_observability.settings.keys set --expires $(EXPIRES)
 
 rotate-key:
 	@[ -n "$(EXPIRES)" ] || { echo "usage: make rotate-key EXPIRES=YYYY-MM-DD" >&2; exit 2; }
-	@$(UV) run --locked python -m agent_observability.keys rotate --expires $(EXPIRES)
+	@$(UV) run --locked python -m agent_observability.settings.keys rotate --expires $(EXPIRES)
 
 scan-secrets:
 	@command -v gitleaks >/dev/null || { echo "install gitleaks first: brew install gitleaks" >&2; exit 1; }
@@ -325,4 +325,4 @@ server-offline:
 
 chat-offline:
 	@[ "$$(uname -s)" = Darwin ] || { echo "sandbox-exec is macOS only." >&2; exit 1; }
-	$(SANDBOX) $(UV) run --locked --offline python -m agent_observability.chat $(CATCH) $(RECEIPT) $(CONSENT)
+	$(SANDBOX) $(UV) run --locked --offline python -m agent_observability.agent.chat $(CATCH) $(RECEIPT) $(CONSENT)

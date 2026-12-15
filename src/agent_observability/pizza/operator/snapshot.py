@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from agent_observability.faq.activity import lookups
+from agent_observability.pizza.faq.activity import lookups
 from agent_observability.pizza.state import orders, sessions
 
 from .tickets import cart_ticket, order_ticket

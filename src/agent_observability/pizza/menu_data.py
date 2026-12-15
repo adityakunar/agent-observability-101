@@ -2,7 +2,7 @@
 
 import json
 
-from agent_observability.utilities.resources import project_path
+from agent_observability.settings.resources import project_path
 
 from .domain import Deal, MenuItem
 

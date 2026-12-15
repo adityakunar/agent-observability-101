@@ -1,6 +1,6 @@
 """Terminal input and display, separate from the agent's control flow."""
 
-from agent_observability.client import Turn
+from agent_observability.agent.client import Turn
 from agent_observability.llm.metrics import Measurements
 
 

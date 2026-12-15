@@ -8,7 +8,7 @@ from pathlib import Path
 from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from agent_observability import keys, netpolicy, profiles
+from agent_observability.settings import keys, netpolicy, profiles
 
 
 class Settings(BaseSettings):

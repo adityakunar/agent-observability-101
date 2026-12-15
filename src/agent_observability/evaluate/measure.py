@@ -1,11 +1,11 @@
 """Measure how often the agent does what the customer asks.
 
-    python -m agent_observability.measure run [SCENARIO] [CHATS] [CATCH] [RECEIPT] [CONSENT] [TEMPERATURE]
+    python -m agent_observability.evaluate.measure run [SCENARIO] [CHATS] [CATCH] [RECEIPT] [CONSENT] [TEMPERATURE]
         3 batches of CHATS chats (10); CATCH: the host's checks (catch.py), on (default:
         all), claim (the claim check only) or off; RECEIPT: on adds the shop's receipt to
         each answer, off (default) does not; CONSENT: on locks orders to the customer's
         yes in code (client.py), off (default) leaves the approval to the prompt
-    python -m agent_observability.measure read [DIR]    count again from the records in DIR
+    python -m agent_observability.evaluate.measure read [DIR]    count again from the records in DIR
 
 Each chat of a scenario sends the same customer messages, from its page in customers/
 (customers/messy/: the same promises, typed the way people type; SCENARIO=messy/order). Each
@@ -31,20 +31,20 @@ from typing import Any
 
 from fastmcp import Client
 
-from agent_observability import conditions as stamp
-from agent_observability import failures
-from agent_observability.catch import Check, false_claim, host_options, open_request
-from agent_observability.client import Agent, consent_option
-from agent_observability.config import describe_model, llm_api_key, settings
-from agent_observability.events import by_turn
-from agent_observability.model import APIModel
+from agent_observability.agent.catch import Check, false_claim, host_options, open_request
+from agent_observability.agent.client import Agent, consent_option
+from agent_observability.agent.model import APIModel
+from agent_observability.evaluate import failures
+from agent_observability.observe import conditions as stamp
+from agent_observability.observe.events import by_turn
+from agent_observability.observe.record import Recorder, Step, load
 from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import prompt
 from agent_observability.pizza.state import DELIVERY_FEE
 from agent_observability.pizza.words import CHECKS, WORDS, said_yes
-from agent_observability.record import Recorder, Step, load
-from agent_observability.utilities.resources import project_path
+from agent_observability.settings.config import describe_model, llm_api_key, settings
+from agent_observability.settings.resources import project_path
 
 RUNS = Path(".run/measure")
 BATCHES = 3

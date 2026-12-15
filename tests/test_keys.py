@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 
-from agent_observability import keys
+from agent_observability.settings import keys
 
 ATTRIBUTES = """keychain: "/Users/you/Library/Keychains/login.keychain-db"
 attributes:

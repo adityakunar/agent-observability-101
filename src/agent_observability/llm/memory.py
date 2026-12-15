@@ -7,7 +7,7 @@ from typing import Any
 import httpx2 as httpx
 from openai import AsyncOpenAI
 
-from agent_observability.netpolicy import LOOPBACK
+from agent_observability.settings.netpolicy import LOOPBACK
 
 
 async def read_local(base_url: str, api_key: str, path: str) -> httpx.Response | None:

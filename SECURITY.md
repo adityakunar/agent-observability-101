@@ -34,7 +34,7 @@ The Keychain item has the service name `agent-observability`. The expiry date is
 the comment of the item, as `expires=YYYY-MM-DD`.
 
 NOTE: The Keychain does not make a key expire. A generic password has no expiry
-field. The app reads the date and does the check itself (`src/agent_observability/keys.py`).
+field. The app reads the date and does the check itself (`src/agent_observability/settings/keys.py`).
 
 NOTE: Do not use `security add-generic-password -w <key>`. Other processes can see
 command arguments in `ps`. This repo sends the key to `security -i` through stdin.

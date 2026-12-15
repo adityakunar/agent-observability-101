@@ -14,8 +14,7 @@ import re
 import pytest
 from fastmcp import Client
 
-from agent_observability import measure
-from agent_observability.catch import (
+from agent_observability.agent.catch import (
     Check,
     Words,
     false_claim,
@@ -23,15 +22,16 @@ from agent_observability.catch import (
     open_request,
     shop_receipt,
 )
-from agent_observability.catch import claims as claims_in
-from agent_observability.client import Agent
-from agent_observability.model import Reply, ToolCall
+from agent_observability.agent.catch import claims as claims_in
+from agent_observability.agent.client import Agent
+from agent_observability.agent.model import Reply, ToolCall
+from agent_observability.evaluate import measure
+from agent_observability.observe.record import Recorder, load
 from agent_observability.pizza import server, state
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import PROMPT
 from agent_observability.pizza.words import CHECKS, REQUEST, WORDS
 from agent_observability.pizza.words import CLAIM as CLAIM_CHECK
-from agent_observability.record import Recorder, load
 
 CORRECTION = {"role": "user", "content": CLAIM_CHECK.correction}
 NOTE = CLAIM_CHECK.note

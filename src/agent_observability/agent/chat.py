@@ -1,6 +1,6 @@
 """Wire the configured model, MCP client and terminal into one conversation.
 
-python -m agent_observability.chat [CATCH] [RECEIPT] [CONSENT]
+python -m agent_observability.agent.chat [CATCH] [RECEIPT] [CONSENT]
     CATCH: the host's checks, on (default), claim or off; RECEIPT: on or off (default);
     CONSENT: the order lock, on or off (default)
 """
@@ -14,16 +14,16 @@ from typing import Any
 import httpx2 as httpx
 from fastmcp import Client
 
-from agent_observability.catch import Check, host_options
-from agent_observability.client import Agent, consent_option
-from agent_observability.config import describe_model, llm_api_key, settings
-from agent_observability.keys import KeyExpiredError, KeyMissingError
-from agent_observability.model import APIModel
-from agent_observability.netpolicy import EgressDeniedError
+from agent_observability.agent.catch import Check, host_options
+from agent_observability.agent.client import Agent, consent_option
+from agent_observability.agent.model import APIModel
+from agent_observability.agent.terminal import Console
+from agent_observability.observe.record import Recorder
 from agent_observability.pizza.prompt import prompt
 from agent_observability.pizza.words import CHECKS, said_yes
-from agent_observability.record import Recorder
-from agent_observability.terminal import Console
+from agent_observability.settings.config import describe_model, llm_api_key, settings
+from agent_observability.settings.keys import KeyExpiredError, KeyMissingError
+from agent_observability.settings.netpolicy import EgressDeniedError
 
 
 async def desk_snapshot() -> dict[str, Any]:

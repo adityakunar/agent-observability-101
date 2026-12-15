@@ -6,9 +6,9 @@ passed. ``.env.local`` still works as a fallback for readers who are not on a Ma
 
 Command line (also wrapped by ``make key-status``, ``make key-set`` and ``make rotate-key``):
 
-    python -m agent_observability.keys status
-    python -m agent_observability.keys set --expires 2027-01-31
-    python -m agent_observability.keys rotate --expires 2027-01-31
+    python -m agent_observability.settings.keys status
+    python -m agent_observability.settings.keys set --expires 2027-01-31
+    python -m agent_observability.settings.keys rotate --expires 2027-01-31
 """
 
 from __future__ import annotations
@@ -241,7 +241,7 @@ def _require_keychain() -> None:
 
 
 def _configured() -> tuple[KeySource, str, date | None, str]:
-    from agent_observability.config import key_source, settings
+    from agent_observability.settings.config import key_source, settings
 
     env = settings.llm_api_key.get_secret_value()
     return key_source(), env, settings.llm_api_key_expires, settings.llm_base_url
@@ -308,7 +308,7 @@ def cmd_rotate(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="python -m agent_observability.keys",
+        prog="python -m agent_observability.settings.keys",
         description="Store, check or rotate the model API key in the macOS Keychain.",
     )
     commands = parser.add_subparsers(dest="command", required=True)

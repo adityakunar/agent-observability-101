@@ -30,7 +30,7 @@ drift falls on both sides.
 **How to read a verdict.** "Better" or "worse" means the gap's interval does not
 reach zero. "Can't tell" means it does, and compare prints about how many chats
 a side would settle it. "No gap seen" means both sides scored the same
-([compare.py](../src/agent_observability/compare.py)). Only card 1 ran in one job.
+([compare.py](../src/agent_observability/evaluate/compare.py)). Only card 1 ran in one job.
 Cards 2 to 5 pool separate runs in alternating order. A model, a commit, a page
 or a server version cannot share one job. A side can drift between runs, so
 their gaps carry that caveat.

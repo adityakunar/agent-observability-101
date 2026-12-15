@@ -7,8 +7,8 @@ import json
 
 import pytest
 
-from agent_observability import experiment
-from agent_observability.experiment import ORDER, page, report, run_job
+from agent_observability.evaluate import experiment
+from agent_observability.evaluate.experiment import ORDER, page, report, run_job
 
 PAGE = """
 question = "Does the check help?"

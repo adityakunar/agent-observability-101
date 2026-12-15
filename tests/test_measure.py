@@ -5,8 +5,8 @@ uv run pytest tests/test_measure.py -v
 
 import pytest
 
-from agent_observability import measure
-from agent_observability.measure import Expectation, customer, customer_of, outcomes
+from agent_observability.evaluate import measure
+from agent_observability.evaluate.measure import Expectation, customer, customer_of, outcomes
 
 ORDER = customer("order")
 ADDRESS = "Example Street 1, 1000 AB Testville"  # the made-up address on the customer pages

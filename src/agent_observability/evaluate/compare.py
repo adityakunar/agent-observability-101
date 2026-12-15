@@ -29,10 +29,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from agent_observability.events import by_turn
-from agent_observability.failures import LABELS, VERSION, label, legend
-from agent_observability.measure import Expectation, customer_of, made, outcomes, tools
-from agent_observability.record import load
+from agent_observability.evaluate.failures import LABELS, VERSION, label, legend
+from agent_observability.evaluate.measure import Expectation, customer_of, made, outcomes, tools
+from agent_observability.observe.events import by_turn
+from agent_observability.observe.record import load
 
 Z = 1.96  # 95%
 POWER = 0.84  # 80% chance to see a real gap of the size seen
