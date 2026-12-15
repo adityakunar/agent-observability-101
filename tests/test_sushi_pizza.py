@@ -18,7 +18,7 @@ import json
 
 from fastmcp import Client
 
-from agent_observability.agent.client import Agent
+from agent_observability.agent.host import Agent
 from agent_observability.agent.model import Reply, ToolCall
 from agent_observability.pizza import server, state
 from agent_observability.pizza.prompt import PROMPT

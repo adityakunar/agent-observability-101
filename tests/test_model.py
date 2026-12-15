@@ -183,7 +183,7 @@ async def test_interleaved_fragmented_tool_calls_are_assembled_by_index():
 async def test_interrupted_stream_dispatches_nothing_and_next_turn_recovers():
     from fastmcp import Client
 
-    from agent_observability.agent.client import Agent
+    from agent_observability.agent.host import Agent
     from agent_observability.pizza import server, state
 
     state.sessions.clear()
@@ -230,7 +230,7 @@ async def test_interrupted_stream_dispatches_nothing_and_next_turn_recovers():
 async def test_schema_rejection_keeps_prior_cart_changes_and_chat_alive():
     from fastmcp import Client
 
-    from agent_observability.agent.client import Agent
+    from agent_observability.agent.host import Agent
     from agent_observability.pizza import server, state
 
     state.sessions.clear()
@@ -277,7 +277,7 @@ async def test_schema_rejection_keeps_prior_cart_changes_and_chat_alive():
 async def test_error_event_after_partial_tools_executes_nothing():
     from fastmcp import Client
 
-    from agent_observability.agent.client import Agent
+    from agent_observability.agent.host import Agent
     from agent_observability.pizza import server, state
 
     state.sessions.clear()
@@ -320,7 +320,7 @@ async def test_error_event_after_partial_tools_executes_nothing():
 async def test_network_failure_mid_stream_keeps_chat_alive_and_closes_response():
     from fastmcp import Client
 
-    from agent_observability.agent.client import Agent
+    from agent_observability.agent.host import Agent
     from agent_observability.pizza import server, state
 
     state.sessions.clear()

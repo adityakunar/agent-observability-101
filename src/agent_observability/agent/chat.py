@@ -15,7 +15,7 @@ import httpx2 as httpx
 from fastmcp import Client
 
 from agent_observability.agent.catch import Check, host_options
-from agent_observability.agent.client import Agent, consent_option
+from agent_observability.agent.host import Agent, consent_option
 from agent_observability.agent.model import APIModel
 from agent_observability.agent.terminal import Console
 from agent_observability.observe.record import Recorder

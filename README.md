@@ -18,7 +18,7 @@ The chapters, each with its own Git tag:
 
 | Chapter | What you do | Start from |
 |---|---|---|
-| [Chapter 1](chapter-1.md) | compare what was said, what was done and what changed, one chat at a time | [client.py](src/agent_observability/agent/client.py), the loop between the model and the tools |
+| [Chapter 1](chapter-1.md) | compare what was said, what was done and what changed, one chat at a time | [host.py](src/agent_observability/agent/host.py), the loop between the model and the tools |
 | [Chapter 2](chapter-2.md) | record each step of a chat and find the one where a false answer went wrong | `make inspect` |
 | [Chapter 3](chapter-3.md) | count how often the assistant does what it is asked, and find which part to blame | `make measure` |
 | [Chapter 4](chapter-4.md) | write a receipt from the record, and show it to the assistant before the customer | [catch.py](src/agent_observability/agent/catch.py), `make measure RECEIPT=on` |
@@ -336,7 +336,7 @@ src/agent_observability/
 ├── agent/               the assistant: the host loop between model and tools
 │   ├── chat.py          the terminal chat: wires the model, MCP client and display
 │   ├── model.py         one model request (APIModel)
-│   ├── client.py        the host: the bounded model → tools → model loop (Agent)
+│   ├── host.py          the host: the bounded model → tools → model loop (Agent)
 │   ├── catch.py         the shop's receipt and the host's checks against the record (Chapter 4)
 │   └── terminal.py      the terminal display
 ├── observe/             what happened: the record and what it means

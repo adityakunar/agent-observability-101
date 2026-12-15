@@ -23,7 +23,7 @@ from agent_observability.agent.catch import (
     shop_receipt,
 )
 from agent_observability.agent.catch import claims as claims_in
-from agent_observability.agent.client import Agent
+from agent_observability.agent.host import Agent
 from agent_observability.agent.model import Reply, ToolCall
 from agent_observability.evaluate import measure
 from agent_observability.observe.record import Recorder, load

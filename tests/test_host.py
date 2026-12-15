@@ -6,7 +6,7 @@ import json
 import pytest
 from fastmcp import Client
 
-from agent_observability.agent.client import CUE, Agent, without_null
+from agent_observability.agent.host import CUE, Agent, without_null
 from agent_observability.agent.model import ModelError, Reply, ToolCall
 from agent_observability.observe.record import Recorder, load
 from agent_observability.pizza import server, state

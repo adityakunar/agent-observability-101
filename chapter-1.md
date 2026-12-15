@@ -52,7 +52,7 @@ things apart, then compare them.
 What you take away from this chapter:
 
 - **One idea:** compare what was said, what was done and what changed.
-- **One file to copy:** [client.py](src/agent_observability/agent/client.py), the loop
+- **One file to copy:** [host.py](src/agent_observability/agent/host.py), the loop
   between the model and the tools.
 - **One test with no model:** [tests/test_sushi_pizza.py](tests/test_sushi_pizza.py).
 - **One list:** [Use this in your project](#use-this-in-your-project).
@@ -76,7 +76,7 @@ Each part of the app is there because one of these questions needs it.
 
 ```mermaid
 flowchart LR
-    C[Customer chat] --> H["Host (client.py)"]
+    C[Customer chat] --> H["Host (host.py)"]
     H <--> L[Model]
     H <--> M[10 MCP tools]
     M --> D[Carts and orders]
@@ -216,7 +216,7 @@ model can take a different path. That is why you look at the records.
 
 The model proposes. The host executes. The model returns text or a request to
 call a tool, and it cannot run a tool itself. The loop in
-[client.py](src/agent_observability/agent/client.py) decides what runs. Read that file
+[host.py](src/agent_observability/agent/host.py) decides what runs. Read that file
 from top to bottom; each decision has a comment.
 
 1. `Agent.prepare` reads the tool list from the MCP server and builds the

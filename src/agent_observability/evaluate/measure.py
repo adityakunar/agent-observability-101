@@ -4,7 +4,7 @@
         3 batches of CHATS chats (10); CATCH: the host's checks (catch.py), on (default:
         all), claim (the claim check only) or off; RECEIPT: on adds the shop's receipt to
         each answer, off (default) does not; CONSENT: on locks orders to the customer's
-        yes in code (client.py), off (default) leaves the approval to the prompt
+        yes in code (host.py), off (default) leaves the approval to the prompt
     python -m agent_observability.evaluate.measure read [DIR]    count again from the records in DIR
 
 Each chat of a scenario sends the same customer messages, from its page in customers/
@@ -32,7 +32,7 @@ from typing import Any
 from fastmcp import Client
 
 from agent_observability.agent.catch import Check, false_claim, host_options, open_request
-from agent_observability.agent.client import Agent, consent_option
+from agent_observability.agent.host import Agent, consent_option
 from agent_observability.agent.model import APIModel
 from agent_observability.evaluate import failures
 from agent_observability.observe import conditions as stamp

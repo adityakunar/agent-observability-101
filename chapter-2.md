@@ -40,7 +40,7 @@ This chapter is for Python users who can read functions and `async` calls. It
 continues [Chapter 1](chapter-1.md), and you can read it alone if you know two
 words. The **host** is the Python loop between the model and the tools: it
 sends each request and runs each tool call
-([client.py](src/agent_observability/agent/client.py)). The **delivery desk** is a
+([host.py](src/agent_observability/agent/host.py)). The **delivery desk** is a
 page that reads the carts and orders directly from the server, at
 `/desk/snapshot`. The [README](README.md#start-the-assistant-and-delivery-desk)
 gives the setup: `make up`, then `make chat`.

@@ -7,7 +7,7 @@ A scripted model makes each fault on purpose, so the tests need no model server:
 
 from fastmcp import Client
 
-from agent_observability.agent.client import Agent
+from agent_observability.agent.host import Agent
 from agent_observability.agent.model import Reply, ToolCall
 from agent_observability.evaluate.inspector import changes, findings
 from agent_observability.evaluate.measure import waits

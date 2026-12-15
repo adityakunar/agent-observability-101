@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from agent_observability.agent.catch import host_options
-from agent_observability.agent.client import consent_option
+from agent_observability.agent.host import consent_option
 from agent_observability.evaluate.compare import compare
 from agent_observability.evaluate.measure import CUSTOMERS, customer, record
 from agent_observability.observe import conditions as stamp
