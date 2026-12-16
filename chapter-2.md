@@ -31,7 +31,7 @@ What you take away from this chapter:
 
 - **One idea:** a fault is a place where two layers of the record disagree, and
   the pair that disagrees tells you where to look.
-- **One file to copy:** [record.py](src/agent_observability/record.py), about
+- **One file to copy:** [record.py](src/agent_observability/observe/record.py), about
   100 lines.
 - **One command:** `make inspect`.
 - **One list:** [Use this in your project](#use-this-in-your-project).
@@ -40,7 +40,7 @@ This chapter is for Python users who can read functions and `async` calls. It
 continues [Chapter 1](chapter-1.md), and you can read it alone if you know two
 words. The **host** is the Python loop between the model and the tools: it
 sends each request and runs each tool call
-([client.py](src/agent_observability/client.py)). The **delivery desk** is a
+([host.py](src/agent_observability/agent/host.py)). The **delivery desk** is a
 page that reads the carts and orders directly from the server, at
 `/desk/snapshot`. The [README](README.md#start-the-assistant-and-delivery-desk)
 gives the setup: `make up`, then `make chat`.

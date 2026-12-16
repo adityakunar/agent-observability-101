@@ -95,7 +95,7 @@ stays unexplained.
 
 **The check.** Now every run carries a stamp: the commit, the model the client
 asked for, the server's version and its Python, each switch
-([conditions.py](src/agent_observability/conditions.py)). `make experiment`
+([conditions.py](src/agent_observability/observe/conditions.py)). `make experiment`
 refuses a page that changes two switches. `make compare` lists each condition
 that differs, and gives no verdict unless it is exactly one.
 
@@ -135,10 +135,10 @@ chats per side ≈ 7.84 × (p1 × (1 − p1) + p2 × (1 − p2)) / (p2 − p1)²
 
 7.84 is (1.96 + 0.84)², for 95% confidence and an 80% chance to see a real
 gap. For 45% against 55%: 7.84 × 0.495 / 0.01 = 388.1, so 389. The bench has it as
-`chats_needed` in [compare.py](src/agent_observability/compare.py):
+`chats_needed` in [compare.py](src/agent_observability/evaluate/compare.py):
 
 ```bash
-uv run python -c "from agent_observability.compare import chats_needed; print(chats_needed(0.45, 0.55))"
+uv run python -c "from agent_observability.evaluate.compare import chats_needed; print(chats_needed(0.45, 0.55))"
 ```
 
 </details>

@@ -3,7 +3,7 @@
 uv run pytest tests/test_events.py -v
 """
 
-from agent_observability.events import by_turn, diff
+from agent_observability.observe.events import by_turn, diff
 
 EMPTY = {"cart": [], "deal": "No deal applied", "address": "No delivery address yet", "orders": []}
 PIZZA = "1 × Pepperoni, Large · Thin crust"

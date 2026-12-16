@@ -54,7 +54,7 @@ async def test_stream_includes_usage_only_terminal_chunk_in_metrics(monkeypatch)
     async def peak(client):
         return 5.25
 
-    monkeypatch.setattr("agent_observability.model.read_mlx_peak", peak)
+    monkeypatch.setattr("agent_observability.agent.model.read_mlx_peak", peak)
 
     def respond(request):
         assert json.loads(request.content)["stream_options"] == {"include_usage": True}
@@ -165,7 +165,7 @@ async def test_status_timeout_is_optional(monkeypatch):
 
 
 async def test_interrupted_reply_does_not_emit_success_metrics():
-    from agent_observability.model import ModelError
+    from agent_observability.agent.model import ModelError
 
     model = await connected_model(
         lambda request: httpx.Response(
@@ -185,8 +185,8 @@ async def test_interrupted_reply_does_not_emit_success_metrics():
 
 
 def test_console_metrics_close_streamed_line_and_label_scope(capsys):
+    from agent_observability.agent.terminal import Console
     from agent_observability.llm.metrics import Measurements
-    from agent_observability.terminal import Console
 
     console = Console()
     console.text("Hello")

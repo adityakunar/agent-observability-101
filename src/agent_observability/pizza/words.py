@@ -3,7 +3,7 @@ asks for one, and what each check says back to the model and the customer."""
 
 import re
 
-from agent_observability.catch import Check, Words, false_claim, open_request
+from agent_observability.agent.catch import Check, Words, false_claim, open_request
 
 WORDS = Words(
     claim=re.compile(

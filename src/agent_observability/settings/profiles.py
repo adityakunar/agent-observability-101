@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from agent_observability.netpolicy import LOOPBACK
+from agent_observability.settings.netpolicy import LOOPBACK
 
 FILES = (Path("models.toml"), Path("models.local.toml"))
 FIELDS = {"base_url", "model", "keychain_service", "api_key_env", "temperature", "key_expires"}

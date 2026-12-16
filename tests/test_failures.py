@@ -3,7 +3,7 @@
 uv run pytest tests/test_failures.py -v
 """
 
-from agent_observability.failures import label
+from agent_observability.evaluate.failures import label
 
 EMPTY = {"cart": [], "deal": "No deal applied", "address": "No delivery address yet", "orders": []}
 BBQ = {**EMPTY, "cart": ["1 × BBQ Chicken, Personal · Thin crust"]}

@@ -15,7 +15,7 @@ count sentences.
 from collections import Counter
 from typing import Any
 
-from agent_observability.record import Step
+from agent_observability.observe.record import Step
 
 
 def diff(before: dict[str, Any], after: dict[str, Any]) -> list[str]:

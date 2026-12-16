@@ -7,7 +7,7 @@ record decides, through the business events of the turn (events.py):
 - claim: the answer reports an action, and the turn made no event. A false claim.
 - request: the customer asked for an action, and the turn made no event. Asked, not done.
 
-The host runs them as a hook (client.py): a check that fails sends the answer back to
+The host runs them as a hook (host.py): a check that fails sends the answer back to
 the model once, with its correction. If it fails again, the customer reads the check's
 note, if it has one. A claim gets a note; an open request does not, because a question
 says nothing false.
@@ -22,7 +22,7 @@ turn to every answer (shop_receipt), for the customer and for the model's next t
 judges no words, so it needs no word list. It names the shop's record, the cart and the
 orders, as events.py does: a business with another record changes both.
 
-One definition, three readers: the host runs the checks while the chat runs (client.py),
+One definition, three readers: the host runs the checks while the chat runs (host.py),
 make measure counts them in many chats (measure.py), and make inspect points at them in
 one chat (inspector.py).
 """
@@ -77,7 +77,7 @@ class Check:
     name: str
     fails: Callable[[str, str, list[str]], bool]  # (customer's message, answer, events)
     # What the host tells the model, once a turn. It goes on a copy of the history, like
-    # the cue in client.py: the next request carries it, the conversation does not keep it.
+    # the cue in host.py: the next request carries it, the conversation does not keep it.
     correction: str
     host: str  # what make chat shows when the check sends an answer back
     note: str = ""  # what the customer reads if the check fails again; empty: nothing

@@ -6,13 +6,13 @@ import json
 import pytest
 from fastmcp import Client
 
-from agent_observability.client import CUE, Agent, without_null
-from agent_observability.model import ModelError, Reply, ToolCall
+from agent_observability.agent.host import CUE, Agent, without_null
+from agent_observability.agent.model import ModelError, Reply, ToolCall
+from agent_observability.observe.record import Recorder, load
 from agent_observability.pizza import server, state
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import APPROVAL, PROMPT, prompt
 from agent_observability.pizza.words import said_yes
-from agent_observability.record import Recorder, load
 
 
 class ScriptedModel:

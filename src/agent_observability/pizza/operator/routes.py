@@ -4,7 +4,7 @@ from fastmcp import FastMCP
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, Response
 
-from agent_observability.faq.server import faq_read
+from agent_observability.pizza.faq.server import faq_read
 
 from .app import pizza_operator
 from .snapshot import get_operator_snapshot

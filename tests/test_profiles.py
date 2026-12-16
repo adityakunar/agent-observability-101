@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from agent_observability import profiles
+from agent_observability.settings import profiles
 
 REPO = Path(__file__).parents[1]
 

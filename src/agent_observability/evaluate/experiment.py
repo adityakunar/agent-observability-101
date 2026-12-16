@@ -20,13 +20,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from agent_observability import conditions as stamp
-from agent_observability.catch import host_options
-from agent_observability.client import consent_option
-from agent_observability.compare import compare
-from agent_observability.config import llm_api_key, settings
-from agent_observability.measure import CUSTOMERS, customer, record
+from agent_observability.agent.catch import host_options
+from agent_observability.agent.host import consent_option
+from agent_observability.evaluate.compare import compare
+from agent_observability.evaluate.measure import CUSTOMERS, customer, record
+from agent_observability.observe import conditions as stamp
 from agent_observability.pizza.words import CHECKS
+from agent_observability.settings.config import llm_api_key, settings
 
 RUNS = Path(".run/experiments")
 ORDER = ("before", "after", "after", "before", "before", "after")  # 3 batches a side

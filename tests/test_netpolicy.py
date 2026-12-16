@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from agent_observability.netpolicy import EgressDeniedError, LocalOnly, check_endpoint
+from agent_observability.settings.netpolicy import EgressDeniedError, LocalOnly, check_endpoint
 
 
 @pytest.mark.parametrize(

@@ -2,7 +2,7 @@
 
 import base64
 
-from agent_observability.utilities.resources import project_path
+from agent_observability.settings.resources import project_path
 
 
 def stylesheet() -> str:

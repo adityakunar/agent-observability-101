@@ -4,8 +4,8 @@ from pathlib import Path
 
 from fastmcp import FastMCP
 
-from agent_observability.config import settings
-from agent_observability.utilities.resources import project_path
+from agent_observability.settings.config import settings
+from agent_observability.settings.resources import project_path
 
 mcp = FastMCP("Lantern Pizza FAQ")
 

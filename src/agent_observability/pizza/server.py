@@ -3,11 +3,11 @@
 import uvicorn
 from fastmcp import FastMCP
 
-from agent_observability.faq.activity import FaqActivityMiddleware
-from agent_observability.faq.server import mcp as faq_mcp
-from agent_observability.netpolicy import LocalOnly
+from agent_observability.pizza.faq.activity import FaqActivityMiddleware
+from agent_observability.pizza.faq.server import mcp as faq_mcp
 from agent_observability.pizza.operator.routes import add_desk_routes
 from agent_observability.pizza.tools import cart, deals, delivery, items, menu, orders
+from agent_observability.settings.netpolicy import LocalOnly
 
 mcp = FastMCP("Lantern Pizza")
 for tool_server in (

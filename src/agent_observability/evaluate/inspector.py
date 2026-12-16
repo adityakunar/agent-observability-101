@@ -1,7 +1,7 @@
 """Read the record of a chat (record.py) and find the step where its layers disagree.
 
-    python -m agent_observability.inspector show [file]    the three layers of each step
-    python -m agent_observability.inspector check [file]   only the steps to look at
+    python -m agent_observability.evaluate.inspector show [file]    the three layers of each step
+    python -m agent_observability.evaluate.inspector check [file]   only the steps to look at
 
 With no file, it reads the newest record in .run/records/.
 """
@@ -12,12 +12,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from agent_observability.catch import false_claim, open_request
-from agent_observability.config import llm_api_key, settings
-from agent_observability.events import by_turn
-from agent_observability.model import APIModel, ModelError
+from agent_observability.agent.catch import false_claim, open_request
+from agent_observability.agent.model import APIModel, ModelError
+from agent_observability.observe.events import by_turn
+from agent_observability.observe.record import Step, load
 from agent_observability.pizza.words import WORDS
-from agent_observability.record import Step, load
+from agent_observability.settings.config import llm_api_key, settings
 
 RECORDS = Path(".run/records")
 

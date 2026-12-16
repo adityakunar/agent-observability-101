@@ -52,7 +52,7 @@ things apart, then compare them.
 What you take away from this chapter:
 
 - **One idea:** compare what was said, what was done and what changed.
-- **One file to copy:** [client.py](src/agent_observability/client.py), the loop
+- **One file to copy:** [host.py](src/agent_observability/agent/host.py), the loop
   between the model and the tools.
 - **One test with no model:** [tests/test_sushi_pizza.py](tests/test_sushi_pizza.py).
 - **One list:** [Use this in your project](#use-this-in-your-project).
@@ -76,7 +76,7 @@ Each part of the app is there because one of these questions needs it.
 
 ```mermaid
 flowchart LR
-    C[Customer chat] --> H["Host (client.py)"]
+    C[Customer chat] --> H["Host (host.py)"]
     H <--> L[Model]
     H <--> M[10 MCP tools]
     M --> D[Carts and orders]
@@ -98,7 +98,7 @@ flowchart LR
 
 The model can ask for ten tools. Each tool is an ordinary Python function in
 [pizza/tools/](src/agent_observability/pizza/tools/) or
-[faq/server.py](src/agent_observability/faq/server.py).
+[pizza/faq/server.py](src/agent_observability/pizza/faq/server.py).
 
 | Tool | What it does | Changes records |
 |---|---|---|
@@ -164,7 +164,7 @@ The desk also shows which FAQ document the assistant read. The FAQ tool does not
 write this record. One
 [FastMCP middleware](https://gofastmcp.com/servers/middleware) sees each tool
 call before and after it runs. This is the observer from
-[faq/activity.py](src/agent_observability/faq/activity.py), without its two
+[pizza/faq/activity.py](src/agent_observability/pizza/faq/activity.py), without its two
 display fields:
 
 ```python
@@ -216,7 +216,7 @@ model can take a different path. That is why you look at the records.
 
 The model proposes. The host executes. The model returns text or a request to
 call a tool, and it cannot run a tool itself. The loop in
-[client.py](src/agent_observability/client.py) decides what runs. Read that file
+[host.py](src/agent_observability/agent/host.py) decides what runs. Read that file
 from top to bottom; each decision has a comment.
 
 1. `Agent.prepare` reads the tool list from the MCP server and builds the
@@ -348,7 +348,7 @@ class Model(Protocol):
 ```
 
 A `Reply` holds text and a list of `ToolCall` records. `APIModel` in
-[model.py](src/agent_observability/model.py) implements the method for an
+[model.py](src/agent_observability/agent/model.py) implements the method for an
 OpenAI-compatible endpoint. The scripted model in the Sushi Pizza test
 implements it in a few lines. For a different API, write a class with this method.
 

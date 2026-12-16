@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from agent_observability.compare import (
+from agent_observability.evaluate.compare import (
     Count,
     compare,
     differences,
@@ -16,7 +16,7 @@ from agent_observability.compare import (
     verdict,
     wilson,
 )
-from agent_observability.measure import customer
+from agent_observability.evaluate.measure import customer
 
 ORDER = customer("order")
 ADDRESS = "Example Street 1, 1000 AB Testville"

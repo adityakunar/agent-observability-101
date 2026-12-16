@@ -13,11 +13,11 @@ different lists are never compared.
 
 import re
 
-from agent_observability.catch import claims
-from agent_observability.events import diff
+from agent_observability.agent.catch import claims
+from agent_observability.observe.events import diff
+from agent_observability.observe.record import Step
 from agent_observability.pizza.enums import Crust, Size
 from agent_observability.pizza.words import WORDS
-from agent_observability.record import Step
 
 VERSION = 1
 

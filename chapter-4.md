@@ -28,7 +28,7 @@ What you take away:
   receipt. Show the receipt to the person, and show it to the agent first.
 - **One card:** six questions to put this into your own agent, in
   [The receipt card](#the-receipt-card).
-- **Two files to copy:** [catch.py](src/agent_observability/catch.py), and
+- **Two files to copy:** [catch.py](src/agent_observability/agent/catch.py), and
   [pizza/words.py](src/agent_observability/pizza/words.py) as the start of
   your own: your business's words and what its checks say back.
 - **One number:** with the assistant reading the receipt first, 23 to 29 of
@@ -252,7 +252,7 @@ make measure SCENARIO=allergen RECEIPT=on               # both
 
 Besides done of possible, the count prints claims (caught, warned, unseen),
 requests (caught, open) and how each miss failed
-([failures.py](src/agent_observability/failures.py)). A claim under a receipt counts as warned: the
+([failures.py](src/agent_observability/evaluate/failures.py)). A claim under a receipt counts as warned: the
 customer read that nothing changed.
 
 ## What this cannot do

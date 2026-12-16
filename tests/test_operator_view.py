@@ -7,9 +7,9 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from agent_observability.faq import server as faq
-from agent_observability.faq.activity import lookups
 from agent_observability.pizza import server, state
+from agent_observability.pizza.faq import server as faq
+from agent_observability.pizza.faq.activity import lookups
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 
 

@@ -8,9 +8,9 @@ import subprocess
 
 import httpx2 as httpx
 
-from agent_observability import conditions
+from agent_observability.evaluate.measure import read_conditions
 from agent_observability.llm import memory
-from agent_observability.measure import read_conditions
+from agent_observability.observe import conditions
 
 # What rapid-mlx 1.1.0 answered from `make model` (text only) on 5 December 2026, cut to the
 # fields the stamp reads. Note that /v1/runtime/config names the model by its alias.

@@ -18,10 +18,10 @@ The chapters, each with its own Git tag:
 
 | Chapter | What you do | Start from |
 |---|---|---|
-| [Chapter 1](chapter-1.md) | compare what was said, what was done and what changed, one chat at a time | [client.py](src/agent_observability/client.py), the loop between the model and the tools |
+| [Chapter 1](chapter-1.md) | compare what was said, what was done and what changed, one chat at a time | [host.py](src/agent_observability/agent/host.py), the loop between the model and the tools |
 | [Chapter 2](chapter-2.md) | record each step of a chat and find the one where a false answer went wrong | `make inspect` |
 | [Chapter 3](chapter-3.md) | count how often the assistant does what it is asked, and find which part to blame | `make measure` |
-| [Chapter 4](chapter-4.md) | write a receipt from the record, and show it to the assistant before the customer | [catch.py](src/agent_observability/catch.py), `make measure RECEIPT=on` |
+| [Chapter 4](chapter-4.md) | write a receipt from the record, and show it to the assistant before the customer | [catch.py](src/agent_observability/agent/catch.py), `make measure RECEIPT=on` |
 | [Chapter 5](chapter-5.md) | test a change fairly: six rules, and five experiments with how each ran | [experiments/](experiments/), `make experiment CONFIG=experiments/catch.toml` |
 
 Each chapter ends with a list to use in your own project. Three deep-dishes go
@@ -333,31 +333,40 @@ Settings are in [.env.example](.env.example). Run `make verify` to check the cod
 
 ```text
 src/agent_observability/
-├── chat.py              the terminal chat: wires the model, MCP client and display
-├── model.py             one model request (APIModel)
-├── client.py            the host: the bounded model → tools → model loop (Agent)
-├── record.py            the record of a chat: three layers for each step (Chapter 2)
-├── inspector.py         reads a record and finds the step where layers disagree
-├── events.py            the business events of each turn of a record (Chapter 3)
-├── measure.py           scripted chats in batches: done of possible (make measure)
-├── compare.py           two saved runs side by side: better, worse or can't tell (make compare)
-├── failures.py          how a missed turn failed: six kinds, each with its severity
-├── experiment.py        one change, both sides interleaved in one job, then compared (make experiment)
-├── conditions.py        what served the model and which code ran, stamped beside each run
-├── catch.py             the shop's receipt and the host's checks against the record (Chapter 4)
-├── llm/                 the Model contract, the stream reader and the metrics of a request
+├── agent/               the assistant: the host loop between model and tools
+│   ├── chat.py          the terminal chat: wires the model, MCP client and display
+│   ├── model.py         one model request (APIModel)
+│   ├── host.py          the host: the bounded model → tools → model loop (Agent)
+│   ├── catch.py         the shop's receipt and the host's checks against the record (Chapter 4)
+│   └── terminal.py      the terminal display
+├── observe/             what happened: the record and what it means
+│   ├── record.py        the record of a chat: three layers for each step (Chapter 2)
+│   ├── events.py        the business events of each turn of a record (Chapter 3)
+│   └── conditions.py    what served the model and which code ran, stamped beside each run
+├── evaluate/            judging runs: find, count, label, compare, test a change
+│   ├── inspector.py     reads a record and finds the step where layers disagree
+│   ├── measure.py       scripted chats in batches: done of possible (make measure)
+│   ├── failures.py      how a missed turn failed: six kinds, each with its severity
+│   ├── compare.py       two saved runs side by side: better, worse or can't tell (make compare)
+│   └── experiment.py    one change, both sides interleaved in one job, then compared (make experiment)
 ├── pizza/
 │   ├── domain.py        the records: menu items, carts, orders
 │   ├── state.py         carts and orders, in memory
-│   ├── words.py         the shop's words for the checks in catch.py, and what they say back
+│   ├── words.py         the shop's words for the checks in agent/catch.py, and what they say back
 │   ├── tools/           business actions: menu, items, deals, cart, delivery, orders
+│   ├── faq/             server.py reads an FAQ document; activity.py observes its calls
 │   ├── server.py        composes the tools and serves the delivery desk
 │   └── operator/        the Prefab delivery desk (app.py, routes.py and one file per tab)
-├── faq/                 the tool that reads an FAQ document, and the observer of its calls
-└── utilities/           finds the bundled resources from any directory
+├── llm/                 the Model contract, the stream reader and the metrics of a request
+└── settings/            which model, its key, where the key may go
+    ├── config.py        settings for the model API and the knowledge base
+    ├── profiles.py      named model profiles from models.toml: one switch picks the model
+    ├── keys.py          the API key in the macOS Keychain, with an expiry date and rotation
+    ├── netpolicy.py     where the key may go, and who may talk to the local desk
+    └── resources.py     finds the bundled resources from any directory
 ```
 
-Start with `chat.py` and follow the calls. The model gets the definitions of
+Start with `agent/chat.py` and follow the calls. The model gets the definitions of
 all ten tools with each request. Menu data and FAQ text enter the conversation
 only through tool results.
 
