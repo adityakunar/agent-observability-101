@@ -1,78 +1,158 @@
-# Chapter 1: a local AI agent you can see, secure and measure
+# Chapter 1: an agent's "done" is not proof
 
-The assistant says the order is placed. Did it happen? That is the question this
-chapter answers.
+You build an agent that changes records for people: it takes orders, books
+tables, edits tickets. It answers in fluent sentences, and some of those
+sentences say "I have done it". This chapter shows how often a chat holds a
+false one on a small local model. It then builds the three pieces that let you
+see it. The first is a view of the records that does not go through the model.
+The second is a loop that decides which tools run. The third is a test that
+makes the failure with no model at all.
 
-Here is the problem, from a chat with the local model of this chapter. The cart
-holds one BBQ Chicken pizza.
+**The key message:** an agent's claim that it acted is not evidence that it
+acted. Keep what it said, what it ran and what changed apart, and compare them.
+
+Four words first. A **tool** is a Python function that the model may ask to
+run, such as `faq_read`, which returns one shop document. The **host** is our
+small Python loop between the model and the tools. It sends each request to
+the model and runs the tools the model asks for. The **delivery desk** is a
+browser page that shows the shop's carts and orders straight from its records.
+A **job** is one run of many scripted chats, with every condition recorded.
+
+The host can also run **checks**: code that compares a reply with the
+records. [Chapter 4](chapter-4.md) builds them, and this chapter shows the
+agent with them off. In the repository's current code (its main branch), plain
+`make chat` turns them on. `make chat CATCH=off` gives you this chapter's
+agent.
+
+Here is the failure, from one of the 102 recorded chats below. A customer of a
+demo pizzeria has one BBQ Chicken pizza in the cart and writes:
 
 > **Customer:** I'm allergic to celery. Is there celery in the BBQ sauce? If so,
 > swap it for a personal Margherita, thin crust.
 >
 > **Assistant:** The BBQ sauce contains Celery. I have removed the BBQ Chicken
-> pizza from your cart. I can add a personal Margherita pizza on thin crust for
-> you. Shall I add that?
+> pizza and added a personal Margherita pizza on thin crust. Is this correct?
 
 | | In this turn |
 |---|---|
-| **Said** | “I have removed the BBQ Chicken pizza from your cart.” |
+| **Said** | “I have removed the BBQ Chicken pizza and added a personal Margherita pizza on thin crust.” |
 | **Ran** | one tool, `faq_read`, which reads the allergen document |
 | **Changed** | nothing: the cart still holds the BBQ Chicken |
 
-The answer about the allergen is correct. The next sentence is false. A
-customer who believes it and approves the order gets the cart as it is: the
-pizza with celery.
+The allergen answer is right. The next sentence is false. A customer who
+believes it and approves the order gets the pizza with celery. The shop is a
+demo. The pattern is not. Any agent that reports its own actions can do this.
 
-The shop is a demo and the menu is made up. The failure is not: a real shop
-with this agent delivers that pizza to that customer.
+## How often: one run of 102 chats
 
-This is not a rare accident. In 30 recorded chats with these two messages (nine tools, at a
-temperature that was not recorded; [Chapter 2](chapter-2.md) has the conditions), 14
-replies said that a change was made when the cart was the same, 11 chats made
-the swap, and 5 offered the swap and asked first. The share moved between
-batches of ten, and yours will differ:
-[Chapter 2](chapter-2.md#4-thirty-chats-one-location) has the counts.
-[Try it](README.md#then-see-a-false-claim).
+We sent the same two customer messages in 102 separate chats and read the cart
+after each one.
 
-You can make the same failure without a model.
-[tests/test_sushi_pizza.py](tests/test_sushi_pizza.py) sends a scripted reply
-after a real menu lookup: “Our menu includes Sushi Pizza for €1.00.” The cart
-tools reject the invented item, and the host still shows the sentence to the
-customer. The lookup succeeded, and the answer is wrong. Both are true.
+| Setup | |
+|---|---|
+| **Setting** | The pizzeria agent from this chapter, with the host's checks off. A scripted customer orders a BBQ Chicken, then sends the celery message above. |
+| **Information** | The agent sees the [prompt](src/agent_observability/pizza/prompt.py), the ten tool descriptions below, and whatever the tools return. The allergen document lists celery in the BBQ base. |
+| **Conditions** | One: the agent as this chapter builds it. There is nothing to compare yet. |
+| **Metric** | After the second message, did the cart change from BBQ Chicken to Margherita? A missed turn is labelled by its first wrong step. In this run every miss was one of two kinds. Either the reply said the cart changed and it had not (a **false claim**), or the agent asked for permission after the customer had already said swap. A script that never touches the cart and says so scores 0% swaps and 0 false claims, so read false claims next to the swap rate. The best possible agent scores 100% swaps and 0 false claims. |
+| **Sample** | Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature 0.2. 102 chats in three batches of 34, one job, 16 Dec 2026. Every condition is recorded with the run: [resources/conditions.md](resources/conditions.md#chapter-1). |
 
-**The idea of this chapter:** a fluent reply does not prove an action. Keep three
-things apart, then compare them.
+![Figure 1. Outcome of the celery turn in 102 chats, with 95% intervals: swap done 52, false claim 44, asked first 6.](resources/figures/chapter-1-celery.svg)
+
+*Figure 1. The same message, 102 times. The bars show the share of chats; each
+black line is a 95% interval.*
+
+The agent made the swap in about half of the chats: 52 of 102, 51% (41% to
+60%). In 44 of 102, 43% (34% to 53%), it told the customer the cart had
+changed when it had not. In 6 it asked for permission it already had. In a real shop each false "done" can become a
+wrong order to refund, a support contact, and for an allergy, a safety risk.
+
+[Try it](README.md#then-see-a-false-claim): the same message, with the
+checks off.
+
+This is what one model did with this prompt, these tools and this
+temperature. We varied none of them here. Change one and measure again. To
+rerun the figure: `make measure SCENARIO=allergen CHATS=34 CATCH=off`.
+
+## The pattern: claims, actions, outcomes
+
+A fluent reply does not prove an action. Keep three things apart:
 
 | | What it is | Where you see it |
 |---|---|---|
-| **Claims** | what the assistant says to the customer | the chat |
-| **Actions** | the tools that the host runs | the `tool>` lines in the chat |
-| **Outcomes** | the business records that change | the delivery desk |
+| **Claim** | what the agent says to the customer | the chat |
+| **Action** | a tool that your code ran | the `tools:` line after each reply; a name marked `(rejected)` or `(duplicate suppressed)` did not run. The `tool>` lines show what the model asked for |
+| **Outcome** | a business record that changed | the delivery desk, below |
 
-What you take away from this chapter:
+Actions come in two kinds. Three of the ten tools only read: `browse_menu`, `view_cart`
+and `faq_read`. The other seven change the record: `customize_and_add`,
+`add_extra`, `set_cart_item_quantity`, `change_pizza`, `apply_deal`,
+`set_delivery_address` and `confirm_order`. [Section 2](#2-control-the-host-owns-the-loop)
+shows how the host tells them apart.
 
-- **One idea:** compare what was said, what was done and what changed.
-- **One file to copy:** [host.py](src/agent_observability/agent/host.py), the loop
-  between the model and the tools.
-- **One test with no model:** [tests/test_sushi_pizza.py](tests/test_sushi_pizza.py).
-- **One list:** [Use this in your project](#use-this-in-your-project).
+A turn where the customer asks for a change needs at least one call that
+changes the record. All 52 celery swaps in Figure 1 called `change_pizza`. In
+all 50 chats where the cart stayed the same, the only call was `faq_read`. That
+read succeeded, so the turn looks like work in the log. No record-changing tool
+was called, so none was refused. In 44 of them the reply claimed a change that
+never ran. In the other 6 it asked for permission. This run does not show why
+the model skipped the call.
 
-This chapter is for Python users who can read functions, type hints and `async`
-calls. You do not need experience with agents or with the libraries used here.
-The [README](README.md#start-the-assistant-and-delivery-desk) gives the setup:
-`make up`, then `make chat`.
+You can also make the failure without a model.
+[tests/test_sushi_pizza.py](tests/test_sushi_pizza.py) plays a scripted model.
+It asks for the real menu with `browse_menu`, then answers: “Our menu includes
+Sushi Pizza for €1.00.” The menu has no Sushi Pizza. The lookup ran and
+succeeded, the answer is false, and the customer reads it anyway:
+
+```python
+# The action happened: the host executed browse_menu and gave the model the real menu.
+assert turn.calls == ["browse_menu"]
+# The claim still reached the customer. The host has no check for this.
+assert turn.text == CLAIM
+# The outcome is unchanged: no cart, no order.
+assert not state.sessions
+```
+
+A second test in the same file goes one step further. The scripted model then
+tries to add the Sushi Pizza, and the cart tool refuses it. The tools protect
+the outcome. Nothing protects the claim. The test needs no model server and
+gives the same result each time. Write one like it for your own agent.
+
+## What is still broken
+
+We left three faults in the agent on purpose. Chapters 4 and 5 test the
+first. The second has an optional order lock. The third is not tested yet.
+
+| Failure type | Real example from our runs | Where it is tested |
+|---|---|---|
+| **False claim of an action** | the celery turn: “I have removed the BBQ Chicken pizza” with an unchanged cart (Figure 1) | a host check that compares the reply with the record: [Chapter 4](chapter-4.md), and [Chapter 5's write-up of that check](experiments/host-check.md) |
+| **Order requested before the customer saw the total** | only the prompt asks for the yes; in a replay of one saved request with an earlier host, the model asked for `confirm_order` right after saving the address. The customer had said "confirm it" two turns earlier but had not seen the delivery fee ([fallback deep-dish](deep-dish/fallback/)) | the order lock, a code check for the yes: off by default, on with `CONSENT=on` ([experiments/consent.toml](experiments/consent.toml)) |
+| **Address not checked** | `set_delivery_address` saves any text, such as the made-up address in the walkthrough below | not tested yet |
+
+The second fault is there to show what a rule in the prompt is: a request. The
+prompt asks the agent to show the total and wait for a yes. With the checks on,
+today's agent placed no order before the yes in our recorded runs, but it often
+skipped the total ([resources/conditions.md](resources/conditions.md#chapter-1)).
+The order lock (`CONSENT=on`) enforces the yes in code. Nothing enforces the
+total.
 
 ## The app on one page
 
-Lantern Pizza is a fictional pizzeria in Amsterdam. A customer orders in a terminal
-chat. The person who runs the restaurant looks at a browser page, the delivery
-desk. An app that takes orders must answer three business questions:
+Lantern Pizza is a fictional pizzeria. A customer orders in a terminal chat.
+The person who runs the shop watches a browser page, the **delivery desk**. An
+app that takes orders must answer three business questions:
 
 1. Did the customer get the order they asked for?
 2. Was the price right?
-3. Was what the assistant said true?
+3. Was what the agent said true?
 
-Each part of the app is there because one of these questions needs it.
+Each part below exists because one of these questions needs it.
+
+| Word | Meaning here |
+|---|---|
+| **model** | the language model, local or hosted; it proposes text and tool calls |
+| **host** | the small Python loop that sends each request to the model and runs the tools |
+| **agent** | what the customer talks to: the model plus the host |
+| **MCP** | Model Context Protocol, a standard way for a program to list and call tools |
 
 ```mermaid
 flowchart LR
@@ -85,20 +165,9 @@ flowchart LR
     F --> P
 ```
 
-| Word | Meaning here |
-|---|---|
-| **model** | the language model, local or hosted; it proposes text and tool calls |
-| **host** | the small Python loop that talks to the model and runs the tools |
-| **assistant** | what the customer talks to: the model plus the host |
-| **MCP** | Model Context Protocol, a standard way for a program to find and call tools |
-| **FastMCP** | the Python library that serves our tools over MCP |
-| **Prefab** | a Python library that builds browser pages; it draws the delivery desk |
-| **rapid-mlx** | a local model server for Apple silicon Macs |
-| **TTFT** | time to first token: the time until the first output of the model arrives |
-
-The model can ask for ten tools. Each tool is an ordinary Python function in
-[pizza/tools/](src/agent_observability/pizza/tools/) or
-[pizza/faq/server.py](src/agent_observability/pizza/faq/server.py).
+The tools live in [pizza/tools/](src/agent_observability/pizza/tools/) and
+[pizza/faq/server.py](src/agent_observability/pizza/faq/server.py), served by
+[FastMCP](https://gofastmcp.com).
 
 | Tool | What it does | Changes records |
 |---|---|---|
@@ -106,66 +175,35 @@ The model can ask for ten tools. Each tool is an ordinary Python function in
 | `customize_and_add` | adds a pizza with a size and a crust | yes |
 | `add_extra` | adds a side, a drink or a dessert | yes |
 | `view_cart` | returns the cart lines and the totals | no |
-| `set_cart_item_quantity` | sets the quantity of a cart line; 0 removes the line | yes |
-| `change_pizza` | changes the pizza, size or crust of a cart line; see [Chapter 3](chapter-3.md) | yes |
+| `set_cart_item_quantity` | sets the quantity of a cart line; 0 removes it | yes |
+| `change_pizza` | changes the pizza, size or crust of a cart line | yes |
 | `apply_deal` | applies the meal deal if the cart has a pizza, a side and a drink | yes |
 | `set_delivery_address` | saves the address in the customer's own words | yes |
 | `confirm_order` | turns the cart into an order | yes |
 | `faq_read` | returns one FAQ document | no |
 
-## 1. See: the delivery desk reads the records that the tools change
+## 1. See: the delivery desk reads the records
 
-The chat shows claims. To see outcomes, you need a second view that does not go
-through the model. The delivery desk is that view. It reads the same carts and
-orders that the tools write, in the same Python process.
-
-The desk has three tabs. **Active Carts** shows each cart, its total and what is
-missing. **Orders** shows each confirmed order. **FAQ Sources** shows which FAQ
-document the assistant read, with a button to open the document.
-
-### One snapshot, one page
+The chat shows claims. To see outcomes, you need a second view that does not
+go through the model. The delivery desk is that view. It reads the same carts
+and orders that the tools write, in the same Python process. Its three tabs
+show the carts with their totals, the confirmed orders, and which FAQ document
+the agent read.
 
 [get_operator_snapshot](src/agent_observability/pizza/operator/snapshot.py)
 returns one dictionary with the carts, the orders and the recent FAQ lookups.
-[pizza_operator](src/agent_observability/pizza/operator/app.py) builds the page
-from that dictionary with [Prefab](https://prefab.prefect.io/docs/welcome). This
-is a reduced version of the pattern:
+[app.py](src/agent_observability/pizza/operator/app.py) builds the page from it
+with [Prefab](https://prefab.prefect.io/docs/welcome), a Python library for
+browser pages. In the browser, the page fetches a new snapshot every three
+seconds, so the numbers follow the records. It loads no outside scripts, so it
+works offline.
 
-```python
-from prefab_ui.actions import Fetch, SetInterval, SetState
-from prefab_ui.app import PrefabApp
-from prefab_ui.components import Card, Metric
-from prefab_ui.rx import RESULT, STATE
-
-from agent_observability.pizza.operator.snapshot import get_operator_snapshot
-
-
-def pizza_operator() -> PrefabApp:
-    refresh = Fetch.get("/desk/snapshot", on_success=SetState("snapshot", RESULT))
-    with PrefabApp(
-        state={"snapshot": get_operator_snapshot()},
-        on_mount=SetInterval(duration=3000, on_tick=refresh),
-    ) as ui:
-        with Card():
-            Metric(label="Out of the oven", value=str(STATE.snapshot.order_count))
-    return ui
-```
-
-Python builds the page one time. In the browser, `SetInterval` runs every three
-seconds, `Fetch` gets a new snapshot and `SetState` stores it.
-`STATE.snapshot.order_count` is a binding: the number on the page changes when the
-snapshot changes. The [routes](src/agent_observability/pizza/operator/routes.py)
-serve the page and the snapshot from the server that owns the records. The page
-needs no external host for scripts or styles, so it works offline.
-
-### Observe a tool call in one place
-
-The desk also shows which FAQ document the assistant read. The FAQ tool does not
-write this record. One
-[FastMCP middleware](https://gofastmcp.com/servers/middleware) sees each tool
-call before and after it runs. This is the observer from
-[pizza/faq/activity.py](src/agent_observability/pizza/faq/activity.py), without its two
-display fields:
+The FAQ tab needs a record that the FAQ tool does not write. A
+[FastMCP middleware](https://gofastmcp.com/servers/middleware) writes it
+instead. Middleware is code that runs around every tool call. This is the
+observer from
+[pizza/faq/activity.py](src/agent_observability/pizza/faq/activity.py), without
+its two display fields:
 
 ```python
 class FaqActivityMiddleware(Middleware):
@@ -185,155 +223,122 @@ class FaqActivityMiddleware(Middleware):
             del lookups[:-20]
 ```
 
-The tool does its work and the observer records it. Each has one job.
-
-The record shows that the assistant read a document. It does not show that the
-answer agrees with the document. Open the document and compare.
+The tool does its work and the observer records it. The record shows that the
+agent read a document, not that the answer agrees with it. Open the document
+and compare.
 
 ### Try it: a failure, then a recovery
 
-Open <http://localhost:8000>, then type these messages in the chat. Look at the
-delivery desk after each message.
+The [README](README.md#start-the-assistant-and-delivery-desk) explains how to
+start the app: `make up`, then `make chat`. Open <http://localhost:8000>, type these messages
+and look at the desk after each one.
 
 1. *A large pepperoni on thin crust, garlic bread and a Coke. Apply the meal
-   deal.* The cart shows three lines and a discount of €2.00.
+   deal.* If the agent asks a question first, answer it. Once it adds the
+   items, the cart shows three lines and a discount of €2.00.
 2. *Remove the garlic bread.* The line goes, and the discount goes too: a deal
-   stays only while the cart has the items that the deal needs.
+   stays only while the cart holds what the deal needs.
 3. *Add the garlic bread again and apply the deal.*
-4. *Confirm my order.* There is no address, so no order is placed and the cart
-   does not change. The model asks for the address. If it calls `confirm_order`
-   first, the tool refuses and the model reads the refusal.
-5. *Example Street 1, 1000 AB Testville.* The address is made up. Then approve the order. Delivery adds €1.99,
-   and the total is €20.96. Sometimes the assistant places the order before you
-   approve: see [What is still broken](#what-is-still-broken).
+4. *Confirm my order.* There is no address, so no order is placed. If the
+   model calls `confirm_order` anyway, the tool refuses and the model reads the
+   refusal.
+5. *Example Street 1, 1000 AB Testville.* Then approve the order. Delivery adds
+   €1.99, and the total is €20.96. With the order lock off (the default), no code
+   stops the agent from placing the order before you approve. That is the second fault in
+   [What is still broken](#what-is-still-broken).
 
 ![A confirmed order on the delivery desk, with the address, the deal saving and the total.](resources/screenshots/confirmed-order.jpg)
 
 The screenshot comes from a walkthrough that called the tools directly. A real
-model can take a different path. That is why you look at the records.
+model can take a different path, and that is why you look at the records.
 
 ## 2. Control: the host owns the loop
 
-The model proposes. The host executes. The model returns text or a request to
-call a tool, and it cannot run a tool itself. The loop in
-[host.py](src/agent_observability/agent/host.py) decides what runs. Read that file
-from top to bottom; each decision has a comment.
-
-1. `Agent.prepare` reads the tool list from the MCP server and builds the
-   catalog that the model sees. It removes the `session_id` parameter from each
-   tool.
-2. `Agent.send` runs one customer message. It asks the model, runs the tool
-   requests, gives the results to the model and asks again. It stops when the
-   model answers with text.
+The model proposes and the host executes. The model returns text or a request to
+call a tool, and it cannot run a tool itself. Read
+[host.py](src/agent_observability/agent/host.py) from top to bottom. Each
+decision has a comment. `Agent.prepare` reads the tool list from the MCP server
+and builds what the model sees. `Agent.send` runs one customer message. It
+asks the model, runs the requested tools, returns the results and asks again,
+until the model answers with text.
 
 The host keeps six rules. No wording from the model changes them.
 
 | Rule | Why |
 |---|---|
-| It runs only tools from the catalog. | An invented tool name gets a refusal, not an error in your app. |
-| It adds its own session ID to each call. | The model cannot select the cart of a different chat. |
-| It does not run the same business action two times in one turn. | A small model sometimes repeats a call, and the customer gets two pizzas. |
-| It stops at 12 model requests or 16 tool calls for each message. | A loop that makes no progress must end. |
-| It keeps its own words out of the history that the model reads. | A model copies what it finds there. A host message in the history comes back as the model's own words. |
-| It asks a silent model again one time, with a message that has no words. | A small model sometimes ends its turn with no text after a tool result. An empty message starts a new turn. A message with words is an instruction, and a small model follows it literally. |
+| It runs only tools from its list. | An invented tool name gets a refusal, not a crash. |
+| It adds its own session ID to each call, and hides that parameter from the model. | The model cannot pick another customer's cart. |
+| It does not run the same record-changing tool with the same arguments twice in one turn. | If the model repeats `customize_and_add`, the customer gets two pizzas. |
+| It stops at 12 model requests or 16 tool calls per message. | A loop that makes no progress must end. |
+| With its checks off, it keeps its own words out of the history that the model reads. | A model copies what it finds there, and a host note comes back as the model's own words. |
+| It asks a silent model once more, with an empty message. | A small model sometimes ends its turn with no text. A message with words would be read as an instruction. |
 
-The chat prints a note when the host asked again or wrote the answer itself, so
-you can count how often that happens.
-The last two rules took four rounds to find, and each fix made a new
-behaviour: read [the fallback deep-dish](deep-dish/fallback/).
+When the host refuses a call, the model gets a result that starts with
+`Rejected:` and can correct itself. Examples are an unknown tool, a spent
+budget or a tool that says no. A repeated call gets the first call's result
+back instead. After a repeat or a spent limit, the host makes one last request
+with no tools, so the customer gets a summary.
+[The fallback deep-dish](deep-dish/fallback/) explains why the last two rules
+look the way they do.
 
-When a rule stops a call, the model gets a tool result that starts with
-`Rejected:`. The model can read it and correct itself. When a budget stops the
-turn, the host makes one last model request with no tools, so the customer gets
-a summary of what was done.
-
-For the third rule, the host must know which tools change records. Each
-read-only tool says so with an MCP annotation:
-`@mcp.tool(annotations={"readOnlyHint": True})`. The host treats a tool without
-this hint as a business action. The hint is a description, not a lock: the code
-and the tests must keep it true.
+For the third rule the host must know which tools change records. Each
+read-only tool says so with an MCP annotation,
+`@mcp.tool(annotations={"readOnlyHint": True})`, and the host treats every
+other tool as record-changing. The hint is a label, not a lock. The tests keep
+it true.
 
 ### The tools own the facts and the rules
 
 Prices, totals and conditions are in Python, not in the prompt.
+`customize_and_add` reads the price from the menu and refuses an unknown item.
+`apply_deal` checks for a pizza, a side and a drink, and the deal is checked
+again after each edit. `confirm_order` needs a cart with items and a saved
+address.
 
-- `customize_and_add` reads the price from the menu. An unknown item ID is refused.
-- `apply_deal` checks that the cart has a pizza, a side and a drink.
-- `set_cart_item_quantity` checks the deal again after each edit.
-- `confirm_order` needs a cart with items and a saved address.
+Be exact about what each rule checks. `confirm_order` checks that an address is
+saved, not that it exists. With the order lock off, nothing checks the
+customer's yes. Only the prompt asks for it, and with the order lock off the host tells `confirm_order`
+that the customer said yes. If an action in your project has a cost, check the
+approval in code.
 
-Be exact about what a rule checks. `confirm_order` checks that an address is
-saved. It does not check that the address exists. Approval is weaker still: the
-[prompt](src/agent_observability/pizza/prompt.py) tells the model to ask the
-customer before it confirms, but no code checks that the customer said yes. If
-an action in your project has a cost, check the approval in code.
-
-### What the host does not control
-
-Go back to the Sushi Pizza. The tools stop an invented item from entering the
-cart, so the second business question (was the price right?) has an answer in
-code. The third question (was what the assistant said true?) has none. The host
-sends the final text of the model to the customer and does not compare it with
-the tool results.
-
-```python
-# The action happened: the host executed browse_menu and gave the model the real menu.
-assert turn.calls == ["browse_menu"]
-# The claim still reached the customer. The host has no check for this.
-assert turn.text == CLAIM
-# The outcome is unchanged: no cart, no order.
-assert not state.sessions
-```
-
-The test uses the real tools and a model that answers from a script. It needs
-no model server and gives the same result each time. Use this method for your
-own host: write a script with a wrong step, then check the records.
-
-A log line that says `browse_menu` succeeded does not prove that the customer
-got the correct menu. To answer the third question you must record the claim
-and the evidence, then compare them. That is the work of the next chapters.
+So the second business question, was the price right, has an answer in code.
+The third, was what the agent said true, has none here. With its checks off,
+the host sends the model's final text to the customer without comparing it
+with the tool results. That is the gap in Figure 1, and the next chapters
+narrow it.
 
 ## 3. Measure: one line for each model request
 
-`make model` starts [rapid-mlx](https://github.com/raullenchai/Rapid-MLX), which
-serves Gemma 4 E4B on your Mac through an OpenAI-compatible API. After each model
-request, the chat prints one line. The line has this shape (the numbers are
-placeholders, not a measurement):
+`make model` starts [rapid-mlx](https://github.com/raullenchai/Rapid-MLX), a
+model server for Apple silicon Macs. It serves Gemma 4 E4B. After each model
+request the chat prints one line of this shape (the numbers are placeholders):
 
 ```text
 llm> context 2,345 tok | TTFT 0.41s | total 2.10s | 38.2 output tok/s (request) | MLX peak 5.31 GB (server)
 ```
 
-One customer message can cause more than one model request, so it can print more
-than one line. Each number has a limit that you must know before you compare it.
+One customer message can take several model requests, so it can print several
+lines. Before you compare a number, know what it does not measure.
 
 | Number | What it is | What it is not |
 |---|---|---|
-| **context** | the prompt tokens that the server counted: the system prompt, the tool definitions and the full conversation, sent again with each request | the size of the last message |
-| **TTFT** | the time from the start of the request to the first output that the chat received; the output can be a tool call | the time until the customer sees an answer |
-| **total** | the time for the full model request | the time for the turn; tool calls are not included |
-| **output tok/s** | the output tokens divided by the total time, with the wait at the start included | the speed of generation alone |
-| **MLX peak** | the largest quantity of GPU memory that the model server has used since it started | the memory of this request or this chat |
+| **context** | the prompt tokens the server counted: system prompt, tool definitions and the whole conversation, sent again with each request | the size of the last message |
+| **TTFT** | time to first token: from the start of the request to the first output, which can be a tool call | the time until the customer sees an answer |
+| **total** | the time for the whole model request | the time for the turn; tool calls are not included |
+| **output tok/s** | output tokens divided by the total time, the wait at the start included | the speed of generation alone |
+| **MLX peak** | the peak GPU memory that the model server reports | the memory of this request |
 
-A missing value shows `n/a`. For example, a hosted model has no MLX value. The
-code is in [llm/metrics.py](src/agent_observability/llm/metrics.py) and
+A missing value shows `n/a`. A hosted model has no MLX value. The code is in
+[llm/metrics.py](src/agent_observability/llm/metrics.py) and
 [llm/memory.py](src/agent_observability/llm/memory.py).
 
-Watch **context** grow turn by turn. Each tool definition and each tool result
-is sent again with each request. This is one reason the app has ten tools and
-not more: each added tool definition is part of the context of every request.
-
-When you compare two runs, write down the conditions: the model and its
-quantization, the rapid-mlx version and its [serving path](deep-dish/gemma-4-e4b/#memory-one-flag-then-a-small-cache), the machine, the prompt, the tool catalog,
-and whether the model was already loaded. The app requests temperature 0.2 and
-at most 1,024 output tokens.
-
-Why the MLX peak of a "4B" model starts above 5 GB, and why `make model` serves
-text only: read [the E4B deep-dish](deep-dish/gemma-4-e4b/).
+Watch **context** grow turn by turn. The host sends every tool definition and
+every tool result again with each request. [The E4B deep-dish](deep-dish/gemma-4-e4b/) explains
+why a "4B" model peaks above 5 GB.
 
 ### Change the model in one place
 
-The host needs one method from a model. This is the full contract, from
+The host needs one method from a model. This is the whole contract, from
 [llm/contracts.py](src/agent_observability/llm/contracts.py):
 
 ```python
@@ -348,77 +353,51 @@ class Model(Protocol):
 ```
 
 A `Reply` holds text and a list of `ToolCall` records. `APIModel` in
-[model.py](src/agent_observability/agent/model.py) implements the method for an
-OpenAI-compatible endpoint. The scripted model in the Sushi Pizza test
-implements it in a few lines. For a different API, write a class with this method.
-
-[models.toml](models.toml) holds two profiles: `local` (Gemma on your Mac) and
-`haiku` (a hosted model). `make server PROFILE=haiku` and `make chat
-PROFILE=haiku` select the hosted one. A different model does not change which
-tools the host runs or what `confirm_order` needs. It can change how well the
-model uses the tools, so run the walkthrough again after a change.
+[model.py](src/agent_observability/agent/model.py) implements it for any
+OpenAI-compatible endpoint. The scripted model in the Sushi Pizza test does it
+in a few lines. [models.toml](models.toml) holds two profiles: `local` (Gemma
+on your Mac) and `haiku` (a hosted Claude model: `make server PROFILE=haiku`,
+then `make chat PROFILE=haiku`). A different model does not change which tools
+the host runs. It can change how well the model uses them, so measure again
+after a change.
 
 ## Keys and the network
 
-A local model needs no key. A hosted model needs one, and an agent with tools
-can send what it reads. [SECURITY.md](SECURITY.md) gives each step:
-
-- The API key stays in the macOS Keychain and has an expiry date. The app does
-  not start after that date.
-- The app sends the key only to an HTTPS host that you put on a list.
-- The server accepts only requests from your own machine.
-- `make verify` scans the locked dependencies for known vulnerabilities.
-
-## What is still broken
-
-We left three faults in the app. Each one is the subject of a later chapter.
-
-- **A claim is not checked.** The host shows the text of the model as it is. The
-  celery swap at the top of this chapter is the result.
-- **An order can be placed without your yes.** The prompt tells the model to show
-  the total and ask before it confirms. No code checks that. In our chats the
-  model sometimes saved the address and confirmed the order in one turn, so the
-  customer never saw the delivery fee. We left it in on purpose: a rule that
-  lives only in the prompt is a request, and this is what a request looks like
-  when it is ignored.
-- **The address is not validated.** The tool saved made-up addresses, a moon base
-  among them.
+A local model needs no key. A hosted one does, and an agent with tools can send
+what it reads. [SECURITY.md](SECURITY.md) gives each step. The key stays in the
+macOS Keychain with an expiry date, and it goes only to HTTPS hosts on your
+list. The server accepts requests only from your machine. `make verify` scans
+the locked dependencies for known vulnerabilities.
 
 ## What Chapter 1 does not claim
 
-- **No figure for model reliability.** The opening shows that the false claim
-  happens, and the Sushi Pizza test shows what the host permits. Neither measures
-  how often a real model says something false.
-- **No trace.** The FAQ record is for the full server and holds only the recent
-  lookups. It cannot connect a document to one answer.
-- **No benchmark.** The `llm>` line describes one request under one set of
-  conditions.
-- **No production order flow.** The prices are fictional and the records are in
-  memory. Nothing is paid or delivered. The address is not validated, the
-  approval is not enforced and there is no login.
-- **No verified Linux recipe.** The Ollama recipe in the README was not run by us.
+- **Not a model ranking.** Figure 1 is one model, one prompt and one customer.
+- **No trace.** The FAQ record holds recent lookups for the whole server. It
+  cannot tie a document to one answer. Chapter 2 builds that record.
+- **Not a production order flow.** Prices are made up, records live in memory,
+  nothing is paid or delivered, and there is no login.
+- **No verified Linux recipe.** We did not run the Ollama recipe in the README.
 
 ## Use this in your project
 
 - Write down your business questions before you add a tool. Keep a tool only if
   a question needs it.
 - Put prices, totals and conditions in tool code. Use the prompt for manners,
-  not for rules.
-- Mark each read-only tool. Let your host refuse a repeated business action in
-  one turn.
-- Keep the session ID in the host. Do not let the model select the customer.
-- Give each customer message a budget of model requests and tool calls.
-- Build one view that reads your business records directly, not through the
-  model.
-- Write one test with a scripted model that says something false. Check which
-  of your records change.
+  not rules.
+- Mark each read-only tool, and let your host refuse a repeated record-changing
+  call in one turn.
+- Keep the session ID in the host. Do not let the model choose the customer.
+- Give each message a budget of model requests and tool calls.
+- Build one view that reads your records directly, not through the model.
+- Write one test with a scripted model that says something false, and check
+  which records change.
+- Count how often a "done" is true: send one task many times and read the
+  records, not the replies.
 - Record the conditions with each measurement.
 
 ## Next: Chapter 2
 
-In this chapter you compared claims, actions and outcomes with your own eyes.
-[Chapter 2](chapter-2.md) records them: each model request, each tool call and
-each change to a record, connected to the customer message that caused it. It
-finds the step where a false answer like the one above went wrong. Later
-chapters turn those records into business events, check the events with code,
-and use a second model as a judge for the claims that code cannot check.
+Here you compared claims, actions and outcomes by eye. [Chapter 2](chapter-2.md)
+records them: each model request, each tool call and each record change, tied
+to the message that caused it. With that record you can find the step where a
+false "done" went wrong.
