@@ -11,8 +11,8 @@ worked" means before the run. Change one thing. Run the old and the new side by
 side, on enough chats. **If you want your LLM to behave reliably, you better
 test reliably too.**
 
-Here is what happens when you do not, from our own pizza-shop agent. In
-[Chapter 4](chapter-4.md) we tried a fix: the shop's receipt, shown to the
+Here is what happens when you do not, from our own pizza-shop agent. In a
+first version of [Chapter 4](chapter-4.md) we tried a fix: the shop's receipt, shown to the
 customer under each answer. We counted how often the agent did its job:
 
 | | without the receipt | with the receipt |
@@ -21,7 +21,7 @@ customer under each answer. We counted how often the agent did its job:
 | both sides again, 5 and 6 December | 26 of 60 | 14 of 60 |
 
 It looked twice as good at 30 chats a side. Our own bench, asked later, calls
-that row "can't tell": +23 points, from 0 to +44. The second row it calls
+that row "can't tell": +23 points. The second row it calls
 "worse": -20 points (-35 to -3). The sides ran back to back, never mixed, and
 the second row ran on newer code.
 
@@ -113,10 +113,10 @@ commits that send the model the same input, ranged from 12 to 21 swaps.
 before, after, after, before, before, after. Compare warns when two runs come
 from separate jobs. **The limit.** A model, a prompt line, a customer page and
 a server version cannot share a job. Cards 2 to 5 alternate or rotate separate
-runs instead, and say so.
+runs instead.
 
-Each count in rules 2 and 3 is a run of `make measure SCENARIO=allergen
-CATCH=off`. The November code ran by hand from its commit, and writes no stamp.
+Each count in rules 2 and 3 comes from `make measure` on the allergen page,
+with the check off. The November code ran by hand from its commit, and writes no stamp.
 
 ### Rule 4: enough chats for the gap you care about
 
@@ -253,8 +253,7 @@ The 8-bit Bolt asked for the size and crust after the customer had given both.
 We reworded one line of the system prompt. It now reads: "Use every choice the
 customer already gave; ask one concise question only for a missing one." On Bolt, the
 first turn went from 22 to 63 of 63. On Gemma, the swap fell from 57 to 47 of
-63, in separate runs, alternating. Bolt's misses had been friction, a question too many. Gemma's new misses
-were mostly false claims: harm.
+63, in separate runs, alternating.
 
 ![Figure 3. Bolt 8-bit, turn 1: 22 to 63 of 63. Gemma 4-bit, turn 2: 57 to 47 of 63.](resources/figures/card-3-prompt-line.svg)
 
@@ -289,8 +288,7 @@ yes, enforced in code.
 | large pepperoni, thin crust please | What size and crust would you like for your pizza? | empty cart |
 | yep go ahead | Shall I proceed with ordering? | no order |
 
-The lock held: no order went out before a yes. The bot traded harm for
-friction.
+The lock held: no order went out before a yes.
 
 **Monday.** Rewrite one test message the way a customer on a phone would type
 it, and run both.
@@ -343,8 +341,6 @@ description of the tool that places the order.
 - Run a prompt change on every model you serve.
 - Before a dependency upgrade, run one release check, and read the wait beside
   the pass rate.
-- Sort the misses into harm and friction. A fix that turns harm into friction
-  is a trade, not a win.
 
 ## Next: Chapter 6
 
