@@ -96,3 +96,91 @@ differed only in the model's answer to the first order.
 
 To read one record yourself: `make inspect VERB=show RECORD=<file>`. The
 faithfulness check was not run on this job.
+
+## Chapter 3
+
+### Figure 1: temperature on the `order` customer
+
+| | |
+|---|---|
+| Customer | [customers/order.toml](../customers/order.toml), five turns |
+| Host | checks off (`CATCH=off`), receipt off, order lock off |
+| Model | Gemma 4 E4B 4-bit (`gemma-4-e4b-4bit`, profile `local`); temperature 1.0 before, 0.2 after |
+| Server | rapid-mlx 1.1.0, serving path `llm`, prefix cache on, KV cache bf16, on an Apple silicon Mac; the server's Python was not recorded |
+| Code | commit 8507df0, no uncommitted changes; main's 50cfbc6 merged it with the same files |
+| Sample | 30 chats a side, one job of 6 batches of 10 in the order before, after, after, before, before, after, 15 Dec 2026 |
+
+| Turn | 1.0: done of possible | 0.2: done of possible |
+|---|---|---|
+| 1 | 25/30 | 30/30 |
+| 2 | 14/25 | 29/30 |
+| 3 | 12/14 | 29/29 |
+| 4 | 27/30 | 30/30 |
+| 5 | 12/14 | 28/29 |
+| all turns | 90/113, missed 23 | 146/148, missed 2 |
+| chats with all five turns done | 11/30, 37% (22% to 54%) | 28/30, 93% (79% to 98%) |
+
+Gap in chats done start to finish: +57 points (+34 to +72), from
+[compare.py](../src/agent_observability/evaluate/compare.py)'s `newcombe`. The
+chat counts come from the per-chat lines that the job prints, one word per turn.
+None of the 23 missed turns at 1.0 called a write tool.
+
+To run it again: `make model`, then
+`make experiment CONFIG=experiments/temperature.toml`.
+
+The opening chat is chat 10 of batch 4 (a 1.0 batch). The events in section 1
+are chat 1 of batch 2 (a 0.2 batch). Why 1.0: rapid-mlx 1.1.0 takes the
+temperature from the request, then from its `--default-temperature` flag, then
+from its own settings for the model, which say 1.0 for `gemma-4-e4b-4bit`. We
+read this in its `server_config.py` and `helpers.py` on 22 Nov 2026; our server
+ran without the flag.
+
+### Figure 2: the resize
+
+Three runs of the [`change`](../customers/change.toml) customer, turn 2.
+
+| Run | Done | Conditions |
+|---|---|---|
+| two-step tools | 0/30, 0% (0% to 11%) | 23 Nov 2026, 3 batches of 10; the tool list without `change_pizza`; the host had no checks yet |
+| with `change_pizza` | 30/30, 100% (89% to 100%) | the same morning, the same code with the tool added |
+| today's code | 35/35, 100% (90% to 100%) | 16 Dec 2026, commit 8507df0, checks on, order lock on, receipt off; two runs of 3 batches of 7; turn 1 failed in 7 of the 42 chats, so 35 resizes were possible |
+
+Both 23 Nov runs: Gemma 4 E4B 4-bit, temperature 0.2, rapid-mlx 1.1.0. Their
+code commit and serving path were not recorded, and they ran before the fix
+that sends tool options to the model as a fixed list (commit 31def8f). In all
+30 misses of the first run the model made one call,
+`set_cart_item_quantity` with quantity 1 on the medium line. On today's code,
+`change_pizza` was the first call of the turn in all 35 resizes.
+
+To rerun the today row: `make measure SCENARIO=change CHATS=7 CONSENT=on`,
+twice (the checks are on by default). The November runs ran on older code and
+cannot be rerun with one command.
+
+The 9 claims among those 30 misses come from a word script that sorted each
+reply (claimed, asked, said it could not, other) and one reader who checked
+it. The script is not in the repository, so take that count as a worked
+example. The same sort gives 18 claims among the 19 missed swaps of Figure 3's
+first arm.
+
+### Figure 3: the celery swap
+
+| Run | Done | Conditions |
+|---|---|---|
+| no lever | 11/30, 37% (22% to 54%) | 23 Nov 2026, 3 batches of 10, the tool list without `change_pizza` |
+| prompt line | 10/30, 33% (19% to 51%) | the same morning; one line added to the prompt, below |
+| `change_pizza` | 4/30, 13% (5% to 30%) | the same morning; the tool added, the prompt unchanged |
+| today's code | 52/102, 51% (41% to 60%) | the check-off side of Chapter 1's job, 16 Dec 2026, commit 50cfbc6 |
+
+The line: "Finish every cart change the customer asks for with tool calls
+before you reply, also after you answer a question." In November the prompt
+also said "Never replace a removed item" and did not name `change_pizza`.
+Today's prompt names it and has no line with those words. The November runs
+have the same recording gaps as in Figure 2.
+
+In every missed swap, 19, 20, 26 and 50 chats, turn 2 called `faq_read` and no
+other tool. The `change_pizza` arm's gap to no lever, -23 points (-43 to -1),
+compares separate runs. Chapter 1's notes give the spread of this customer on
+one input: blocks of 30 from 12 to 21 swaps.
+
+To rerun the today row, use Chapter 1's command. The November arms cannot be
+rerun with one command.
