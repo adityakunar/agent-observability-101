@@ -32,6 +32,12 @@ def test_each_example_page_changes_one_switch(switch):
     assert {k for k in before if before[k] != after[k]} == {switch}
 
 
+def test_the_temperature_page_changes_only_the_temperature():
+    before, after = page(experiment.Path("experiments/temperature.toml"))["sides"]
+    assert (before["temperature"], after["temperature"]) == (1.0, 0.2)
+    assert {k for k in before if before[k] != after[k]} == {"temperature"}
+
+
 @pytest.mark.parametrize(
     ("after", "problem"),
     [
