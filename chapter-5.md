@@ -29,8 +29,10 @@ If you change an agent that customers use, or sign off such a change, this
 chapter is for you. Without a fair test you have two options: freeze, or ship
 on a lucky demo.
 
-One of this chapter's five experiments swaps the model on purpose, to see
-which parts of this series still hold.
+[Chapter 1](chapter-1.md) showed the failure this series is about: a reply
+that says the cart changed, while the record shows no change. Chapters 2 to 4
+recorded each step and built fixes. This chapter asks how to tell whether a fix
+works.
 
 What you take away:
 
@@ -43,7 +45,8 @@ The agent is the demo of [Chapters 1 to 4](README.md): an assistant for a pizza
 shop, on a small local model (Gemma 4 E4B), which changes the cart through
 tools. The **host** is our code around the model: it runs the tools the model
 asks for. A **customer page** is a scripted customer: what they type, and what
-the shop's record must show after each message. A **turn** is one customer message and the work until its answer. The
+the shop's record must show after each message. A tool either **changes the
+record**, such as `change_pizza`, or only **reads**, such as `faq_read`. A **turn** is one customer message and the work until its answer. The
 **bench** is `make measure` (scripted customers, counted), `make experiment`
 (both sides of one change) and `make compare` (two runs side by side). A
 **switch** is one setting of the bench, such as a check on or off. A **job** is
@@ -219,6 +222,10 @@ Bolt wrote its requests to the shop's code into its reply, as plain text. The
 template that turns the chat into the text the model reads was not the cause
 ([deep-dish](deep-dish/what-the-model-reads/)): with Gemma's, 57 of 63 chats did
 the same. The rounding was.
+
+This is card 1's failure from the other side. There, the model never asked for
+the change. Here it asked for tools, but as plain text that nothing ran, so
+the cart stayed empty.
 
 ![Figure 2. Requests written as text: Gemma 4-bit 0 of 63, Bolt 4-bit 61 of 63; second round, check on, Bolt 8-bit 0 of 126, 4-bit 87 of 126.](resources/figures/card-2-request-as-text.svg)
 
