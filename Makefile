@@ -156,7 +156,8 @@ chat:
 	$(UV) run --locked python -m agent_observability.agent.chat $(CATCH) $(RECEIPT) $(CONSENT)
 
 # The newest record in $(RUN_DIR)/records, or RECORD=path. check also needs the model:
-# it sends each recorded request again to compare token counts.
+# it sends each recorded request again to compare token counts. VERB=same RECORD="<run
+# folder> TURN STEP" groups the chats of one run by their request at that step.
 VERB   ?= check
 RECORD ?=
 
