@@ -39,8 +39,6 @@ What you take away:
 
 - **One idea:** a count is worth as much as the test that made it.
 - **Six rules** of a fair test, most with our own mistake.
-- **Five cards** in [experiments/](experiments/): five changes we tested, and how each ran.
-- **One list:** [Use this in your project](#use-this-in-your-project).
 
 The agent is the demo of [Chapters 1 to 4](README.md): an assistant for a pizza
 shop. It runs on a small local model, Gemma 4 E4B, and changes the cart through
@@ -89,17 +87,13 @@ A gap between two runs belongs to everything that differed between them.
 
 **Our miss.** In Chapter 4's first run, the plain agent, with no fix on, did
 the swap above in 6 of 30 chats. The reruns of 5 and 6 December did it in 85 of
-180 (47%). We had two suspects. One was the server's path, text only or
-multimodal, which the November run did not record. The reruns used both: 29
-against 30 of 60, can't tell (+2 points, -16 to +19). That rules out only a
-large effect. The other was a fix to how the tool options are sent
+180 (47%). One suspect was a fix to how the tool options are sent
 ([deep-dish](deep-dish/what-the-model-reads/#the-setting-the-template-dropped)).
 So we ran the November code again in December, in four separate runs ordered
 old, new, new, old. It scored 25 of 60 against 35 of 60 for the new code, +17
-points (-1 to +33), can't tell. The new code differs by more than that fix. Why
-6 of 30 then? A low draw, or the server's state that evening? The November run
-recorded neither its code nor its server, so we cannot know. It stays
-unexplained.
+points (-1 to +33), can't tell. The new code differs by more than that fix.
+The November run recorded neither its code nor its server, so the 6 of 30
+stays unexplained.
 
 **The check.** Now every run carries a stamp: the commit, the model the client
 asked for, the server's version and its Python, and each switch
@@ -120,9 +114,11 @@ from separate jobs. **The limit.** A model, a prompt line, a customer page and
 a server version cannot share a job. Cards 2 to 5 alternate or rotate separate
 runs instead.
 
-Each count in rules 2 and 3 comes from `make measure` on the allergen page,
-with the check off. We ran the November code by hand from its commit, and it
-writes no stamp.
+Each count in rules 2 and 3 is a run of:
+
+```bash
+make measure SCENARIO=allergen CATCH=off
+```
 
 ### Rule 4: enough chats for the gap you care about
 
@@ -146,8 +142,7 @@ let p1 and p2 be the two rates you want to tell apart:
 chats per side ≈ 7.84 × (p1 × (1 − p1) + p2 × (1 − p2)) / (p2 − p1)²
 ```
 
-7.84 is (1.96 + 0.84)², for 95% confidence and an 80% chance of seeing a real
-gap. For 45% against 55%: 7.84 × 0.495 / 0.01 = 388.1, so 389. The bench has it
+The bench has it
 as `chats_needed` in [compare.py](src/agent_observability/evaluate/compare.py):
 
 ```bash
@@ -199,9 +194,7 @@ does not show, the host's check sends it back to the model once.
 misses that began with a false claim -18 (-30 to -5), fewer.*
 
 With the check off, all 52 swaps called `change_pizza`, which changes the
-record. In the other 50 chats the only call was `faq_read`, which only reads,
-and the reply went to the customer as it was. The check, when on, held back a
-false claim in 52 chats, and in 26 of them the model then made the swap.
+record. In the other 50 chats the only call was `faq_read`, which only reads.
 
 | | the reply | the cart after |
 |---|---|---|
@@ -213,8 +206,7 @@ false claim in 52 chats, and in 26 of them the model then made the swap.
 shows. Send a mismatch back once, before the customer reads it.
 
 The check does not fix every chat: with it on, 26 of 102 still ended without
-the swap. In 17 of those, the customer read the shop's note that the cart had
-not changed. [Full card →](experiments/host-check.md)
+the swap. [Full card →](experiments/host-check.md)
 
 ### Card 2: a smaller version is another model
 
@@ -242,9 +234,6 @@ the cart stayed empty.
 |---|---|---|
 | Gemma 4-bit | Your cart has one personal BBQ Chicken with thin crust for 9.99 EUR. Is there anything else I can get for you? | 1 × BBQ Chicken, Personal · Thin crust |
 | Bolt 4-bit | `browse_menu{category:<\|"\|>pizza<\|"\|>}` | empty |
-
-Our own check still helped Gemma: 34 to 52 of 63, +29 points (+12 to +43,
-pooled over three jobs).
 
 **Monday.** Before you test a new model version, send it ten requests that need
 an action. Count how many reach your code as real requests.
@@ -320,8 +309,6 @@ on Python 3.12 was as fast as the old one.
 
 *Figure 5. The slowdown likely follows Python, not the server's version.*
 
-The install now pins its Python, and the stamp records it. We keep 1.1.0.
-
 **Monday.** Before an upgrade, write down every version the server runs on, and
 run one release check:
 
@@ -355,7 +342,4 @@ Those runs are the opening, the 85 of 180 and card 1's first job.
 ## Next: Chapter 6
 
 The bench names each missed turn with a few rules and short word lists. In card
-5 these rules left 20 missed turns unlabelled. 15 of them said "I need to know
-which size and crust you would like", after the customer had said both. That is
-a question with no question mark, and the rules did not read it. Would the
-rules notice if they were wrong? Chapter 6 tests the checks.
+5 these rules left 20 missed turns unlabelled. Would the rules notice if they were wrong? Chapter 6 tests the checks.
