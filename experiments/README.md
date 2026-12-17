@@ -21,7 +21,7 @@ drift falls on both sides.
 
 | Card | The lesson | Verdict |
 |---|---|---|
-| 1 [Check the answer against the record](host-check.md) | A model saying "done" is not proof; check each answer against the shop's record | Better: 13 to 22 of 30 |
+| 1 [Check the answer against the record](host-check.md) | A model saying "done" is not proof; check each answer against the shop's record | Better: 52 to 76 of 102 |
 | 2 [A smaller version is another model](setup-or-model.md) | Check that a shrunk model can ask the shop to act before blaming your code | The 4-bit Bolt wrote its requests as text; our own check lifted Gemma |
 | 3 [One prompt line, two models](prompt-line.md) | A prompt line tuned on one model is a change for every model | Fixed Bolt's first turn; Gemma likely worse, not settled (separate runs) |
 | 4 [Messy customers](messy-customers.md) | Your tests measure the sentences you wrote, not the bot | Wording alone moved the first turn by 29 to 95 points (separate runs) |
