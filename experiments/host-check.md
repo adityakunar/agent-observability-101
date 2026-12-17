@@ -77,9 +77,9 @@ each missed turn by its first wrong step.
 | 1 order the pizza | 102/102 (96-100%) | 102/102 (96-100%) | +0 (-4..+4) | no gap seen |
 | 2 swap for the allergy | 52/102 (41-60%) | 76/102 (65-82%) | +24 (+10..+36) | better |
 
-At 30 chats a side this card read +30 points (+5 to +50) on 6 December, on
-older code, and +7 (-15 to +28) on 15 December. Each was one draw with a wide
-interval. [Chapter 5, rule 4](../chapter-5.md#rule-4-enough-chats-for-the-gap-you-care-about)
+At 30 chats a side this card read +30 points (+5 to +50) on 6 December and
++37 (+12 to +56) on 13 December, both on older code, and +7 (-15 to +28) on
+15 December. Each was one draw with a wide interval. [Chapter 5, rule 4](../chapter-5.md#rule-4-enough-chats-for-the-gap-you-care-about)
 says how many chats a gap needs.
 
 **Rerun.** Start the model (`make up`), then run the experiment page with 34

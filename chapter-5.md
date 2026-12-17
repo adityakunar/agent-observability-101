@@ -103,7 +103,8 @@ that differs, and gives no verdict unless it is exactly one.
 
 Scores move between runs, by chance or by drift. **Our miss.** Two runs of the
 same code, minutes apart on one server, gave 14 and 21 of 30: +23 points (-1 to
-+44), can't tell.
++44), can't tell. On 16 December, eight runs of 30 chats in a row, on two
+commits that send the model the same input, ranged from 12 to 21 swaps.
 
 **The check.** `make experiment` runs both sides in one job, in the order
 before, after, after, before, before, after. Compare warns when two runs come
@@ -117,7 +118,9 @@ CATCH=off`. The November code ran by hand from its commit, and writes no stamp.
 ### Rule 4: enough chats for the gap you care about
 
 **Our miss.** The opening: 30 chats a side looked like a win, and 60 a side
-showed the opposite, -20 points (-35 to -3). **The check.** Compare gives each gap a 95% interval. It
+showed the opposite, -20 points (-35 to -3). At 30 chats a side, card 1's check read +30 (+5 to +50), +37 (+12 to +56) and +7 (-15 to +28) on 6, 13 and 15
+December. At
+102 a side, on 16 December, it reads +24 (+10 to +36), better. **The check.** Compare gives each gap a 95% interval. It
 says "better" or "worse" only when the interval is clear of zero. Otherwise it
 prints `can't tell: about N chats per side`, or "no gap seen" when both sides
 score the same.
