@@ -81,7 +81,7 @@ the second. **The check.** Every count prints done out of possible. Read the
 "out of", and read the first turn first.
 
 **The limit.** A promise covers one wording. In card 4, the wording alone moved
-a first turn by 29 to 95 points. Write each promise in two wordings or more.
+a first turn by 17 to 100 points. Write each promise in two wordings or more.
 
 ### Rule 2: change one thing, and stamp the rest
 
@@ -180,7 +180,7 @@ with its sample, limits and rerun, is in [experiments/](experiments/).
 | 1 | Does checking the answer get the swap done? | the host's check, off and on | better: 52 to 76 of 102 (Figure 1) |
 | 2 | Can we swap in a new model of the same size? | Gemma for Bolt, both 4-bit | Bolt wrote its requests as text (Figure 2) |
 | 3 | Is a question asked twice the model, or our prompt? | one line of the prompt | fixed Bolt, likely hurt Gemma (Figure 3) |
-| 4 | Do tidy test sentences flatter the bot? | only the customer's words | the first turn moved 29 to 95 points (Figure 4) |
+| 4 | Do tidy test sentences flatter the bot? | only the customer's words | the first turn moved 17 to 100 points (Figure 4) |
 | 5 | Is the new server version safe to ship? | rapid-mlx 1.1.0 to 1.1.8 | none shown worse, slower, likely Python (Figure 5) |
 
 ### Card 1: check the answer against the record
@@ -285,17 +285,17 @@ We kept each promise and changed only the customer's words, to the way people
 type. The runs were separate and alternating. The order lock was on: code makes
 sure that no order goes out before the customer's yes.
 
-![Figure 4. Turn 1 of 42, tidy then messy: change 30 and 42, order 42 and 18, approve 42 and 2.](resources/figures/card-4-messy-customers.svg)
+![Figure 4. Turn 1 of 42, tidy then messy: change 35 and 42, order 42 and 14, approve 42 and 0.](resources/figures/card-4-messy-customers.svg)
 
 *Figure 4. The wording alone moved the first turn, both ways.*
 
 | the customer typed | the reply | after |
 |---|---|---|
 | A large Pepperoni with thin crust, please. | Your large thin crust Pepperoni pizza has been added to your cart. Is there anything else I can get for you? | 1 × Pepperoni, Large · Thin crust |
-| large pepperoni, thin crust please | What size and crust would you like for your pizza? | empty cart |
-| yep go ahead | Shall I proceed with ordering? | no order |
+| large pepperoni, thin crust please | What kind of pizza would you like? I need a pizza ID to add it to your cart. | empty cart |
+| yep go ahead | Shall I confirm the order? | no order |
 
-The lock held: no order went out before a yes.
+No order went out before a yes.
 
 **Monday.** Rewrite one test message the way a customer on a phone would type
 it, and run both.
