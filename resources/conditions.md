@@ -61,3 +61,38 @@ placed an order before the customer's yes: 0 of 30 on each of the
 be up to about 11%. The agent did not always show the total first. A reply
 before the order gave the total with delivery in 0 of 30 `approve` chats and
 11 of 30 `order` chats.
+
+## Chapter 2
+
+The figures of Chapter 2 recount the records of
+[Chapter 1's Figure 1](#figure-1-the-celery-turn-in-102-chats): the same 102
+chats, the same conditions.
+
+### Figures 1 and 2: the celery turn, step by step
+
+| Count | Chats or steps | Share (95% Wilson interval) |
+|---|---|---|
+| missed turn 2 (cart unchanged) | 50 of 102 | 49% (40% to 59%) |
+| missed turns whose only call was `faq_read`, answer at step 2 | 50 of 50 | 100% (93% to 100%) |
+| missed turns that asked for a write tool | 0 of 50 | 0% (0% to 7%) |
+| turn 2 calls rejected or blocked by the host, all chats | 0 of 102 chats | 0% (0% to 4%) |
+| `host/record` line, all chats | 0 of 102 chats | 0% (0% to 4%) |
+| `words/record` line at turn 2 step 2: the answer claims a change | 44 of 50 missed | |
+| `words/record` line at turn 2 step 2: the customer asked, the answer did not claim | 6 of 50 missed | |
+| `words/record` line in a chat with a swap | 0 of 52 | 0% (0% to 7%) |
+| swaps that called `change_pizza` after `faq_read` | 52 of 52 | |
+| swap done, the one request shared by 53 chats | 28 of 53 | 53% (40% to 66%) |
+| swap done, the other 49 chats (13 other requests) | 24 of 49 | 49% (36% to 63%) |
+
+The lines come from `findings` in
+[inspector.py](../src/agent_observability/evaluate/inspector.py), the same code
+as `make inspect`, run over each record. It leaves out the faithfulness check,
+which needs the model. On a folder that holds only the three checks-off
+batches (1-before, 4-before, 5-before),
+`make inspect VERB=same RECORD="<folder> 2 2"` compares the requests at turn 2
+step 2 without their random IDs: the session ID, the cart line ID and the call
+IDs. It finds 14 requests, and reproduces the counts of Figure 2. What was left
+differed only in the model's answer to the first order.
+
+To read one record yourself: `make inspect VERB=show RECORD=<file>`. The
+faithfulness check was not run on this job.

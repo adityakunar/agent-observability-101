@@ -2,13 +2,17 @@
 
     python -m agent_observability.evaluate.inspector show [file]    the three layers of each step
     python -m agent_observability.evaluate.inspector check [file]   only the steps to look at
+    python -m agent_observability.evaluate.inspector same FOLDER TURN STEP
+        group the chats in FOLDER by their request at one step, and count the turns that acted
 
 With no file, it reads the newest record in .run/records/.
 """
 
 import asyncio
 import json
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +24,8 @@ from agent_observability.pizza.words import WORDS
 from agent_observability.settings.config import llm_api_key, settings
 
 RECORDS = Path(".run/records")
+# A session or cart line ID: random in each chat, so two requests that differ only here are the same.
+RANDOM_ID = re.compile(r"\b[0-9a-f]{32}\b")
 
 
 def changes(step: Step) -> list[str]:
@@ -94,6 +100,38 @@ def show(steps: list[Step]) -> None:
             print(f"    record  {change}")
 
 
+def same_request(step: Step) -> str:
+    """The request of a step as text, without what is random in each chat: the call IDs
+    that the server picks, and the session and cart line IDs in tool results."""
+    messages = [
+        {k: v for k, v in message.items() if k != "tool_call_id"} for message in step["request"]
+    ]
+    for message in messages:
+        if message.get("tool_calls"):
+            message["tool_calls"] = [
+                {k: v for k, v in c.items() if k != "id"} for c in message["tool_calls"]
+            ]
+    return RANDOM_ID.sub("ID", json.dumps(messages, sort_keys=True, ensure_ascii=False))
+
+
+def same(folder: Path, turn: int, number: int) -> None:
+    """Group the chats of a run by their request at one step, and count in each group the
+    turns that changed the business record. If one request goes both ways, the input at
+    that step does not decide the outcome."""
+    groups: dict[str, Counter[bool]] = {}
+    for path in sorted(folder.rglob("chat*.jsonl")):
+        _, steps = load(path)
+        at = [s for s in steps if s["turn"] == turn and s["step"] == number and s["request"]]
+        if at:
+            acted = bool(by_turn(steps).get(turn))
+            groups.setdefault(same_request(at[0]), Counter())[acted] += 1
+    print(f"turn {turn} step {number}: {len(groups)} different requests, largest first")
+    for count in sorted(groups.values(), key=lambda c: -c.total()):
+        print(
+            f"  {count.total():3} chats  {count[True]:3} changed the record  {count[False]:3} did not"
+        )
+
+
 async def faithful(session: dict[str, Any], steps: list[Step]) -> str:
     """Send each recorded request again and compare the server's token counts.
 
@@ -124,6 +162,11 @@ async def faithful(session: dict[str, Any], steps: list[Step]) -> str:
 
 def main() -> None:
     verb = sys.argv[1] if len(sys.argv) > 1 else "check"
+    if verb == "same":
+        if len(sys.argv) != 5:
+            raise SystemExit(__doc__)
+        same(Path(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]))
+        return
     records = sorted(RECORDS.glob("*.jsonl"))
     if len(sys.argv) > 2:
         path = Path(sys.argv[2])

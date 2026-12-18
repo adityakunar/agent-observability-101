@@ -9,7 +9,7 @@ from fastmcp import Client
 
 from agent_observability.agent.host import Agent
 from agent_observability.agent.model import Reply, ToolCall
-from agent_observability.evaluate.inspector import changes, findings
+from agent_observability.evaluate.inspector import changes, findings, same
 from agent_observability.evaluate.measure import waits
 from agent_observability.observe.record import Recorder, load
 from agent_observability.pizza import server, state
@@ -156,3 +156,32 @@ async def test_a_call_that_changes_nothing_is_found(tmp_path):
     )
     found = findings(session, steps)
     assert any(f.startswith("turn 2 step 1  host/record") for f in found)
+
+
+async def test_the_same_request_is_grouped_across_chats(tmp_path, capsys):
+    """Two chats get the same request at turn 2 step 2; only one of them acts on it."""
+    order = [
+        Reply(tool_calls=[ToolCall("1", "customize_and_add", BBQ)]),
+        Reply("It is in your cart."),
+    ]
+    read = Reply(tool_calls=[ToolCall("2", "faq_read", {"filename": "allergen_info.md"})])
+    messages = ["A personal BBQ Chicken, thin crust.", "Is there celery in it? If so, remove it."]
+    await chat(
+        tmp_path / "chat01.jsonl",
+        [*order, read, Reply("I have removed it.")],
+        messages,
+        catch=False,
+    )
+    setup_function()
+    coke = ToolCall("3", "add_extra", {"item_id": "coke"})
+    await chat(
+        tmp_path / "chat02.jsonl",
+        [*order, read, Reply(tool_calls=[coke]), Reply("Added.")],
+        messages,
+        catch=False,
+    )
+    same(tmp_path, 2, 2)
+    out = capsys.readouterr().out
+    # The session and cart line IDs differ between the chats; the request is still one.
+    assert "1 different requests" in out
+    assert "2 chats    1 changed the record    1 did not" in out
