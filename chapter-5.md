@@ -85,7 +85,7 @@ a first turn by 17 to 100 points. Write each promise in two wordings or more.
 
 A gap between two runs belongs to everything that differed between them.
 
-**Our miss.** In Chapter 4's first run, the plain agent, with no fix on, did
+**Our miss.** In the first run for Chapter 4, the plain agent, with no fix on, did
 the swap above in 6 of 30 chats. The reruns of 5 and 6 December did it in 85 of
 180 (47%). One suspect was a fix to how the tool options are sent
 ([deep-dish](deep-dish/what-the-model-reads/#the-setting-the-template-dropped)).
@@ -160,7 +160,7 @@ To learn about the model and the check together, run every combination, as
 
 ### Rule 6: let the bench set the test, not habit
 
-**Our miss.** Chapter 4 ran 30 chats a side, as Chapter 3 had. **The check.**
+**Our miss.** Chapter 4 first ran 30 chats a side, as Chapter 3 had. **The check.**
 Compare now prints what differs between the sides, warns when they did not
 share a job, and beside a "can't tell" says how many chats would settle it.
 
