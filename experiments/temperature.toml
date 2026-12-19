@@ -1,0 +1,18 @@
+# Figure 1 of Chapter 3: the same customer at the server's temperature and at the profile's.
+# make experiment CONFIG=experiments/temperature.toml (see catch.toml for the format).
+
+question = "Does a lower temperature cut missed turns on the order customer?"
+customers = ["order"]
+chats = 10  # per batch
+
+[expect]  # the job stops before the first chat if the server says otherwise
+serving_path = "llm"
+rapid_mlx = "1.1.0"
+
+[before]  # Chapter 3's agent: the host's checks and the receipt off
+catch = "off"
+receipt = "off"
+temperature = 1.0  # what rapid-mlx 1.1.0 uses for this model when a request sends none
+
+[after]  # exactly one switch changes
+temperature = 0.2

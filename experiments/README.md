@@ -38,7 +38,7 @@ their gaps carry that caveat.
 **What runs by one command.** Cards 1 and 5. The bench has four switches: the
 host's check, the receipt, the order lock and the temperature. An experiment page
 changes one of them in one job ([catch.toml](catch.toml); [consent.toml](consent.toml)
-is the order lock's page). A rapid-mlx upgrade has its own command,
+is the order lock's page, [temperature.toml](temperature.toml) Chapter 3's). A rapid-mlx upgrade has its own command,
 [release-check.sh](release-check.sh) behind `make release-check`. A model, a prompt
 line or a customer's wording is not a switch: cards 2 to 4 say how they ran by hand.
 
