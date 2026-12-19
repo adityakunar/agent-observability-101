@@ -27,9 +27,7 @@ same prompt and does not. Is that the model, or our line?
 **Finding.** On Bolt, the reworded line put the pizza in the cart on turn 1 in 63
 of 63 chats, against 22 of 63: +65 points (+51 to +76). Better. On Gemma,
 turn 1 stayed at 63 of 63, but the swap fell from 57 to 47 of 63: -16 points
-(-29 to -3). Likely worse, not settled (see "Sample and limits"). Bolt's misses had
-been friction, a question too many. Gemma's new misses were mostly false claims,
-most with a warning from the check: harm.
+(-29 to -3). Likely worse, not settled (see "Sample and limits").
 
 ![Figure 3. Two prompt lines on two models, with 95% intervals. Bolt 8-bit, turn 1 order: 22 of 63 as it is, 63 of 63 reworded. Gemma 4-bit, turn 2 swap: 57 of 63 as it is, 47 of 63 reworded.](../resources/figures/card-3-prompt-line.svg)
 
