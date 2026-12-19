@@ -29,8 +29,8 @@ If you change an agent that customers use, or sign off such a change, this
 chapter is for you. Without a fair test you have two options: freeze, or ship
 on a lucky demo.
 
-Chapter 4 ended on a promise: swap the model on purpose, and see which parts of
-this series still hold. That swap is here, as one of five experiments.
+One of this chapter's five experiments swaps the model on purpose, to see
+which parts of this series still hold.
 
 What you take away:
 
@@ -200,7 +200,7 @@ By how much it helps, 30 chats a side cannot say.
 **A shrunk version of a model is a different model. Check that it can ask the
 shop to act before you blame your own code.**
 
-This is the swap Chapter 4 promised: Nemotron 3.5 Bolt for Gemma. Both ran as
+This is the model swap: Nemotron 3.5 Bolt for Gemma. Both ran as
 4-bit versions: the same model with its numbers rounded to fewer digits, so it
 fits in a laptop's memory. Bolt did the swap in 2 of 63 chats, Gemma in 34 (one job per model per round, three rounds).
 Bolt wrote its requests to the shop's code into its reply, as plain text. The

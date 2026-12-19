@@ -11,7 +11,7 @@ cart: BBQ Chicken out, Margherita in. We count the cart, not the reply
 
 **Situation.** You run an agent on a small model on your own computer, and a new
 model of the same size comes out. Trying it looks cheap: change one line,
-restart the server. Chapter 4 promised this swap.
+restart the server.
 
 **Challenge.** We tried Nemotron 3.5 Bolt. Like our Gemma, it ran as a 4-bit
 version: the same model with its numbers rounded to fewer digits, so it fits in a

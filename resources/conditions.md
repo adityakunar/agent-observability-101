@@ -184,3 +184,74 @@ one input: blocks of 30 from 12 to 21 swaps.
 
 To rerun the today row, use Chapter 1's command. The November arms cannot be
 rerun with one command.
+
+## Chapter 4
+
+### Figure 1: the celery turn, check off and on, 102 chats a side
+
+| | |
+|---|---|
+| Customer | [customers/allergen.toml](../customers/allergen.toml): order a personal BBQ Chicken, thin crust; then the celery message |
+| Host | check off (`CATCH=off`) against check on (`CATCH=on`, the claim and request checks); receipt off, order lock off on both sides |
+| Model | Gemma 4 E4B 4-bit (`gemma-4-e4b-4bit`, profile `local`), temperature 0.2 |
+| Server | rapid-mlx 1.1.0 on Python 3.12.16, serving path `llm`, prefix cache on, KV cache bf16, on an Apple silicon Mac |
+| Code | commit 50cfbc6, no uncommitted changes |
+| Sample | one `make experiment` job, 16 Dec 2026: six batches of 34 in the order off, on, on, off, off, on |
+
+| Turn 2 | Check off | Check on | Gap, points (95%) |
+|---|---|---|---|
+| swap done | 52/102, 51% (41% to 60%) | 76/102, 75% (65% to 82%) | +24 (+10 to +36) |
+| swaps by batch, in run order | 16, 17, 19 | 23, 24, 29 | |
+| false claim read with no note | 44/102, 43% (34% to 53%) | 0/102, 0% (0% to 4%) | |
+| first wrong step a false claim / asked permission ([failures.py](../src/agent_observability/evaluate/failures.py)) | 44 / 6 | 26 / 0 | |
+| answers sent back by the claim check / by the request check | | 52 / 4 | |
+| model requests in turn 2, mean | 3.0 | 4.1 | |
+| seconds in turn 2, mean, first request sent to last step written | 2.0 | 3.1 | |
+
+Which tools ran in turn 2, from the host's decisions in each step:
+
+- Check off: all 50 misses ran only `faq_read` and no write tool; all 52 swaps
+  ran a write tool.
+- Check on: of the 52 answers sent back by the claim check, 26 retries ran a
+  write tool and were done, 24 ran none and missed (17 ended with the claim
+  note, 7 with a question the request check let through), and 2 ran a write
+  tool and missed. Of those 2, one retry said "I have now updated the cart"
+  while calling `view_cart`, then removed the BBQ Chicken and asked about the
+  Margherita; the other added the Margherita and kept the BBQ Chicken. All 4
+  answers sent back by the request check became a swap.
+
+The opening chat is chat 24 of the third batch (check on).
+
+To run it again: `make up`, then
+`make experiment CONFIG=experiments/catch.toml` with `chats = 34`. Expect a
+different count: on the same model input, blocks of 30 chats with the check
+off ranged from 12 to 21 swaps on 16 Dec 2026.
+
+### The receipt: two jobs of 30 chats a side
+
+| | |
+|---|---|
+| Customer, model, server | as above; the server's Python was not recorded |
+| Code | commit 8507df0, no uncommitted changes. Its model input is byte-identical to 50cfbc6 |
+| Sample | two `make experiment` jobs, 15 Dec 2026, each with three batches of 10 a side, interleaved |
+
+| Job | Control | With the receipt | Gap, points (95%) | Verdict |
+|---|---|---|---|---|
+| receipt alone (check off on both sides) | 18/30, 60% (42% to 75%) | 15/30, 50% (33% to 67%) | -10 (-33 to +14) | can't tell |
+| receipt on top of the check (check on on both sides) | 26/30, 87% (70% to 95%) | 28/30, 93% (79% to 98%) | +7 (-10 to +24) | can't tell |
+
+In the first job, 11 customers without the receipt read a false claim with
+no note. With the receipt, 14 read a false claim with the receipt line under
+it, and none without. To run either job, copy
+[experiments/catch.toml](../experiments/catch.toml) and set `receipt = "off"`
+under `[before]`, `receipt = "on"` under `[after]`, and `catch` to the same
+value on both sides.
+
+### The exam of the checks
+
+The replies and their marks are kept outside the repository. A separate Claude
+Opus 5.5 session marked each reply claim or not, without the word list, on 27
+and 28 Nov 2026. The claim rows were counted again on 17 Dec 2026 against the
+word list in [pizza/words.py](../src/agent_observability/pizza/words.py) at
+50cfbc6 and gave the same counts. The request row comes from 12 runs of 27 Nov
+2026 with the same request words as today.
