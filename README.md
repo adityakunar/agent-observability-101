@@ -390,5 +390,7 @@ notice if they were wrong? A later chapter uses a second model as a judge for
 what the assistant said.
 
 Each released chapter keeps its own Git tag.
+[resources/history.md](resources/history.md) says what each first version
+said and what changed since.
 
 [MIT licence](LICENSE).
