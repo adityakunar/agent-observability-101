@@ -1,0 +1,111 @@
+# What earlier versions said
+
+The chapters describe the agent as it is now. Each chapter was first published
+under a Git tag, and some of its numbers have changed since. This file keeps,
+per chapter, what the published text said, what replaced it, and how we found
+out. The old numbers are quoted from the tagged text; the new ones come from
+the chapter and [conditions.md](conditions.md).
+
+Most changes share one cause: early runs did not record all of their
+conditions, and ran each side of a comparison separately. Most were replaced
+by reruns on today's code that record their conditions and, where they
+compare, run both sides in one job.
+[Chapter 5](../chapter-5.md) explains why that matters.
+
+## Chapter 1
+
+Published 15 Nov 2026 as
+[article.md at tag `chapter-1`](https://github.com/adityakunar/agent-observability-101/blob/chapter-1/article.md).
+
+- **How often the false claim happens.** The first text gave no number:
+  "Most replies said that the pizza was removed when it was not, and some
+  chats made the swap." A later edit quoted 30 chats from November, counted in Chapter 2:
+  14 false claims, 11 swaps, 5 offers. Those chats ran with nine tools, at a
+  temperature that was not recorded. Now: one job of 102 chats on 16 Dec 2026,
+  with 52 swaps and 44 false claims
+  ([Figure 1](../chapter-1.md#how-often-one-run-of-102-chats)).
+- **The Sushi Pizza test.** The first text said "The cart tools reject the
+  invented item" about the first test, where only `browse_menu` runs. The
+  refusal is the second test in the same file. The chapter now describes the
+  two tests apart.
+
+## Chapter 2
+
+Published 22 Nov 2026 at tag
+[`chapter-2`](https://github.com/adityakunar/agent-observability-101/blob/chapter-2/chapter-2.md).
+
+- **The 30 chats.** The chapter counted 30 chats: 11 swaps, 14 false claims
+  and 5 offers. In 15 of 30 chats the model returned an empty reply and the
+  host asked it again.
+  It said they ran at temperature 0.2. One day later we corrected that: the
+  script wrote the code's default of 0.2 into its conditions file, but the
+  chats most likely sent no temperature. Chapter 3's first run, on the same day with the
+  same file, showed it, and with no value sent the server uses 1.0 for this
+  model. So 1.0 is inferred, not recorded. The chats also ran with nine
+  tools, before `change_pizza`, and their records are not in this repository.
+  The figures now recount the 102 chats of Chapter 1, whose conditions are
+  recorded.
+- **The faithfulness check.** The chapter said 187 of 187 recorded requests
+  matched the server's token count. The figures now use the 102 chats, on
+  which this check was not run, so the chapter no longer gives a number.
+- **The word list.** The list behind `words/record` first missed "I have
+  cancelled the BBQ Chicken pizza" and matched `placed` inside `replaced`.
+  Both were fixed after reading those 30 chats: the list gained `cancelled`
+  and now matches whole words. The rewritten chapter no longer tells this.
+
+## Chapter 3
+
+Published 23 Nov 2026 at tag
+[`chapter-3`](https://github.com/adityakunar/agent-observability-101/blob/chapter-3/chapter-3.md).
+
+- **The opening.** It was a resize that the agent claimed while the cart
+  still held the medium, from before `change_pizza` existed. Today's code made
+  all 35 recorded resizes, so the opening now comes from Figure 1's job.
+- **Temperature.** The chapter counted missed turns in separate November
+  runs: 22 of 125 at 1.0, 3 of 150 at 0.2. Now: one job on 15 Dec 2026 that
+  counts chats done start to finish, 11 of 30 at 1.0 against 28 of 30 at 0.2
+  ([Figure 1](../chapter-3.md#temperature-was-to-blame-for-the-order-customer)).
+  Same direction.
+- **The rule on sides and drinks.** One November test rewrote it: 6 missed turns of 296
+  before, 5 of 298 after, too small to call. That row used another delivery
+  address and batches of 20. Today's prompt keeps the original rule, so the chapter no
+  longer shows the row.
+- **The prompt line on the resize.** 0 of 27 resizes with the line, against 0
+  of 30 without it. The chapter now shows the prompt line on the swap only.
+
+## Chapter 4
+
+Published 1 Dec 2026 at tag
+[`chapter-4`](https://github.com/adityakunar/agent-observability-101/blob/chapter-4/chapter-4.md),
+as "Who reads the receipt first?".
+
+- **The headline.** "Swaps done went from 6 of 30 to 27 of 30", with four
+  separate runs of 30 chats on 30 Nov 2026. Who read the receipt first:
+  nobody 6, the customer 13, the assistant 23, both 27. Now: the check off and on in
+  one job of 102 chats a side, 52 against 76
+  ([Figure 1](../chapter-4.md#2-what-the-check-does-102-chats-a-side)).
+- **The receipt to the customer.** The jump from 6 to 13 was read as a hint.
+  Two jobs of 30 chats a side on 15 Dec 2026 can't tell either way, and the
+  chapter says so.
+- **How we found it.** Reruns on 5 and 6 Dec made the swap with no fix in 85
+  of 180 chats, far above 6 of 30. Four alternating runs of the November code
+  and the new code did not explain the gap, and the November run recorded
+  neither its code nor its server. [Chapter 5](../chapter-5.md) tells this
+  story under rule 2.
+
+## Chapter 5
+
+Published 13 Dec 2026 at tag
+[`chapter-5`](https://github.com/adityakunar/agent-observability-101/blob/chapter-5/chapter-5.md).
+
+- **Card 1, the host's check.** 13 against 22 of 30, +30 points (+5 to +50),
+  called better. Two later jobs of the same size read +37 and +7, so the card
+  now uses one job of 102 chats a side: 52 against 76. The three readings stay
+  in the chapter, in rule 4, as the lesson.
+- **Card 4, messy customers.** The first-turn swing was 29 to 95 points, from
+  a run of 8 Dec 2026 on a commit that is not on main. A rerun on main's code,
+  15 to 16 Dec, holds the direction for all three scripted customers, with a range of 17 to
+  100 points.
+- **The opening.** It said the receipt test was "in Chapter 4". The rewritten
+  Chapter 4 no longer shows that run, so the opening now says "a first version
+  of Chapter 4".

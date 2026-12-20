@@ -3,6 +3,7 @@
 The chapters describe the agent as it is now. This file keeps what a careful
 reader may want to check: the exact conditions of each figure and how to run
 it again.
+What earlier versions of the chapters said is in [history.md](history.md).
 
 ## Chapter 1
 
