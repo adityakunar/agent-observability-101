@@ -1,7 +1,8 @@
 """Build what the pages show from the result files: the figures, and the numbers in sentences.
 
     make pages     redraw the figures and write the numbers again
-    make check     fails when a page shows a number that its result file does not give
+    make check     fails when a page shows a number that its result file does not give,
+                   or when a finding in resources/results/findings.toml no longer holds
 
 A result file, resources/results/<name>.json, holds the counts of one job of make experiment.
 The job saves them as result.json in its folder (experiment.py); copy that file here to

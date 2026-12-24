@@ -1,4 +1,6 @@
-"""The pages show what the result files give."""
+"""The pages show what the result files give, and the findings still hold."""
+
+import tomllib
 
 import pytest
 
@@ -28,3 +30,12 @@ def test_a_new_result_changes_the_numbers_and_no_word(monkeypatch: pytest.Monkey
     old = "in <!--catch:allergen.2.after count-->76 of 102<!--/-->, as before"
     assert pages.filled(old) == "in <!--catch:allergen.2.after count-->71 of 102<!--/-->, as before"
     assert ">71/102<" in pages.bars("chapter-4-check.svg")
+
+
+def test_every_finding_still_holds() -> None:
+    findings = tomllib.loads((pages.RESULTS / "findings.toml").read_text())["finding"]
+    for finding in findings:
+        marked = [p.name for p in pages.built() if f"<!--{finding['rests_on']}" in p.read_text()]
+        assert pages.written(finding["rests_on"], "verdict") == finding["verdict"], (
+            f"{finding['says']!r} no longer holds. Read again: {marked}"
+        )

@@ -1,0 +1,13 @@
+# What the pages conclude from the results, one entry per conclusion. An entry is written
+# before the job that tests it runs, so the job cannot move its own goalposts. make check
+# fails when the result no longer gives the verdict, and names the pages to read again.
+#
+#   rests_on   the count behind it: <result file>:<customer>.<turn>
+#   verdict    what compare says of it: better, worse, or can't tell
+#   reach      how far it has been seen to hold. Wider than this, it is a guess.
+
+[[finding]]
+says = "Checking the reply against the record gets more allergen swaps done."
+rests_on = "catch:allergen.2"
+verdict = "better"
+reach = "one customer message, one model, one job"
