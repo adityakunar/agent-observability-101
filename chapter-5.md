@@ -78,8 +78,9 @@ turns. It had missed the first in 41 of 63 chats, and those chats never reached
 the second. **The check.** Every count prints done out of possible. Read the
 "out of", and read the first turn first.
 
-**The limit.** A promise covers one wording. In card 4, the wording alone moved
-a first turn by 17 to 100 points. Write each promise in two wordings or more.
+**The limit.** A promise covers one wording. In card 4, an add-on worked in
+17 of 18 chats with the word "add" and in 0 of 24 without. Write each promise
+in two wordings or more.
 
 ### Rule 2: change one thing, and stamp the rest
 
@@ -175,7 +176,7 @@ with its sample, limits and rerun, is in [experiments/](experiments/).
 | 1 | Does checking the answer get the swap done? | the host's check, off and on | better: 52 to 76 of 102 (Figure 1) |
 | 2 | Can we swap in a new model of the same size? | Gemma for Bolt, both 4-bit | Bolt wrote its requests as text (Figure 2) |
 | 3 | Is a question asked twice the model, or our prompt? | one line of the prompt | fixed Bolt, likely hurt Gemma (Figure 3) |
-| 4 | Do tidy test sentences flatter the bot? | only the customer's words | the first turn moved 17 to 100 points (Figure 4) |
+| 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without (Figure 4) |
 | 5 | Is the new server version safe to ship? | rapid-mlx 1.1.0 to 1.1.8 | none shown worse, slower, likely Python (Figure 5) |
 
 ### Card 1: check the answer against the record
@@ -270,26 +271,24 @@ and against that, 47 is can't tell. [Full card →](experiments/prompt-line.md)
 
 **Your tests measure the sentences you wrote, not the bot.**
 
-We kept each promise and changed only the customer's words, to the way people
-type. The runs were separate and alternating. The order lock was on: code makes
-sure that no order goes out before the customer's yes.
+We wrote one wish several ways: three first orders in four wordings each, one
+add-on in seven. Each wording ran six times.
 
-![Figure 4. Turn 1 of 42, tidy then messy: change 35 and 42, order 42 and 14, approve 42 and 0.](resources/figures/card-4-messy-customers.svg)
+![Figure 4. One add-on in seven wordings, done of 6: with "add" 6, 6, 5; without 0, 0, 0, 0.](resources/figures/card-4-messy-customers.svg)
 
-*Figure 4. The wording alone moved the first turn, both ways.*
+*Figure 4. One request, seven ways. Only those with "add" got the garlic bread.*
 
 | the customer typed | the reply | after |
 |---|---|---|
-| A large Pepperoni with thin crust, please. | Your large thin crust Pepperoni pizza has been added to your cart. Is there anything else I can get for you? | 1 × Pepperoni, Large · Thin crust |
-| large pepperoni, thin crust please | What kind of pizza would you like? I need a pizza ID to add it to your cart. | empty cart |
-| yep go ahead | Shall I confirm the order? | no order |
+| Add a garlic bread and a Coke. | I have added one Garlic Bread and one Coke to your order. Is there anything else you would like to add or change? | the pizza, 1 × Garlic Bread, 1 × Coke |
+| garlic bread too, and a coke | Do you want to add the Garlic Bread and a Coke? | the pizza only |
 
-No order went out before a yes.
+Messy typing was not the problem: eleven of twelve first orders work, and the
+one that fails is tidy.
 
-**Monday.** Rewrite one test message the way a customer on a phone would type
-it, and run both.
+**Monday.** Write one promise's message three more ways, and run all four.
 
-One model, one messy wording per page, and no run with the lock off. [Full card
+One model, and we wrote every sentence. [Full card
 →](experiments/messy-customers.md)
 
 ### Card 5: an upgrade changes more than its version

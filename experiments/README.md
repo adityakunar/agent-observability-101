@@ -24,7 +24,7 @@ drift falls on both sides.
 | 1 [Check the answer against the record](host-check.md) | A model saying "done" is not proof; check each answer against the shop's record | Better: 52 to 76 of 102 |
 | 2 [A smaller version is another model](setup-or-model.md) | Check that a shrunk model can ask the shop to act before blaming your code | The 4-bit Bolt wrote its requests as text; our own check lifted Gemma |
 | 3 [One prompt line, two models](prompt-line.md) | A prompt line tuned on one model is a change for every model | Fixed Bolt's first turn; Gemma likely worse, not settled (separate runs) |
-| 4 [Messy customers](messy-customers.md) | Your tests measure the sentences you wrote, not the bot | Wording alone moved the first turn by 17 to 100 points (separate runs) |
+| 4 [Messy customers](messy-customers.md) | Your tests measure the sentences you wrote, not the bot | One add-on: 17 of 18 chats with the word "add", 0 of 24 without; 11 of 12 first orders work |
 | 5 [An upgrade changes more than its version](dependency.md) | An upgrade can bring changes the stamp does not see | Keep 1.1.0; the slowdown likely came with Python 3.14 |
 
 **How to read a verdict.** "Better" or "worse" means the gap's interval does not

@@ -119,8 +119,14 @@ Published 13 Dec 2026 at tag
   in the chapter, in rule 4, as the lesson.
 - **Card 4, messy customers.** The first-turn swing was 29 to 95 points, from
   a run of 8 Dec 2026 on a commit that is not on main. A rerun on main's code,
-  15 to 16 Dec, holds the direction for all three scripted customers, with a range of 17 to
-  100 points.
+  15 to 16 Dec, held the direction for all three scripted customers, with a
+  range of 17 to 100 points: on the approve page the first turn was done in 42
+  of 42 tidy chats and 0 of 42 messy ones. Both runs gave each promise one tidy
+  and one messy sentence, so a gap could be the style or that one sentence.
+  On 24 Dec, with the prompt line of the [README](#readme) entry, the messy
+  first turns were done in 12 of 12 chats (order) and 24 of 24 (approve): that
+  gap was the "pizza ID" fault. The card now words one wish several ways, on
+  the code after that fix, and the messy pages are gone.
 - **The opening.** It said the receipt test was "in Chapter 4". The rewritten
   Chapter 4 no longer shows that run, so the opening now says "a first version
   of Chapter 4".

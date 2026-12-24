@@ -79,15 +79,6 @@ def test_the_readme_customer_types_what_the_readme_shows():
     assert f"`{messages[4]}`" in guide  # the address; the yes is in the reader's own words
 
 
-@pytest.mark.parametrize("name", ["order", "change", "approve"])
-def test_a_messy_page_keeps_the_tidy_pages_promises(name):
-    tidy, messy = customer(name), customer(f"messy/{name}")
-    assert [e.says for e in messy] != [e.says for e in tidy]
-    assert [(e.then, e.never, e.cart, e.address, e.total) for e in messy] == [
-        (e.then, e.never, e.cart, e.address, e.total) for e in tidy
-    ]
-
-
 @pytest.mark.parametrize("wish", ["margherita", "bbq", "veggie", "addon"])
 def test_the_wordings_of_one_wish_differ_only_in_the_words(wish):
     # Card 4 compares wordings: a page that promised something else would compare two wishes.
@@ -99,14 +90,14 @@ def test_the_wordings_of_one_wish_differ_only_in_the_words(wish):
     assert len({tuple((e.then, e.never, e.cart) for e in page) for page in pages}) == 1
 
 
-def test_a_messy_run_gets_one_folder(monkeypatch, tmp_path):
+def test_a_run_of_a_page_in_a_folder_gets_one_folder(monkeypatch, tmp_path):
     async def record(folder, *args):
         folder.mkdir(parents=True)
 
     monkeypatch.setattr(measure, "record", record)
     monkeypatch.setattr(measure, "RUNS", tmp_path)
-    folder = measure.run(["messy/order", "1"])
-    assert folder.parent == tmp_path and folder.name.endswith("-messy-order")
+    folder = measure.run(["wording/bbq-plain", "1"])
+    assert folder.parent == tmp_path and folder.name.endswith("-wording-bbq-plain")
 
 
 def test_a_typo_on_a_page_is_refused_not_ignored(tmp_path):
