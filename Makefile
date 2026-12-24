@@ -71,7 +71,7 @@ DESK_URL    := http://localhost:$(MCP_PORT)
 PROBE       := curl --connect-timeout 1 --max-time 2 -sf
 
 .DEFAULT_GOAL := help
-.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure experiment compare release-check promise-check verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
+.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure experiment compare pages release-check promise-check verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
 
 help:
 	@echo "Run: one terminal for each command. Ctrl+C stops it."
@@ -103,6 +103,7 @@ help:
 	@echo "  make experiment CONFIG=experiments/catch.toml   both sides of one change in one job, then compared"
 	@echo "  make experiment RUN=.run/experiments/<job>   compare a saved job again, no model needed"
 	@echo "  make compare BEFORE=<run> AFTER=<run>   two saved runs side by side; several runs a side: join with commas"
+	@echo "  make pages     redraw the figures and write the numbers in the pages again, from resources/results"
 	@echo "  make promise-check OLD=main   four customers on the old code and on yours: did a prompt or tool change break one?"
 	@echo "  make release-check NEW=<version>   every customer page on the pinned rapid-mlx and on NEW, then compared"
 	@echo "Check"
@@ -195,6 +196,11 @@ BEFORE ?=
 AFTER  ?=
 compare:
 	@$(UV) run --locked python -m agent_observability.evaluate.compare $(BEFORE) $(AFTER)
+
+# The figures and the marked numbers in the pages, built from resources/results (pages.py).
+# No model needed. make check fails when a page shows something else.
+pages:
+	@$(UV) run --locked python -m agent_observability.evaluate.pages
 
 # Before a rapid-mlx upgrade: every customer page (or PAGES) on the pin and on NEW, blocks
 # A B B A, then compare per page (experiments/release-check.sh). Needs the model, not the

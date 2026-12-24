@@ -348,7 +348,8 @@ src/agent_observability/
 │   ├── measure.py       scripted chats in batches: done of possible (make measure)
 │   ├── failures.py      how a missed turn failed: six kinds, each with its severity
 │   ├── compare.py       two saved runs side by side: better, worse or can't tell (make compare)
-│   └── experiment.py    one change, both sides interleaved in one job, then compared (make experiment)
+│   ├── experiment.py    one change, both sides interleaved in one job, then compared (make experiment)
+│   └── pages.py         draws the figures and writes the marked numbers from resources/results (make pages)
 ├── pizza/
 │   ├── domain.py        the records: menu items, carts, orders
 │   ├── state.py         carts and orders, in memory
