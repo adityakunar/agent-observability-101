@@ -29,10 +29,14 @@ from agent_observability.agent.host import consent_option
 from agent_observability.evaluate.compare import compare, conditions, count
 from agent_observability.evaluate.measure import (
     CUSTOMERS,
+    Expectation,
     customer,
     customer_of,
     false_claims,
+    open_requests,
+    outcomes,
     record,
+    waits,
 )
 from agent_observability.observe import conditions as stamp
 from agent_observability.observe.record import load
@@ -167,6 +171,44 @@ def report(folder: Path) -> bool:
     return ok
 
 
+Chat = list[dict[str, Any]]  # the steps of one chat
+Scenario = tuple[Expectation, ...]  # what one customer's turns should change
+
+
+def turn_counts(runs: list[Path], chats: list[Chat], scenario: Scenario) -> list[dict[str, Any]]:
+    """Each turn of one side: done of possible, how the misses failed, and what it cost."""
+    turns = []
+    for t, c in enumerate(count(runs, scenario), start=1):
+        turn: dict[str, Any] = {"done": c.done, "possible": c.possible}
+        if c.never:
+            turn["never"] = c.never
+        if c.failed:
+            turn["missed"] = dict(c.failed)
+        # The cost, summed over the side's chats: model requests, and seconds from the
+        # customer's message to the end of the turn.
+        turn["requests"] = sum(s["turn"] == t for chat in chats for s in chat)
+        turn["seconds"] = round(sum(waits(chat).get(t, 0) for chat in chats), 1)
+        turns.append(turn)
+    return turns
+
+
+def side_counts(runs: list[Path], scenario: Scenario) -> dict[str, Any]:
+    """One side of one customer, summed over its batches."""
+    chats = [load(c)[1] for r in runs for c in sorted(r.glob("batch*/chat*.jsonl"))]
+    claims = [sum(c) for c in zip(*map(false_claims, chats), strict=True)] or [0, 0, 0]
+    asks = [sum(c) for c in zip(*map(open_requests, chats), strict=True)] or [0, 0]
+    return {
+        "chats": len(chats),
+        # Chats with every turn done: the customer got all they asked for.
+        "whole": sum(set(outcomes(c, scenario)) == {"done"} for c in chats),
+        "turns": turn_counts(runs, chats, scenario),
+        # False claims in the final answers: sent back, read with a note, read without.
+        "claims": dict(zip(("caught", "warned", "unseen"), claims, strict=True)),
+        # Open requests (asked, not done): sent back, still open at the turn's end.
+        "asks": dict(zip(("caught", "open"), asks, strict=True)),
+    }
+
+
 def result(folder: Path) -> dict[str, Any]:
     """What a job found, as counts only. Intervals and verdicts are worked out from the
     counts where they are shown, so they cannot go stale beside them."""
@@ -178,25 +220,10 @@ def result(folder: Path) -> dict[str, Any]:
         for side in ("before", "after"):
             runs = sorted(r for r in (folder / name).iterdir() if r.name.endswith(side))
             stamps += [conditions(r) for r in runs]
-            chats = [load(c)[1] for r in runs for c in sorted(r.glob("batch*/chat*.jsonl"))]
-            claims = [sum(c) for c in zip(*map(false_claims, chats), strict=True)] or [0, 0, 0]
-            found[name][side] = {
-                "chats": len(chats),
-                "turns": [
-                    {"done": c.done, "possible": c.possible}
-                    | ({"never": c.never} if c.never else {})
-                    | ({"missed": dict(c.failed)} if c.failed else {})
-                    for c in count(runs, customer_of(stamps[-1]))
-                ],
-                # False claims in the final answers: sent back, read with a note, read without.
-                "claims": dict(zip(("caught", "warned", "unseen"), claims, strict=True)),
-            }
+            found[name][side] = side_counts(runs, customer_of(stamps[-1]))
     # What every batch shares. What differs between them is the experiment's one change.
-    found["conditions"] = {
-        k: v
-        for k, v in stamps[0].items()
-        if k not in ("script", "job") and all(s.get(k) == v for s in stamps)
-    }
+    shared = {k: v for k, v in stamps[0].items() if all(s.get(k) == v for s in stamps)}
+    found["conditions"] = {k: v for k, v in shared.items() if k not in ("script", "job")}
     return found
 
 

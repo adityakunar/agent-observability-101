@@ -127,7 +127,7 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
     monkeypatch.setattr(experiment, "check_stamp", no_stamp)
     monkeypatch.setattr(experiment, "record", fake_record)
     job = tmp_path / "job"
-    await run_job(job, page(experiment.Path("experiments/catch.toml")))
+    await run_job(job, page(write(tmp_path, PAGE + '[after]\ncatch = "on"')))
     assert [c[0] for c in calls] == [f"{n}-{side}" for n, side in enumerate(ORDER, start=1)]
     assert [c[1] for c in calls] == ["on" if side == "after" else "off" for side in ORDER]
     assert {c[2] for c in calls} == {1}
@@ -141,10 +141,14 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
         "done": 0,
         "possible": 30,
         "missed": {"unlabelled": 30},
+        "requests": 30,  # one model request a turn in these chats
+        "seconds": 0,  # they carry no clock
     }
-    assert found["allergen"]["after"]["turns"][1] == {"done": 30, "possible": 30}
-    assert found["allergen"]["after"]["chats"] == 30
-    assert found["allergen"]["after"]["claims"] == {"caught": 0, "warned": 0, "unseen": 0}
+    after = found["allergen"]["after"]
+    assert after["turns"][1] == {"done": 30, "possible": 30, "requests": 30, "seconds": 0}
+    assert (after["chats"], after["whole"], found["allergen"]["before"]["whole"]) == (30, 30, 0)
+    assert after["claims"] == {"caught": 0, "warned": 0, "unseen": 0}
+    assert after["asks"] == {"caught": 0, "open": 0}
     assert found["conditions"] == {"scenario": "allergen", "temperature": 0.2}
     assert (found["job"], found["date"]) == ("job", None)
     # A saved job is compared again without the model, and its counts are saved beside it.
