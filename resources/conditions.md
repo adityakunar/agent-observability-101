@@ -1,9 +1,20 @@
 # Conditions behind the chapters
 
-The chapters describe the agent as it is now. This file keeps what a careful
-reader may want to check: the exact conditions of each figure and how to run
-it again.
+This file keeps what a careful reader may want to check: the exact conditions
+of each figure and how to run it again.
 What earlier versions of the chapters said is in [history.md](history.md).
+
+**What has changed since.** On 24 December 2026 the commit "Tell the model to open the
+menu itself" changed one line of the prompt. "Browse before recommending or adding
+items" became "Call browse_menu yourself before recommending or adding items; it gives
+the item IDs. Never ask the customer for an ID". Every count in the chapters, the
+experiment cards and the deep-dishes was recorded before it
+([why it changed](history.md#readme)). "Today's code", here and in history.md, is the
+agent as it was from commit 50cfbc6 (16 Dec 2026) until this change. The celery swap that
+day, with the old and the new line, checks off, two separate runs of 9 chats a side: 11/18 on the old line (39%
+to 80%), 10/18 on the new one (34% to 75%), too few to compare. The runs on the new
+line did not record their commit or the server's Python. To run it again:
+`make measure SCENARIO=allergen CHATS=3 CATCH=off`.
 
 ## Chapter 1
 

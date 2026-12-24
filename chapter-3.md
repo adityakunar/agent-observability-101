@@ -48,8 +48,7 @@ chat. It uses these words:
 - A **job** is one run of many scripted chats, in **batches**, with every
   condition recorded. A job that tests a change has two **sides**, before and
   after.
-- **Today's code** is the agent on main: its prompt, tools and host have not
-  changed since commit 50cfbc6 (16 Dec 2026).
+- **Today's code** is the agent at commit 50cfbc6 (16 Dec 2026).
 
 The **host** is the Python loop between the model and the tools. Its
 **checks**, which compare a reply with the record, come in
