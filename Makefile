@@ -71,7 +71,7 @@ DESK_URL    := http://localhost:$(MCP_PORT)
 PROBE       := curl --connect-timeout 1 --max-time 2 -sf
 
 .DEFAULT_GOAL := help
-.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure experiment compare release-check verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
+.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure experiment compare release-check promise-check verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
 
 help:
 	@echo "Run: one terminal for each command. Ctrl+C stops it."
@@ -102,6 +102,7 @@ help:
 	@echo "Change one thing"
 	@echo "  make experiment CONFIG=experiments/catch.toml   both sides of one change in one job, then compared"
 	@echo "  make compare BEFORE=<run> AFTER=<run>   two saved runs side by side; several runs a side: join with commas"
+	@echo "  make promise-check OLD=main   four customers on the old code and on yours: did a prompt or tool change break one?"
 	@echo "  make release-check NEW=<version>   every customer page on the pinned rapid-mlx and on NEW, then compared"
 	@echo "Check"
 	@echo "  make verify    make check, then make audit"
@@ -202,6 +203,17 @@ release-check:
 	@[ -n "$(NEW)" ] || { echo "usage: make release-check NEW=<rapid-mlx version> [PAGES=\"allergen order\"]" >&2; exit 2; }
 	@RUN_AS="$(RUN_AS)" MLX_HOME="$(MLX_HOME)" PIN="$(RAPID_MLX_VERSION)" PIN_PYTHON="$(RAPID_MLX_PYTHON)" \
 		sh experiments/release-check.sh $(NEW) $(PAGES)
+
+# After a change to the prompt, a tool or the host: four customers (or PAGES) on OLD and on your
+# commit, blocks A B B A, then compare per page; a page that reads worse is played again and
+# must read worse twice to stop the check (experiments/promise-check.sh). Needs the model,
+# not the server. CHATS here is per batch, 2 unless you set it; CONSENT is off unless you set it.
+OLD ?=
+promise-check:
+	@[ -n "$(OLD)" ] || { echo "usage: make promise-check OLD=<commit> [PAGES=\"readme order\"]" >&2; exit 2; }
+	@CHATS=$(if $(filter command line environment,$(origin CHATS)),$(CHATS)) \
+		CONSENT=$(if $(filter command line environment,$(origin CONSENT)),$(CONSENT)) \
+		sh experiments/promise-check.sh $(OLD) $(PAGES)
 
 # make model and make server in the background, with logs and process IDs in $(RUN_DIR).
 # A part that already answers is left as it is. After a wait that was too short,
