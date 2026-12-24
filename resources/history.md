@@ -1,6 +1,6 @@
 # What earlier versions said
 
-The chapters describe the agent as it is now. Each chapter was first published
+Each chapter was first published
 under a Git tag, and some of its numbers have changed since. This file keeps,
 per chapter, what the published text said, what replaced it, and how we found
 out. The old numbers are quoted from the tagged text; the new ones come from
@@ -11,6 +11,21 @@ conditions, and ran each side of a comparison separately. Most were replaced
 by reruns on today's code that record their conditions and, where they
 compare, run both sides in one job.
 [Chapter 5](../chapter-5.md) explains why that matters.
+
+## README
+
+- **The first order.** The [first message](../README.md#follow-a-customers-order) that the
+  README asks a reader to type worked in 3 of 3 chats on 15 Nov 2026 (typed by hand at
+  commit 59fba05; serving path not recorded). On 24 Dec it filled the cart in 0 of 12:
+  the bot asked for a "pizza ID", or for leave to open the menu. We traced it to
+  `change_pizza`, added on 23 Nov. Replaying only the first model request, the model
+  used a tool in 11 of 20 tries before that tool and in 3 of 20 after: -40 points
+  (-62 to -10). The replay scripts are not in this repository, so those 40 tries
+  cannot be run again from it. The prompt said "Browse before recommending or adding
+  items". It now says "Call browse_menu yourself" and "Never ask the customer for an
+  ID", and the order went through in 12 of 12 chats: +100 points (+66 to +100).
+  Those 24 chats are two separate runs a side, alternated; they did not record the
+  server's Python. To run it again: `make measure SCENARIO=readme CHATS=2`.
 
 ## Chapter 1
 

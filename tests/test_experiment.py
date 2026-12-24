@@ -141,4 +141,4 @@ def test_a_page_without_customers_runs_the_tidy_pages_only(tmp_path):
     names = page(
         write(tmp_path, PAGE.replace('customers = ["allergen"]', "") + '[after]\ncatch = "on"')
     )["customers"]
-    assert names == ["allergen", "approve", "change", "order", "total"]
+    assert names == ["allergen", "approve", "change", "order", "readme", "total"]

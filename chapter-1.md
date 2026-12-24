@@ -130,7 +130,7 @@ first. The second has an optional order lock. The third is not tested yet.
 
 The second fault is there to show what a rule in the prompt is: a request. The
 prompt asks the agent to show the total and wait for a yes. With the checks on,
-today's agent placed no order before the yes in our recorded runs, but it often
+the agent placed no order before the yes in our recorded runs, but it often
 skipped the total ([resources/conditions.md](resources/conditions.md#chapter-1)).
 The order lock (`CONSENT=on`) enforces the yes in code. Nothing enforces the
 total.

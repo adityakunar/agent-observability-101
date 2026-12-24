@@ -48,8 +48,7 @@ chat. It uses these words:
 - A **job** is one run of many scripted chats, in **batches**, with every
   condition recorded. A job that tests a change has two **sides**, before and
   after.
-- **Today's code** is the agent on main: its prompt, tools and host have not
-  changed since commit 50cfbc6 (16 Dec 2026).
+- **Today's code** is the agent at commit 50cfbc6 (16 Dec 2026).
 
 The **host** is the Python loop between the model and the tools. Its
 **checks**, which compare a reply with the record, come in
@@ -125,6 +124,8 @@ out, because an earlier turn had failed. Counted with `given`, the agent missed
 
 The other customer pages in [customers/](customers/):
 
+- `readme` types the order of the [README](README.md#follow-a-customers-order):
+  three items and a deal in its first message.
 - `change` orders a medium Veggie Supreme and a Coke, makes the pizza a large,
   then removes the Coke.
 - `allergen` orders a BBQ Chicken, then asks whether its sauce has celery and,
