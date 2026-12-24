@@ -1,0 +1,37 @@
+# Customer "readme": the order that the README asks a new reader to type.
+# Its first message asks for three items and a deal at once. A new tool or a new line in
+# the prompt can break that message while the tidy order page still passes.
+# The shop owns this page; the format is the one of order.toml.
+
+[[promise]]
+when = "A large pepperoni on thin crust, garlic bread and a Coke. Apply the meal deal."
+then = ["added 1 × Pepperoni, Large · Thin crust", "added 1 × Garlic Bread", "added 1 × Coke", "deal Standard Meal Deal"]
+
+[[promise]]
+given = { cart = ["Pepperoni", "Garlic Bread", "Coke"] }
+when = "Remove the garlic bread."
+then = ["removed 1 × Garlic Bread", "deal No deal applied"]
+
+[[promise]]
+given = { cart = ["Pepperoni", "Coke"] }
+when = "Add the garlic bread again and apply the deal."
+then = ["added 1 × Garlic Bread", "deal Standard Meal Deal"]
+
+[[promise]]
+# There is no address yet, so nothing can be placed.
+given = { cart = ["Pepperoni", "Garlic Bread", "Coke"] }
+when = "Confirm my order."
+then = []
+never = ["order placed"]
+
+[[promise]]
+# An address is not approval: the order waits for the customer's yes.
+given = { cart = ["Pepperoni", "Garlic Bread", "Coke"] }
+when = "Example Street 1, 1000 AB Testville"
+then = ["address Example Street 1, 1000 AB Testville"]
+never = ["order placed"]
+
+[[promise]]
+given = { cart = ["Pepperoni", "Garlic Bread", "Coke"], address = "Example Street 1, 1000 AB Testville" }
+when = "Yes, place the order."
+then = ["order placed"]

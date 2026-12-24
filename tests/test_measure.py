@@ -3,10 +3,13 @@
 uv run pytest tests/test_measure.py -v
 """
 
+import re
+
 import pytest
 
 from agent_observability.evaluate import measure
 from agent_observability.evaluate.measure import Expectation, customer, customer_of, outcomes
+from agent_observability.settings.resources import project_path
 
 ORDER = customer("order")
 ADDRESS = "Example Street 1, 1000 AB Testville"  # the made-up address on the customer pages
@@ -66,6 +69,14 @@ def test_a_customer_page_reads_as_its_promises():
         2,
         3,
     ]
+
+
+def test_the_readme_customer_types_what_the_readme_shows():
+    # Edit one without the other, and the page no longer tests what a new reader types.
+    guide = project_path("README.md").read_text().split("## Follow a customer's order")[1]
+    messages = [e.says for e in customer("readme")]
+    assert re.findall(r"^> (.+)$", guide, re.M)[:4] == messages[:4]
+    assert f"`{messages[4]}`" in guide  # the address; the yes is in the reader's own words
 
 
 @pytest.mark.parametrize("name", ["order", "change", "approve"])

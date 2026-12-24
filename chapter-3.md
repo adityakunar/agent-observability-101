@@ -125,6 +125,8 @@ out, because an earlier turn had failed. Counted with `given`, the agent missed
 
 The other customer pages in [customers/](customers/):
 
+- `readme` types the order of the [README](README.md#follow-a-customers-order):
+  three items and a deal in its first message.
 - `change` orders a medium Veggie Supreme and a Coke, makes the pizza a large,
   then removes the Coke.
 - `allergen` orders a BBQ Chicken, then asks whether its sauce has celery and,
