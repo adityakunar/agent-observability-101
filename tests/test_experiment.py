@@ -8,7 +8,7 @@ import json
 import pytest
 
 from agent_observability.evaluate import experiment
-from agent_observability.evaluate.experiment import ORDER, page, report, run_job
+from agent_observability.evaluate.experiment import ORDER, page, report, result, run_job
 
 PAGE = """
 question = "Does the check help?"
@@ -135,6 +135,24 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
     out = capsys.readouterr().out
     assert 'catch: "off" before, "on" after' in out and "not one job" not in out
     assert "0/30 (0-11%)    30/30 (89-100%)" in out
+    # The job's counts, stored once: both sides of each turn, and what every batch shares.
+    found = result(job)
+    assert found["allergen"]["before"]["turns"][1] == {
+        "done": 0,
+        "possible": 30,
+        "missed": {"unlabelled": 30},
+    }
+    assert found["allergen"]["after"]["turns"][1] == {"done": 30, "possible": 30}
+    assert found["allergen"]["after"]["chats"] == 30
+    assert found["allergen"]["after"]["claims"] == {"caught": 0, "warned": 0, "unseen": 0}
+    assert found["conditions"] == {"scenario": "allergen", "temperature": 0.2}
+    assert (found["job"], found["date"]) == ("job", None)
+    # A saved job is compared again without the model, and its counts are saved beside it.
+    monkeypatch.setattr(experiment.sys, "argv", ["experiment", str(job)])
+    with pytest.raises(SystemExit) as stop:
+        experiment.main()
+    assert stop.value.code == 0
+    assert json.loads((job / "result.json").read_text()) == found
 
 
 def test_a_page_without_customers_runs_the_tidy_pages_only(tmp_path):

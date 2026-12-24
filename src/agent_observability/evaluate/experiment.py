@@ -1,19 +1,23 @@
 """Run one experiment: the same customers before and after one change, in one job.
 
     make experiment CONFIG=experiments/<name>.toml
+    make experiment RUN=.run/experiments/<job>     compare a saved job again, no model needed
 
 An experiment page names a question, the customers to run (all pages by default), the
 switches of the BEFORE side, and the one switch that the AFTER side changes. For each
 customer the job runs 3 batches a side, in the order before, after, after, before, before,
 after: a model that drifts during the job then drifts on both sides alike. Each batch is a
 make measure run with the job's id and its side in conditions.json; compare.py then sets
-the two sides of each customer side by side.
+the two sides of each customer side by side. The job's counts are saved as result.json in its
+folder: the one place a count is stored, from which pages.py builds figures and numbers.
 
 Before the first chat the job checks the server against the page's [expect] and stops on
 code with uncommitted changes: a count that cannot say what produced it cannot be compared.
 """
 
 import asyncio
+import json
+import re
 import sys
 import tomllib
 from datetime import datetime
@@ -22,9 +26,16 @@ from typing import Any
 
 from agent_observability.agent.catch import host_options
 from agent_observability.agent.host import consent_option
-from agent_observability.evaluate.compare import compare
-from agent_observability.evaluate.measure import CUSTOMERS, customer, record
+from agent_observability.evaluate.compare import compare, conditions, count
+from agent_observability.evaluate.measure import (
+    CUSTOMERS,
+    customer,
+    customer_of,
+    false_claims,
+    record,
+)
 from agent_observability.observe import conditions as stamp
+from agent_observability.observe.record import load
 from agent_observability.pizza.words import CHECKS
 from agent_observability.settings.config import llm_api_key, settings
 
@@ -156,15 +167,54 @@ def report(folder: Path) -> bool:
     return ok
 
 
+def result(folder: Path) -> dict[str, Any]:
+    """What a job found, as counts only. Intervals and verdicts are worked out from the
+    counts where they are shown, so they cannot go stale beside them."""
+    day = re.match(r"(\d{4})(\d\d)(\d\d)-", folder.name)
+    found: dict[str, Any] = {"job": folder.name, "date": "-".join(day.groups()) if day else None}
+    stamps: list[dict[str, Any]] = []
+    for name in sorted(p.name for p in folder.iterdir() if p.is_dir()):
+        found[name] = {}
+        for side in ("before", "after"):
+            runs = sorted(r for r in (folder / name).iterdir() if r.name.endswith(side))
+            stamps += [conditions(r) for r in runs]
+            chats = [load(c)[1] for r in runs for c in sorted(r.glob("batch*/chat*.jsonl"))]
+            claims = [sum(c) for c in zip(*map(false_claims, chats), strict=True)] or [0, 0, 0]
+            found[name][side] = {
+                "chats": len(chats),
+                "turns": [
+                    {"done": c.done, "possible": c.possible}
+                    | ({"never": c.never} if c.never else {})
+                    | ({"missed": dict(c.failed)} if c.failed else {})
+                    for c in count(runs, customer_of(stamps[-1]))
+                ],
+                # False claims in the final answers: sent back, read with a note, read without.
+                "claims": dict(zip(("caught", "warned", "unseen"), claims, strict=True)),
+            }
+    # What every batch shares. What differs between them is the experiment's one change.
+    found["conditions"] = {
+        k: v
+        for k, v in stamps[0].items()
+        if k not in ("script", "job") and all(s.get(k) == v for s in stamps)
+    }
+    return found
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     path = Path(sys.argv[1])
-    experiment = page(path)
-    folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{path.stem}"
-    print(f"{experiment['question']}\njob: {folder}")
-    asyncio.run(run_job(folder, experiment))
-    sys.exit(0 if report(folder) else 1)
+    if path.is_dir():  # a saved job
+        folder = path
+    else:
+        experiment = page(path)
+        folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{path.stem}"
+        print(f"{experiment['question']}\njob: {folder}")
+        asyncio.run(run_job(folder, experiment))
+    ok = report(folder)
+    (folder / "result.json").write_text(json.dumps(result(folder), indent=1) + "\n")
+    print(f"\ncounts saved: {folder / 'result.json'}")
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":
