@@ -99,15 +99,21 @@ all in one job. After each chat we read the cart.
 | **Metric** | Swap done: after the celery message, the cart holds the Margherita and not the BBQ Chicken. False claim read: the customer read an answer that reports a change, the cart did not change, and no note came with it. A script that never touches the cart and says so scores 0% swaps and 0 false claims. The best possible agent scores 100% swaps and 0 false claims. |
 | **Sample** | Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature 0.2. 102 chats a side in six batches of 34, off and on interleaved, one job, 16 Dec 2026. Conditions and rerun: [resources/conditions.md](resources/conditions.md#chapter-4). |
 
-![Figure 1. Swap done: check off 52 of 102, check on 76 of 102. False claim read with no note: check off 44 of 102, check on 0 of 102. Each with a 95% interval.](resources/figures/chapter-4-check.svg)
+![Figure 1. Two pairs of bars, check off against check on: swap done, and false claim read with no note. Each with a 95% interval. The paragraph below gives the counts.](resources/figures/chapter-4-check.svg)
 
 *Figure 1. The same message, 102 times a side. Each black line is a 95%
 interval.*
 
-With the check off, the agent made the swap in 52 of 102 chats, 51% (41% to
-60%), and the customer read a false claim in 44. With the check on, it made the
-swap in 76 of 102, 75% (65% to 82%), and no customer read a false claim without
-a note. The gain is 24 points, with a 95% interval of 10 to 36 points. Every
+With the check off, the agent made the swap in
+<!--catch:allergen.2.before count-->52 of 102<!--/--> chats,
+<!--catch:allergen.2.before rate-->51% (41% to 60%)<!--/-->, and the customer
+read a false claim in <!--catch:allergen.before.unseen done-->44<!--/-->. With
+the check on, it made the swap in
+<!--catch:allergen.2.after count-->76 of 102<!--/-->,
+<!--catch:allergen.2.after rate-->75% (65% to 82%)<!--/-->, and
+<!--catch:allergen.after.unseen done-->0<!--/--> customers read a false claim
+without a note. The gain is <!--catch:allergen.2 gap-->24<!--/--> points, with a
+95% interval of <!--catch:allergen.2 range-->10 to 36<!--/--> points. Every
 batch with the check on did better than every batch with it off.
 
 **Where the misses come from.** With the check off, all 50 missed chats ran
