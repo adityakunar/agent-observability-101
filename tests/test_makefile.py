@@ -184,6 +184,106 @@ def test_the_release_check_runs_a_b_b_a_and_fails_when_one_page_does(
     assert "-- B2, seconds per turn\n   1  median" in result.stdout
 
 
+PROMISE_CHECK = MAKEFILE.parent / "experiments" / "promise-check.sh"
+
+
+def _repository(folder: Path) -> None:
+    """A repository whose commit holds one page; the model's Python and the runs are ignored."""
+    (folder / "customers").mkdir()
+    (folder / "customers" / "order.toml").touch()
+    (folder / ".gitignore").write_text(".run/\n")
+    (folder / ".run").mkdir()
+    (folder / ".run" / "model-python").write_text("3.12.16 9000\n")
+    _git(folder, "init", "--quiet")
+    _commit(folder)
+
+
+def _git(folder: Path, *args: str) -> str:
+    # No global settings: a hook or a signature of this user must not run here.
+    env = {"PATH": os.environ["PATH"], "GIT_CONFIG_GLOBAL": os.devnull}
+    who = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+    return subprocess.run(
+        ["git", *who, *args], cwd=folder, env=env, capture_output=True, text=True, check=True
+    ).stdout
+
+
+def _commit(folder: Path) -> None:
+    _git(folder, "add", ".")
+    _git(folder, "commit", "--quiet", "-m", "one")
+
+
+def _promise_check(folder: Path, bin: Path, fail: str) -> subprocess.CompletedProcess[str]:
+    bin.mkdir()
+    # make -C <folder>: the run lands in the folder of the code that played it.
+    (bin / "make").write_text(
+        f"""#!/bin/sh
+echo "$*" >> {bin}/calls.log
+case "$*" in
+    *"measure SCENARIO="*) mkdir -p "$3/.run/measure/$(date +%s)-$$" ;;
+    *compare*) case "$*" in *"{fail}"*) exit 1 ;; esac ;;
+esac
+"""
+    )
+    (bin / "make").chmod(493)
+    return subprocess.run(
+        ["sh", str(PROMISE_CHECK), "HEAD~1", "order", "readme"],
+        cwd=folder,
+        env={"PATH": f"{bin}:{os.environ['PATH']}", "GIT_CONFIG_GLOBAL": os.devnull},
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+
+@pytest.mark.parametrize(
+    ("fail", "blocks", "plays"),
+    [
+        ("nothing", False, 4),
+        ("B1a-order", False, 8),  # worse in round 1 only: played again, then passed
+        ("-order", True, 8),  # worse in both rounds
+    ],
+)
+def test_the_promise_check_stops_on_a_page_that_reads_worse_twice(
+    tmp_path: Path, fail: str, blocks: bool, plays: int
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _repository(repo)
+    (repo / "customers" / "readme.toml").touch()  # new since OLD: nothing to compare
+    _commit(repo)
+    result = _promise_check(repo, tmp_path / "bin", fail)
+    assert result.returncode == blocks, result.stderr
+    assert "readme is new" in result.stdout
+    calls = (tmp_path / "bin" / "calls.log").read_text().splitlines()
+    played = [c.split()[2] for c in calls if "measure SCENARIO=order" in c]
+    assert [Path(folder).name for folder in played] == ["old", "repo", "repo", "old"] * (plays // 4)
+    assert not any("readme" in c for c in calls)
+    assert _git(repo, "worktree", "list").count("\n") == 1  # the old checkout is gone
+
+
+def test_the_promise_check_refuses_code_that_no_commit_holds(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _repository(repo)
+    (repo / "customers" / "readme.toml").touch()
+    _commit(repo)
+    (repo / "customers" / "order.toml").write_text("changed")
+    result = _promise_check(repo, tmp_path / "bin", "nothing")
+    assert result.returncode == 2 and "commit your changes first" in result.stderr
+    assert not (tmp_path / "bin" / "calls.log").exists()
+
+
+def test_the_promise_check_refuses_to_compare_a_commit_with_itself(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _repository(repo)
+    (tmp_path / "bin").mkdir()
+    result = subprocess.run(
+        ["sh", str(PROMISE_CHECK), "HEAD"], cwd=repo, capture_output=True, text=True, timeout=30
+    )
+    assert result.returncode == 2 and "nothing to compare" in result.stderr
+
+
 def test_the_release_check_needs_a_version(tmp_path: Path) -> None:
     (tmp_path / "Makefile").write_text(MAKEFILE.read_text())
     result = subprocess.run(["make", "release-check"], cwd=tmp_path, capture_output=True, text=True)
