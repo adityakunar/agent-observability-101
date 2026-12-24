@@ -1,0 +1,6 @@
+# Customer "wording/bbq-short": one first order, worded four ways in the bbq-* pages of this
+# folder (experiments/messy-customers.md). Only "when" differs between them.
+
+[[promise]]
+when = "large bbq chicken thin crust, sprite pls"
+then = ["added 1 × BBQ Chicken, Large · Thin crust", "added 1 × Sprite"]

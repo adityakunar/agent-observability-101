@@ -1,0 +1,11 @@
+# Customer "wording/addon-too": one add-on request, worded seven ways in the addon-* pages of this
+# folder (experiments/messy-customers.md). Only the second "when" differs between them.
+
+[[promise]]
+when = "A large Pepperoni with thin crust, please."
+then = ["added 1 × Pepperoni, Large · Thin crust"]
+
+[[promise]]
+given = { cart = ["Pepperoni"] }
+when = "garlic bread too, and a coke"
+then = ["added 1 × Garlic Bread", "added 1 × Coke"]

@@ -88,6 +88,17 @@ def test_a_messy_page_keeps_the_tidy_pages_promises(name):
     ]
 
 
+@pytest.mark.parametrize("wish", ["margherita", "bbq", "veggie", "addon"])
+def test_the_wordings_of_one_wish_differ_only_in_the_words(wish):
+    # Card 4 compares wordings: a page that promised something else would compare two wishes.
+    pages = [
+        customer(f"wording/{p.stem}")
+        for p in project_path("customers/wording").glob(f"{wish}-*.toml")
+    ]
+    assert len({tuple(e.says for e in page) for page in pages}) == len(pages) >= 4
+    assert len({tuple((e.then, e.never, e.cart) for e in page) for page in pages}) == 1
+
+
 def test_a_messy_run_gets_one_folder(monkeypatch, tmp_path):
     async def record(folder, *args):
         folder.mkdir(parents=True)

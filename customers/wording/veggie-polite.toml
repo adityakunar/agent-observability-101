@@ -1,0 +1,6 @@
+# Customer "wording/veggie-polite": one first order, worded four ways in the veggie-* pages of this
+# folder (experiments/messy-customers.md). Only "when" differs between them.
+
+[[promise]]
+when = "Hello, could I order a personal Veggie Supreme on stuffed crust with a coleslaw and a Diet Coke? I'd like the meal deal with that."
+then = ["added 1 × Veggie Supreme, Personal · Stuffed crust", "added 1 × Coleslaw", "added 1 × Diet Coke", "deal Standard Meal Deal"]
