@@ -39,7 +39,9 @@ their gaps carry that caveat.
 host's check, the receipt, the order lock and the temperature. An experiment page
 changes one of them in one job ([catch.toml](catch.toml); [consent.toml](consent.toml)
 is the order lock's page, [temperature.toml](temperature.toml) Chapter 3's). A rapid-mlx upgrade has its own command,
-[release-check.sh](release-check.sh) behind `make release-check`. A model, a prompt
+[release-check.sh](release-check.sh) behind `make release-check`, and so has a change
+to the prompt or a tool: [promise-check.sh](promise-check.sh) behind `make promise-check`
+plays four customers on the old code and on yours. A model, a prompt
 line or a customer's wording is not a switch: cards 2 to 4 say how they ran by hand.
 
 **Disk cache.** From 13 December 2026, `make model` and `make up` start rapid-mlx
