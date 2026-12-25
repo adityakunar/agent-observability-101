@@ -1,8 +1,10 @@
 # Deep-dish: the new tool that broke an old order
 
-You add a tool to your agent. It fixes the fault you built it for, the counts go up, and you merge it. A month later someone types the first example in your README, and the agent asks a question that no customer can answer.
+You add a tool to your agent. It fixes the fault you built it for, the counts go up, and you merge it. A month later someone types the first example in your README, and the agent asks a question no customer can answer.
 
-We did this to the pizza-ordering agent of this series. While we wrote five chapters on recording, measuring, checking and fairly testing an agent, the first order in our own README was broken. What those chapters built could show the fault. Nothing stopped us.
+We did this to the pizza-ordering agent of this series. While we wrote five chapters on measuring and testing an agent, the first order in our own README was broken. What those chapters built could show the fault. Nothing stopped us.
+
+**The core of it: a new tool changes every request, also the ones that never use it. Test what already worked, and when you undo a tool, undo every word about it.**
 
 This page gives you:
 
@@ -13,58 +15,54 @@ This page gives you:
 
 > A large pepperoni on thin crust, garlic bread and a Coke. Apply the meal deal.
 
-The item IDs are in the menu, so the agent must call `browse_menu` before it can add anything. We count one thing: does the model's **first reply** call a tool? The record of [Chapter 2](../../chapter-2.md) keeps every request as sent. On 24 December we sent each version's first request to one server in turn: a **replay**.
+The item IDs are in the menu, so the agent must call `browse_menu` before it can add anything. We count one thing: does the model's **first reply** call a tool? The record of [Chapter 2](../../chapter-2.md) keeps every request as sent. In December we sent each version's first request to the model 80 times, over four fresh starts of its server: a **replay**.
 
 ## 1. A new tool changes every request
 
-On 23 November we fixed a real fault from [Chapter 3](../../chapter-3.md#the-tool-shape-was-to-blame-for-the-resize): a customer who asked for a larger pizza never got one, 0 of 30. One new tool, `change_pizza`, took that to 30 of 30. We measured the fault we were fixing. We did not measure a first order.
+On 23 November we fixed a real fault from [Chapter 3](../../chapter-3.md#the-tool-shape-was-to-blame-for-the-resize): a customer who asked for a larger pizza never got one, 0 of 30. One new tool, `change_pizza`, took that to 30 of 30. We measured that fault, not a first order.
 
-![Figure 1. First replies that call a tool, of 20: the 15 November version 11, with change_pizza 3, then 2, 1 and 1 after three later changes.](../../resources/figures/deep-dish-first-order.svg)
+![Figure 1. First replies that call a tool, of 80: the 15 November version 46, with change_pizza 9, then 9, 2 and 0 after three later changes.](../../resources/figures/deep-dish-first-order.svg)
 
-*Figure 1. One new tool took the first order from 11 of 20 to 3 of 20, 40
-points lower (10 to 62). One replay job; each row keeps the changes above it.*
+*Figure 1. One new tool took the first order from <!--first-order:t0m0p0c0 count-->46 of 80<!--/--> to
+<!--first-order:t1m0p0c0 count-->9 of 80<!--/-->, 46 points lower (32 to 58). One replay job; each row keeps the
+changes above it.*
 
-The first two rows differ only by the new tool. A model does not look up a tool when it needs one: it [reads the whole tool list](../what-the-model-reads/) before every reply. So a new tool changes the input of every request, including those that worked. Some replies asked:
+The first two rows differ only by the new tool. A model does not look tools up: it [reads the whole tool list](../what-the-model-reads/) before every reply. So a new tool changes the input of every request, including those that worked. Some replies asked:
 
 > I need to add the pizza first. What is the pizza ID for pepperoni?
 
-No customer knows an ID. On the version of 24 December, before the fix, 59 of 60 replays failed, and 57 of those replies ask for one.
+No customer knows an ID. On the version of 24 December, before the fix, <!--first-order:t1m1p1c1 missed-->80<!--/--> of <!--first-order:t1m1p1c1 of-->80<!--/--> replays failed, and <!--first-order:december-asks-id done-->76<!--/--> of those replies ask for one.
 
-**Test a change on what it should fix, and on what already works.** We made the same mistake again during the repair. Explaining in the tool text where the ID comes from took an order that worked from 20 of 20 to 2 of 20. This time we saw it, because that order was in the test.
+**Test a change on what it should fix, and on what already works.** We made the same mistake during the repair. Explaining in the tool text where the ID comes from took an order that worked from <!--first-order:heldout-none count-->80 of 80<!--/--> to <!--first-order:heldout-tools count-->6 of 80<!--/-->. This time we tested that order.
 
 ## 2. Your README is a promise
 
-On 15 November we followed the README as a new user, in three fresh chats. All three placed the order. Replayed on 24 December, that day's first request gets a tool call in 34 of 60 first replies.
+On 15 November we followed the README as a new user, in three fresh chats. All three placed the order. Replayed in December, that request gets a tool call in <!--first-order:t0m0p0c0 count-->46 of 80<!--/--> first replies.
 
 Our automatic new-user check passed the pull request that added the tool, because it fails only when a command crashes. On 13 December a fresh run through the README failed. We put it on a list and kept no record. On 24 December the first message failed in 20 of 20 chats.
 
-**Write the first example as a customer page, and check the cart, not the exit code.** Ours is now `make measure SCENARIO=readme`. On top of it we built a check that plays the page on old and new code, 12 chats a side, and blocks when a promise reads worse twice. On a rebuild of the 23 November change, the first message worked in 11 of 12 chats without the tool and 1 of 12 with it, then in 10 of 12 against 3 of 12. It blocked. It is `make promise-check`, and it runs by hand: our CI has no model.
+**Write the first example as a customer page, and check the cart, not the exit code.** Ours is `make measure SCENARIO=readme`. On top, a check plays the page on old and new code, 12 chats a side, and blocks when a promise reads worse twice. On a rebuild of the 23 November change, the first message worked in 11 of 12 chats without the tool and 1 of 12 with it, then in 10 of 12 against 3 of 12. With the order lock off, it blocked. `make promise-check` runs by hand: our CI has no model.
 
-## 3. When undoing one change shows nothing, undo combinations
+## 3. When you undo a change, undo all of it
 
-We first blamed the README: too much in one message. But the same words had worked in November. Then we followed Chapter 3, "change one lever at a time", and undid one suspect at a time on that version:
+Following Chapter 3, "change one lever at a time", we took the four changes since November out one by one. None repaired the order: <!--first-order:t0m1p1c1 done-->1<!--/--> to <!--first-order:t1m0p1c1 count-->9 of 80<!--/-->. So the new tool looked innocent.
 
-| Undone on the 24 December version | First reply calls a tool |
+It was not. The request held it twice: its entry in the tool list, and a prompt line that names it, added four days later. We had removed only the entry.
+
+| Request | First reply calls a tool |
 | --- | --- |
-| nothing | 1 of 20 |
-| the new tool, `change_pizza` | 0 of 20 |
-| the 2 December change, which lists the allowed values of tool settings | 2 of 20 |
-| the 27 November prompt edit | 1 of 20 |
+| 15 November, before the tool | <!--first-order-undo:november count-->46 of 80<!--/--> |
+| 24 December, as it was | <!--first-order-undo:december count-->3 of 80<!--/--> |
+| 24 December, without the tool's entry | <!--first-order-undo:tool-entry-out count-->1 of 80<!--/--> |
+| 24 December, without the entry and without the words that name it | <!--first-order-undo:tool-and-words-out count-->40 of 80<!--/--> |
 
-Combinations found it, 40 replies each:
+This is a second job, on one server start, sent after we counted the first. The full undo repairs the order: 46 points above December (34 to 57), 7.5 below November (22 lower to 8 higher).
 
-|  | 2 December change to the menu tool: in | 2 December change to the menu tool: undone |
-| --- | --- | --- |
-| **`change_pizza` in** | 2 of 40 | 1 of 40 |
-| **`change_pizza` undone** | 3 of 40 | **24 of 40** |
+Leftover words can lie quiet. On the November request, that prompt line alone did no harm: <!--first-order:t0m0p1c0 count-->74 of 80<!--/-->. Then a change of 2 December showed the model the allowed values of tool settings, which [the chat template had dropped](../what-the-model-reads/#the-setting-the-template-dropped). With both in, the order fell to <!--first-order:t0m1p1c0 count-->6 of 80<!--/-->. With the tool's name taken out of the line, it was <!--first-order:noname-values count-->65 of 80<!--/-->.
 
-Causes can hide each other. Two changes each keep the order broken, so undoing either one shows nothing. These requests are one saved request edited by hand, not in the repository: edit the tool list in a record's first request and replay it.
+**After an undo, search the whole request for the tool's name. It must be gone.**
 
-Did the 2 December change break it alone? No. That change to the menu tool, alone on the November version, does no harm: 34 of 40, against 23 of 40 without it. So `change_pizza` broke the order, and the later change now keeps it broken.
-
-That cause is shown for one prompt: that of a plain `make chat`, which every replay and README chat here used. Chapter 5's order lock (`CONSENT=on`) takes two approval lines out of the prompt. With it on, a rebuild of the 23 November change reads as can't tell: 8 of 12 without `change_pizza`, 7 of 12 with it, not in one job. The first run of our new check played that prompt, and stayed silent. The fault itself shows on both prompts.
-
-Why the model reacts this way, we do not know. We know which texts move it, not the reason.
+With Chapter 5's order lock on (`CONSENT=on`), which shortens the prompt, adding the tool took the order from <!--first-order:lock-on-without count-->60 of 80<!--/--> to <!--first-order:lock-on-with count-->47 of 80<!--/-->: 16 points lower (2 to 30). This shows what breaks the order, not why.
 
 ## 4. Search your records for the symptom before you call it new
 
@@ -87,7 +85,7 @@ after   Call browse_menu yourself before recommending or adding items; it gives 
         Never ask the customer for an ID, and never invent menu facts or prices.
 ```
 
-In whole chats, the README order was placed in 17 of 17 with the new line, and in 0 of 17 without. But a prompt line is a request to the model, not a guarantee, and the next tool can undo it. We tried twelve first orders it was not tuned on. Nine worked without it and it repaired two. One stayed at 4 of 12: "A large BBQ Chicken with thin crust and a Sprite, please." With the order lock on, that sentence read worse with the line: 1 of 12 against 6 of 12. And the resize page's opening order failed in 3 of 12 chats with the line, against 0 of 12 without. We cannot tell whether the line did that.
+In whole chats, the README order was placed in 17 of 17 with the new line, and in 0 of 17 without. But a prompt line is a request, not a guarantee. We tried twelve other first orders. Nine worked in 12 of 12 chats either way. It repaired two: 2 to 10 of 12, and 0 to 12. And it hurt one: "A large BBQ Chicken with thin crust and a Sprite, please." With the order lock on, that worked in 91 of 144 chats without the line and 40 with it, 35 points lower (24 to 45). With the lock off we can't tell: 62 and 56 of 144 (15 lower to 7 higher). A gap that small needs some 2,000 chats a side to settle.
 
 ## Run it yourself
 
@@ -98,14 +96,14 @@ git worktree add ../before chapter-2   # nine tools
 git worktree add ../after chapter-3    # the same, plus change_pizza
 ```
 
-Do one copy at a time, because both use one port. Run `make server` and, in another terminal, `make chat`. Type the README order, then `/quit`, and stop the server. Then replay the first request of both records:
+One copy at a time: both use one port. Run `make server` and, in another terminal, `make chat`. Type the README order, then `/quit`, and stop the server. Then replay the first request of both records:
 
 ```sh
 uv run --no-project python deep-dish/first-order/replay.py \
   ../before/.run/records/<chat>.jsonl ../after/.run/records/<chat>.jsonl --times 20
 ```
 
-We got 13 of 20 before and 1 of 20 after; Figure 1's job gave 11 and 3. For your own agent, save the messages and the tool list of one first request per version, in the same format.
+We got 13 of 20 before and 1 of 20 after. For your own agent, save the messages and the tool list of one first request per version, in the same format.
 
 ## Take these home
 
@@ -113,15 +111,15 @@ We got 13 of 20 before and 1 of 20 after; Figure 1's job gave 11 and 3. For your
   already work, not only the one you fixed.
 - **Make your first example a test, and check the result.** An exit code says
   the chat ran, not that the order is in the cart.
-- **When undoing one change shows nothing, undo two.** Two causes can each keep
-  a fault alive.
+- **When you undo a tool, undo every word about it.** Search the request for its
+  name before you call it innocent.
 - **Search your records for the symptom first.** Ours was quoted on our own
   page.
 - **Call a prompt line a stopgap.** It asks the model and guarantees nothing, so
   keep the test that would catch it failing.
 
-Every count here comes from one small model on one laptop. The replays show a
-mechanism, not a rate for your agent. Every run's conditions:
+Every count comes from one small model on one laptop: a mechanism, not a rate
+for your agent. Conditions:
 [conditions.md](../../resources/conditions.md#deep-dish-the-new-tool-that-broke-an-old-order).
 
 The stopgap leaves weak spots we can name and no order to fix them in. Which

@@ -76,3 +76,14 @@ bars = [
     ["false claim, check off", "missed: said done first", "catch:allergen.2.false-claim.before", "red"],
     ["false claim, check on", "missed: said done first", "catch:allergen.2.false-claim.after", "red"],
 ]
+
+[deep-dish-first-order]
+title = "First replies that call a tool, of {n} (95% interval)"
+again = "deep-dish/first-order/replay.py, on the saved first request of each version"
+bars = [
+    ["15 November version", "nine tools", "first-order:t0m0p0c0", "green"],
+    ["+ change_pizza", "23 November, the new tool", "first-order:t1m0p0c0", "red"],
+    ["+ prompt edit", "27 November", "first-order:t1m0p1c0", "red"],
+    ["+ allowed values listed", "2 December", "first-order:t1m1p1c0", "red"],
+    ["+ confirm_order text", "7 December, as on 24 December", "first-order:t1m1p1c1", "red"],
+]
