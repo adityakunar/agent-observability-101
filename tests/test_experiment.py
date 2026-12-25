@@ -151,6 +151,7 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
     assert after["asks"] == {"caught": 0, "open": 0}
     assert found["conditions"] == {"scenario": "allergen", "temperature": 0.2}
     assert (found["job"], found["date"]) == ("job", None)
+    assert found["texts"] is None  # these chats recorded no prompt and no tools
     # A saved job is compared again without the model, and its counts are saved beside it.
     monkeypatch.setattr(experiment.sys, "argv", ["experiment", str(job)])
     with pytest.raises(SystemExit) as stop:

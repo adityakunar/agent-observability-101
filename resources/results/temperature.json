@@ -129,5 +129,18 @@
   "kv_cache_dtype": "bf16",
   "commit": "e43a8e5208837c5d70e35f1c1d49f467ef05e089",
   "uncommitted_changes": false
+ },
+ "texts": {
+  "prompt": "add3109e",
+  "browse_menu": "0b5e2038",
+  "customize_and_add": "227340bb",
+  "add_extra": "946e366b",
+  "change_pizza": "0e1716aa",
+  "apply_deal": "ddd8bc6a",
+  "view_cart": "25ef6799",
+  "set_cart_item_quantity": "b2bcf2c3",
+  "set_delivery_address": "29d30903",
+  "confirm_order": "d94f9d26",
+  "faq_read": "4abd4c31"
  }
 }

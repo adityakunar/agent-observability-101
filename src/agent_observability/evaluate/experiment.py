@@ -26,7 +26,8 @@ from typing import Any
 
 from agent_observability.agent.catch import host_options
 from agent_observability.agent.host import consent_option
-from agent_observability.evaluate.compare import compare, conditions, count
+from agent_observability.evaluate import texts
+from agent_observability.evaluate.compare import chats_of, compare, conditions, count
 from agent_observability.evaluate.measure import (
     CUSTOMERS,
     Expectation,
@@ -224,6 +225,8 @@ def result(folder: Path) -> dict[str, Any]:
     # What every batch shares. What differs between them is the experiment's one change.
     shared = {k: v for k, v in stamps[0].items() if all(s.get(k) == v for s in stamps)}
     found["conditions"] = {k: v for k, v in shared.items() if k not in ("script", "job")}
+    # Which prompt and tools the model read (texts.py), so a later change shows on the pages.
+    found["texts"] = texts.recorded(chats_of(sorted(folder.glob("*/*/"))))
     return found
 
 
