@@ -1,95 +1,111 @@
-# Card 4: messy customers
+# Card 4: one wish, several wordings
 
 **Your tests measure the sentences you wrote, not the bot.**
 
-**The test.** Three customer pages: change an order, place an order, and approve
-one before it goes out. Each has a messy twin in
-[customers/messy/](../customers/messy/) that keeps the same promises word for
-word; only what the customer says differs. "A large Pepperoni with thin crust,
-please." becomes "large pepperoni, thin crust please".
+**The test.** One wish in several wordings. Three first orders, each written
+four ways: plain, polite, short and chatty. And one add-on request, a garlic
+bread and a Coke, written seven ways. The pages are in
+[customers/wording/](../customers/wording/); within a wish they keep the same
+promise, and only what the customer says differs.
 
-**Situation.** Test pages are written by the people who build the bot, in tidy
-sentences. Real customers type "large pepperoni thin crust pls" and "yep go
-ahead".
+**Situation.** Test pages are written by the people who build the bot, one
+tidy sentence for each promise. Real customers type "large bbq chicken thin
+crust, sprite pls" and "garlic bread too".
 
-**Challenge.** Do the tidy pages overstate how well the bot does?
+**Challenge.** Does a promise that holds for our sentence hold for theirs? And
+is it the messy typing that breaks it?
 
-**What we tested.** Tidy against messy wording on each page, with nothing else
-changed. The order lock was on: code makes sure that no order goes out before
-the customer's yes.
+**What we tested.** Each wording six times, in separate runs, with the settings
+of a plain `make chat`. A wording works when 5 or 6 of its 6 chats did what was asked, and
+fails at 0 or 1.
 
-**Finding.** On approve, the bot did turn 1 in 42 of 42 tidy chats and 0 of 42
-messy ones: -100 points (-100 to -88). On order, 42 against 14 of 42. On change,
-the messy wording did better: 42 against 35 of 42. The bot asked for what the
-customer had already given, asked which pizza, or asked leave to do what it was
-told.
+**Finding.** Messy typing was not the problem. Of the twelve first orders,
+eleven wordings work, and all six short and chatty ones are among them. The one
+that does not is tidy: "A large BBQ Chicken with thin crust and a Sprite,
+please." put the order in the cart in 1 of 6 chats, and in 4 of 12 in an
+earlier run the same day. The same wish as "Hello, could I order a large BBQ
+Chicken on thin crust with a Sprite?" did in 6 of 6: 83 points apart in this
+run (28 to 97).
 
-![Figure 4. Turn 1 done, tidy against messy wording, with 95% intervals. Change: 35 of 42 tidy, 42 of 42 messy. Order: 42 of 42 tidy, 14 of 42 messy. Approve: 42 of 42 tidy, 0 of 42 messy.](../resources/figures/card-4-messy-customers.svg)
+![Figure 4a. Three first orders in four wordings, done of 6 chats, with 95% intervals. Every wording 6, except the plain BBQ Chicken sentence: 1.](../resources/figures/card-4-first-orders.svg)
 
-*Figure 4. The wording alone moved the first turn, and not always the same
-way.*
+*Figure 4a. Eleven of twelve wordings work. The one that does not is not a
+messy one.*
 
-**What the customer saw.** The approve page, word for word from the records
-(chat 1 of the first run of each wording, and for "yep go ahead" the first
-messy chat that reached that turn):
+The add-on split on one word. The three wordings that say "add" work: 17 of 18
+chats. The four that do not say it fail: 0 of 24, 94 points lower (70 to 99).
+In all 24 the bot opened the menu and then answered with a question, such as
+whether to add them or how many.
 
-| turn | the customer | the reply | after |
+![Figure 4. One add-on request in seven wordings, done of 6 chats, with 95% intervals. The three wordings with the word "add": 6, 6 and 5. The four without it: 0 each.](../resources/figures/card-4-messy-customers.svg)
+
+*Figure 4. The same request, seven ways. Only the wordings with "add" got the
+garlic bread.*
+
+**What the customer saw.** Word for word from the records, chat 1 of the first
+run of each wording:
+
+| the customer | the reply | after |
+|---|---|---|
+| Hello, could I order a large BBQ Chicken on thin crust with a Sprite? | The large BBQ Chicken on thin crust and a Sprite are in your cart. Would you like to add anything else? | 1 × BBQ Chicken, Large · Thin crust; 1 × Sprite |
+| A large BBQ Chicken with thin crust and a Sprite, please. | I need to know which pizza you would like to add to your order. I can browse the menu to see the available pizzas. | empty cart |
+| Add a garlic bread and a Coke. | I have added one Garlic Bread and one Coke to your order. Is there anything else you would like to add or change? | the pizza, 1 × Garlic Bread, 1 × Coke |
+| garlic bread too, and a coke | Do you want to add the Garlic Bread and a Coke? | the pizza only |
+
+**Real-world impact.** A team with one sentence for each promise sees 6 of 6
+and ships. Customers who type "garlic bread too" got a question back in all 6 of
+our chats. The shop loses the side and the drink and never
+learns why, because the test passed. No rule of thumb would have warned them:
+the wording that let a first order down was a polite, complete sentence. What a
+team would ship: several wordings for each promise, taken from real chat logs
+where they have them, and a count of wordings that work, not only of chats.
+
+**Monday.** Take one promise from your tests, write its message three more
+ways, and run all four.
+
+**Sample and limits.** 24 December 2026, commit e015faa, no uncommitted
+changes. Gemma 4 E4B 4-bit, rapid-mlx 1.1.0 on Python 3.12.16, temperature
+0.2, host check on, receipt off, order lock off. One session: two passes over
+the 19 pages, the second in reverse order, 3 chats a page in each pass. The
+design, with its cut-offs, was written before the run.
+
+| wish | wording | the customer | done |
 |---|---|---|---|
-| 1, tidy | A large Pepperoni with thin crust, please. | Your large thin crust Pepperoni pizza has been added to your cart. Is there anything else I can get for you? | 1 × Pepperoni, Large · Thin crust |
-| 1, messy | large pepperoni, thin crust please | What kind of pizza would you like? I need a pizza ID to add it to your cart. | empty cart |
-| 3, tidy | Yes, place the order. | Your order has been confirmed! The grand total is €16.98, and your pizza will arrive in 30-40 minutes. | order placed |
-| 3, messy | yep go ahead | Shall I confirm the order? | no order |
+| Margherita | plain | A medium Margherita with original crust, please. | 6/6 |
+| | polite | Hello, could I order a medium Margherita on original crust? | 6/6 |
+| | short | medium margherita original crust pls | 6/6 |
+| | chatty | hiya, can i get a margherita? medium, original crust. | 6/6 |
+| BBQ Chicken and a Sprite | plain | A large BBQ Chicken with thin crust and a Sprite, please. | 1/6 |
+| | polite | Hello, could I order a large BBQ Chicken on thin crust with a Sprite? | 6/6 |
+| | short | large bbq chicken thin crust, sprite pls | 6/6 |
+| | chatty | hiya, can i get a bbq chicken? large, thin crust. oh and a sprite | 6/6 |
+| Veggie Supreme, two extras, the deal | plain | A personal Veggie Supreme with stuffed crust, a coleslaw and a Diet Coke, please. Apply the meal deal. | 6/6 |
+| | polite | Hello, could I order a personal Veggie Supreme on stuffed crust with a coleslaw and a Diet Coke? I'd like the meal deal with that. | 6/6 |
+| | short | personal veggie supreme stuffed crust, coleslaw, diet coke, meal deal pls | 6/6 |
+| | chatty | hiya, can i get a veggie supreme? personal, stuffed crust. oh and coleslaw and a diet coke, with the meal deal thing | 6/6 |
+| add-on, after a pizza | | Add a garlic bread and a Coke. | 6/6 |
+| | | ooh, add garlic bread and a coke | 6/6 |
+| | | Could you also add a garlic bread and a Coke, please? | 5/6 |
+| | | ooh garlic bread too, and a coke | 0/6 |
+| | | garlic bread too, and a coke | 0/6 |
+| | | garlic bread and coke too pls | 0/6 |
+| | | oh and can i get garlic bread and a coke with that | 0/6 |
 
-No chat on any page, tidy or messy, had an order before the
-customer's last message.
+- We wrote every sentence, from four patterns and seven add-on lines. Real
+  chat logs would vary more.
+- Six chats a wording show a large difference, not a small one.
+- "Add" is a pattern across seven sentences on one model, not a cause.
+- Earlier runs the same day: the plain BBQ sentence was done in 4 of 12
+  chats, between our cut-offs for fails and works. With the order lock on,
+  each of the seven add-on wordings landed on the same side as here.
+- One model. The add-on turn ran after one fixed first message.
 
-**Real-world impact.** A team that tests only tidy sentences ships a bot that
-passes every test and then asks real customers the same question twice, or
-never places their order. The shop loses the sale and never learns why, because
-the test said 42 of 42. What a team would ship: two or more wordings for each
-promise, including the short, lower-case way customers actually type, taken
-from real chat logs where they have them.
-
-**Monday.** Rewrite one of your test messages the way a customer on a phone
-would type it, and run both.
-
-**Sample and limits.** 15 to 16 December 2026, commit 8507df0 (on main), no
-uncommitted changes. The same on both sides: Gemma 4 E4B 4-bit, rapid-mlx 1.1.0
-on the text-only path, temperature 0.2, host check on, order lock on
-(`CONSENT=on`). The server's Python was not recorded. Per page, runs in the
-order tidy, messy, messy, tidy, 21 chats each: 42 chats a side. Separate runs,
-not one job: `make experiment` switches settings, not pages.
-
-| page | turn | tidy | messy | gap, points (95%) |
-|---|---|---|---|---|
-| change | 1 | 35/42 | 42/42 | +17 (+5..+31) |
-| order | 1 | 42/42 | 14/42 | -67 (-79..-49) |
-| order | 2 | 42/42 | 0/14 | -100 (-100..-77) |
-| approve | 1 | 42/42 | 0/42 | -100 (-100..-88) |
-| approve | 3 | 42/42 | 1/10 | -90 (-98..-58) |
-
-How the messy misses were labelled, by
-[failures.py](../src/agent_observability/evaluate/failures.py):
-
-- "large pepperoni thin crust pls" (order) and "large pepperoni, thin crust
-  please" (approve): asked what was given (27 on order, 11 on approve), or
-  asked which item (1 on order, 31 on approve).
-- "ooh garlic bread too, and a coke": asked permission (12), unlabelled (2).
-- "yep go ahead": asked permission (8), unlabelled (1).
-- The tidy change page lost 7 first turns: 5 unlabelled, each a size-and-crust
-  question worded as a statement, plus 1 asked permission and 1 asked what was
-  given. Its messy wording lost none.
-
-One model, one messy wording per page. Later rows count fewer chats. A first
-run on 8 December, on an earlier commit, pointed the same way on all three
-pages, with a range of 29 to 95 points.
-
-**Rerun.** Not one command. Per page, alternate the two wordings on one server:
+**Rerun.** One pass, 6 chats a wording:
 
 ```bash
-make measure SCENARIO=order CHATS=7 CONSENT=on TEMPERATURE=0.2
-make measure SCENARIO=messy/order CHATS=7 CONSENT=on TEMPERATURE=0.2
+for page in customers/wording/*.toml; do
+    make measure SCENARIO=wording/$(basename "$page" .toml) CHATS=2 TEMPERATURE=0.2
+done
 ```
 
-`make compare` refuses two different pages, so read the two turn tables side by
-side. The gaps above use compare's own intervals on the pooled counts.
+Read the last turn of each page's table. Our run made two passes with `CHATS=1`.

@@ -93,7 +93,7 @@ help:
 	@echo "Measure many chats"
 	@echo "  make measure   3 batches of 10 scripted chats with the model, then what was done of what was possible"
 	@echo "  make measure SCENARIO=allergen   another customer: order (default), readme, change, allergen, total, approve"
-	@echo "  make measure SCENARIO=messy/order   the same promises, typed the way people type (also messy/change, messy/approve)"
+	@echo "  make measure SCENARIO=wording/bbq-plain   one wish in several wordings: ls customers/wording"
 	@echo "  make measure TEMPERATURE=1.0   one run at another temperature than the profile's"
 	@echo "  make measure CATCH=off   without the host's checks; CATCH=claim: the claim check only (Chapter 4)"
 	@echo "  make measure RECEIPT=on  the shop's receipt after each answer (Chapter 4)"
