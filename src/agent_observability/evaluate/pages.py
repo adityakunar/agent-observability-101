@@ -179,7 +179,8 @@ def bars(name: str) -> str:
 
 def built() -> dict[Path, str]:
     """Every file this script owns a part of, with the content the results give it today."""
-    pages = [*PROJECT_ROOT.glob("*.md"), *PROJECT_ROOT.glob("*/*.md")]
+    found = ("*.md", "*/*.md", "deep-dish/*/*.md")
+    pages = [page for pattern in found for page in PROJECT_ROOT.glob(pattern)]
     out = {FIGURES / f"{name}.svg": bars(name) for name in figures()}
     return out | {p: filled(t) for p in pages if "<!--/-->" in (t := p.read_text())}
 
