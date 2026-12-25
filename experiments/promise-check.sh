@@ -34,6 +34,7 @@ trap 'git worktree remove --force "$out/old"' EXIT
 trap 'exit 130' INT TERM
 mkdir -p "$out/old/.run"
 cp .run/model-python "$out/old/.run/"
+[ ! -f .run/model-weights ] || cp .run/model-weights "$out/old/.run/"
 
 both=
 for page in $pages; do

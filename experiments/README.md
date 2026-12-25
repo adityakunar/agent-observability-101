@@ -15,7 +15,9 @@ want them, the sample, its limits and the command to run it again.
 Each result has its 95% interval, the range the true rate likely falls in. A
 *customer page* is a scripted customer: what they type, and what the shop's
 record must show after each message (a *promise*). The *stamp* is what each run
-records about itself: model, server, code, Python. *A B B A* is the run order
+records about itself: model, server, code, Python. Since 25 December 2026 it also
+holds the exact model files (their Hugging Face revision) and when the server
+started; a run from before that says "not recorded". *A B B A* is the run order
 when the sides cannot share one job. The old side runs first and last, so a slow
 drift falls on both sides.
 

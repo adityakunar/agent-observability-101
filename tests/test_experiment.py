@@ -97,6 +97,7 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
         # The record a run leaves: its conditions, and a chat that did the swap or did not.
         folder.mkdir(parents=True)
         conditions = {"scenario": name, "catch": catch, "temperature": temperature, **job}
+        conditions["server_started"] = "2026-12-25T20:26:43+01:00"
         (folder / "conditions.json").write_text(json.dumps(conditions))
         (folder / "batch1").mkdir()
         cart = ["1 × Margherita, Personal · Thin crust"] if catch == "on" else []
@@ -149,7 +150,11 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
     assert (after["chats"], after["whole"], found["allergen"]["before"]["whole"]) == (30, 30, 0)
     assert after["claims"] == {"caught": 0, "warned": 0, "unseen": 0}
     assert after["asks"] == {"caught": 0, "open": 0}
-    assert found["conditions"] == {"scenario": "allergen", "temperature": 0.2}
+    assert found["conditions"] == {
+        "scenario": "allergen",
+        "temperature": 0.2,
+        "server_started": ["2026-12-25T20:26:43+01:00"],
+    }
     assert (found["job"], found["date"]) == ("job", None)
     assert found["texts"] is None  # these chats recorded no prompt and no tools
     # A saved job is compared again without the model, and its counts are saved beside it.

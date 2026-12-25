@@ -27,7 +27,7 @@ from typing import Any
 from agent_observability.agent.catch import host_options
 from agent_observability.agent.host import consent_option
 from agent_observability.evaluate import texts
-from agent_observability.evaluate.compare import chats_of, compare, conditions, count
+from agent_observability.evaluate.compare import chats_of, compare, conditions, count, starts
 from agent_observability.evaluate.measure import (
     CUSTOMERS,
     Expectation,
@@ -210,6 +210,15 @@ def side_counts(runs: list[Path], scenario: Scenario) -> dict[str, Any]:
     }
 
 
+def shared(stamps: list[dict[str, Any]]) -> dict[str, Any]:
+    """What every batch shares. What differs between them is the experiment's one change."""
+    same = {k: v for k, v in stamps[0].items() if all(s.get(k) == v for s in stamps)}
+    found = {k: v for k, v in same.items() if k not in ("script", "job")}
+    if began := starts(stamps):  # a list, because the server can restart during a job
+        found["server_started"] = began
+    return found
+
+
 def result(folder: Path) -> dict[str, Any]:
     """What a job found, as counts only. Intervals and verdicts are worked out from the
     counts where they are shown, so they cannot go stale beside them."""
@@ -222,9 +231,7 @@ def result(folder: Path) -> dict[str, Any]:
             runs = sorted(r for r in (folder / name).iterdir() if r.name.endswith(side))
             stamps += [conditions(r) for r in runs]
             found[name][side] = side_counts(runs, customer_of(stamps[-1]))
-    # What every batch shares. What differs between them is the experiment's one change.
-    shared = {k: v for k, v in stamps[0].items() if all(s.get(k) == v for s in stamps)}
-    found["conditions"] = {k: v for k, v in shared.items() if k not in ("script", "job")}
+    found["conditions"] = shared(stamps)
     # Which prompt and tools the model read (texts.py), so a later change shows on the pages.
     found["texts"] = texts.recorded(chats_of(sorted(folder.glob("*/*/"))))
     return found

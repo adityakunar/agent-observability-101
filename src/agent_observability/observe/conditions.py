@@ -8,12 +8,13 @@ says so even when nobody meant to change it. A field the server does not report 
 
 import re
 import subprocess
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import httpx2 as httpx
 
-from agent_observability.llm.memory import read_json, read_local
+from agent_observability.llm.memory import number, read_json, read_local, read_status
 
 
 async def serving(base_url: str, api_key: str) -> dict[str, Any]:
@@ -26,19 +27,33 @@ async def serving(base_url: str, api_key: str) -> dict[str, Any]:
     build = re.search(
         r'rapid_mlx_build_info\{[^}]*version="([^"]+)"', metrics.text if metrics else ""
     )
+    status = await read_status(base_url, api_key) or {}
+    port = httpx.URL(base_url).port
     return {
         "serving_path": health.get("model_type"),  # "llm": text only; "mllm": multimodal
         "rapid_mlx": build[1] if build else None,
         # A rapid-mlx bump once came with a new Python, unseen (experiments/dependency.md).
-        "rapid_mlx_python": server_python(httpx.URL(base_url).port) if build else None,
+        "rapid_mlx_python": server_python(port) if build else None,
         "prefix_cache": settings.get("enable_prefix_cache"),
         "kv_cache_dtype": settings.get("kv_cache_dtype"),
+        # After a new download, the same model name can mean other files.
+        "weights": weights(health.get("model_name"), port) if build else None,
+        # Which runs shared one start of the server, and which did not.
+        "server_started": started(number(status.get("uptime_s"))),
     }
 
 
-# make model and make up write the server's Python here at start, and empty it when they
-# stop that server.
+def started(uptime: float | None) -> str | None:
+    """When the server started, from the seconds it says it has been up."""
+    if uptime is None:
+        return None
+    return (datetime.now().astimezone() - timedelta(seconds=uptime)).isoformat(timespec="seconds")
+
+
+# make model and make up write the server's Python and the downloaded models here at start,
+# and empty both when they stop that server.
 RECORDED_PYTHON = Path(".run/model-python")
+RECORDED_WEIGHTS = Path(".run/model-weights")
 
 
 def server_python(port: int | None) -> str | None:
@@ -54,6 +69,24 @@ def server_python(port: int | None) -> str | None:
     except OSError:
         return None
     return said[1] if said and said[2] == str(port) else None
+
+
+def weights(model: str | None, port: int | None) -> str | None:
+    """The exact files behind the model's name, such as "mlx-community/gemma-4-e4b-it-4bit@475b908...":
+    the name and its revision, a commit of the model's repository on Hugging Face. Or None.
+
+    The server reports only the name. So make model records the revision of every downloaded
+    model, as the user who runs rapid-mlx (server_python says why): the port on the first
+    line, then a line for each model."""
+    try:
+        port_line, *models = RECORDED_WEIGHTS.read_text().splitlines()
+    except (OSError, ValueError):  # no record, or an emptied one
+        return None
+    if not model or port_line != str(port):
+        return None
+    folder = "models--" + model.replace("/", "--")  # its name in the download cache
+    revision = dict(line.split() for line in models).get(folder)
+    return f"{model}@{revision}" if revision else None
 
 
 def code(where: Path = Path(__file__).parent) -> dict[str, Any]:

@@ -276,7 +276,9 @@ def served_by(conditions: dict[str, Any]) -> str:
     python = f" on Python {said['rapid_mlx_python']}" if "rapid_mlx_python" in said else ""
     return (
         f"serving path {said['serving_path']}, rapid-mlx {said['rapid_mlx']}{python},"
-        f" prefix cache {said['prefix_cache']}, KV cache {said['kv_cache_dtype']}"
+        f" prefix cache {said['prefix_cache']}, KV cache {said['kv_cache_dtype']},"
+        f" model files {conditions.get('weights') or 'not recorded'},"
+        f" started {conditions.get('server_started') or 'not recorded'}"
     )
 
 

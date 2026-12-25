@@ -97,7 +97,8 @@ The November run recorded neither its code nor its server, so the 6 of 30
 stays unexplained.
 
 **The check.** Now every run carries a stamp: the commit, the model the client
-asked for, the server's version and its Python, and each switch
+asked for and its exact files, the server's version, its Python and when it
+started, and each switch
 ([conditions.py](src/agent_observability/observe/conditions.py)). `make
 experiment` refuses a page that changes two switches. `make compare` lists each
 condition that differs, and gives a verdict only when exactly one differs.
