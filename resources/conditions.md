@@ -12,7 +12,8 @@ Chapters 1 to 4 and of [card 1](../experiments/host-check.md) were recorded agai
 on <!--catch: day-->24 Dec 2026<!--/--> and <!--temperature: day-->25 Dec 2026<!--/-->, at commit <!--catch: commit-->e43a8e5<!--/-->
 ([why it changed](history.md#readme)), and [card 4](../experiments/messy-customers.md) was run again after it too.
 "Today's code", here and in history.md, is the agent at that commit. Rows with an
-earlier date, cards 2, 3 and 5 and the deep-dishes were recorded before the change.
+earlier date, cards 2, 3 and 5 and the deep-dishes were recorded before the change, apart from the
+[first-order deep-dish](#deep-dish-the-new-tool-that-broke-an-old-order).
 
 ## Chapter 1
 
@@ -268,3 +269,122 @@ and 28 Nov 2026. The claim rows were counted again on 17 Dec 2026 against the
 word list in [pizza/words.py](../src/agent_observability/pizza/words.py) at
 50cfbc6 and gave the same counts. The request row comes from 12 runs of 27 Nov
 2026 with the same request words as today.
+
+## Deep-dish: the new tool that broke an old order
+
+For [the first-order deep-dish](../deep-dish/first-order/). The records are kept outside the
+repository.
+
+| | |
+|---|---|
+| Message | "A large pepperoni on thin crust, garlic bread and a Coke. Apply the meal deal." |
+| Model | Gemma 4 E4B 4-bit (`gemma-4-e4b-4bit`, profile `local`), temperature 0.2 |
+| Server | rapid-mlx 1.1.0 on Python 3.12.16, text only, prefix cache on, KV cache bf16, Apple M5 Pro; half of the 12 December upgrade job ran on 1.1.8 (see its row) |
+| Code | 5e9e107, main before the fix; "with the new line" is 5e9e107 plus the prompt line |
+| Date | 24 Dec 2026, one server, one model job at a time; a script sent every message |
+
+### Replays (first reply calls a tool)
+
+Each request is the first one a commit sends for the message, saved and then sent N times in turn with the others of its job. The single-undo, grid and repair requests are the saved request of 5e9e107 edited by hand: a tool's entry removed, or an older description or prompt line put back. They exist in no commit and cannot be rebuilt from the repository.
+
+| Request | Count (95% Wilson) |
+| --- | --- |
+| 15 Nov version (eb85db6, tag chapter-1; same request as chapter-2) | 11 of 20, 23 of 40; pooled 34 of 60 (44% to 68%) |
+| + `change_pizza` (b1bfc79, tag chapter-3) | 3 of 20 (5% to 36%); against the row above, 40 points lower (Newcombe 95%: 10 to 62) |
+| the page's "Run it yourself" steps, 25 Dec 2026: one chat on tag chapter-2 / on tag chapter-3, replayed with `replay.py` | 13 of 20 (43% to 82%) / 1 of 20 (1% to 24%) |
+| + prompt edit of 27 Nov (d385766) | 2 of 20 |
+| + allowed values for optional settings, 2 Dec (f411c5d) | 1 of 20 |
+| + new `confirm_order` text (d782b5f, same request as 5e9e107) | 1 of 20 |
+| 5e9e107, pooled over two jobs (all six jobs that sent this request: 7 of 160) | 1 of 60; 57 of the 59 text replies mention an ID |
+| single undos on 5e9e107: none, `change_pizza`, 2 Dec change, 27 Nov prompt | 1, 0, 2, 1 of 20 |
+| grid on 5e9e107, 40 each: `change_pizza` in/out × menu categories listed/old form | 2, 1, 3, 24 |
+| the same grid cell "both undone" with the old `confirm_order` text | 38 of 40 |
+| 15 Nov version + only the listed menu categories | 34 of 40 |
+| repairs, README order / Veggie Supreme order: none 3 of 40 / 40 of 40; ID explained in the tool 1 of 20 / 2 of 20; tools take a name 0 of 20 / 19 of 20; prompt line 40 of 40 / 40 of 40 |  |
+
+### Whole chats
+
+| Run | Count |
+| --- | --- |
+| README order, 15 Nov 2026, commit 59fba05 | 3 of 3 placed at €20.96 |
+| README order on 5e9e107, 20 chats (10 checks on, 10 off) | message 1 failed in 20 of 20 |
+| README order, without / with the prompt line, interleaved, checks on | placed in 0 of 17 / 17 of 17 |
+| the same run: planned 20 a side, stopped at 17; one chat with the line was cut off and is not counted |  |
+| Chapter 4's request check on the README chats of 5e9e107 | sent message 1 back in 28 of 28 checks-on chats; the retry changed the record in 0 of 28; 1 of 28 placed an order by the end |
+| `order` customer on 5e9e107, checks on | order placed in 30 of 30 |
+| resize once the pizza was in the cart, without / with the line, checks off | 12 of 12 / 9 of 9 |
+| the resize page's opening order, without / with the line | 12 of 12 / 9 of 12 (an earlier run on 5e9e107: 28 of 30) |
+| earlier December jobs, check on: first turns with an empty cart where the host wrote "caught request" | 0 |
+| 15 November live chats ran on branch commit 59fba05, which is not in the repository; the replay uses main of that day, eb85db6 |  |
+| celery swap, without / with the line, checks off | 11 of 18 / 10 of 18 |
+
+Stamps: every run "with the line" used a working copy of 5e9e107 with the prompt line edited in, so its conditions file says commit: not recorded. The 17-a-side README chats are console text and have no conditions file.
+
+### Earlier records that carried the symptom
+
+| Run | Count |
+| --- | --- |
+| `total` customer, turn 1 ("A large Pepperoni with thin crust, a garlic bread and a Coke, please."), 12 Dec 2026 upgrade job | no tool call in 13 of 84 (5 of 42 on rapid-mlx 1.1.0, 8 of 42 on 1.1.8); 4 of the 13 replies mention an ID |
+| the same turn, 15 to 16 Dec 2026 order-lock job | no tool call in 15 of 60; 10 mention an ID |
+| messy `approve` page, turn 1 ("large pepperoni, thin crust please"), 15 to 16 Dec 2026 | no tool call in 42 of 42; 32 mention an ID |
+
+Not recorded: the 13 Dec new-reader run (3 of 4 tries failed, from that day's report), and what the
+new-user check typed on 23 Nov (its review comment on pull request 30 says "SMOKE: pass 03b9053").
+
+### Messy-customers card, played again (24 December)
+
+192 chats (one session, 19:05 to 19:49, checks on, order lock on; old = 5e9e107, new = ff4aa08 with the prompt line; blocks old, new, new, old), counted from the cart after the turn.
+
+| Page, message | Old line | New line |
+|---|---|---|
+| approve, message 1 "large pepperoni, thin crust please": pizza in cart | 0 of 12 | 24 of 24 |
+| order, message 1 "large pepperoni thin crust pls": pizza in cart | 5 of 12 | 12 of 12 |
+| order, message 2 "ooh garlic bread too, and a coke": both items added | 0 of 5 | 1 of 12 |
+| order, message 2 "Add a garlic bread and a Coke.": both items added | 12 of 12 | 12 of 12 |
+
+Each row compares single sentences, so it says nothing about messy customers in general.
+
+### Which prompt each count used
+
+The order lock (`CONSENT=on`) removes two approval lines from the prompt (`pizza/prompt.py`), so lock on and lock off are two prompts. Checked in the first request of each record.
+
+| Counts | Order lock |
+|---|---|
+| every replay (all 69 requests) | off |
+| README whole chats, before and after the line | off |
+| messy-customers card, 15 December, and its rerun on 24 December | on |
+| 12 December upgrade job (part of the 28 of 144 on the `total` page) | on |
+| rebuilt 23 November change, README message 1: 8 of 12 without `change_pizza` (59abd5d), 7 of 12 with it (aace103); two runs a side, not interleaved in one job | on |
+
+The 60 `total` chats of 15 December: 30 lock off (12 misses) and 30 lock on (3 misses).
+
+### Wording test (24 December)
+
+414 chats (one session, 20:08 to 20:39, check on; old line 3b3e8d9, new line 1ad77a2, differing in the prompt line only), counted from the cart after the turn.
+
+| Count | Old line | New line | Order lock |
+|---|---|---|---|
+| nine of twelve new first orders | 6 of 6 each | 6 of 6 each | off |
+| "large bbq chicken thin crust, sprite pls" | 4 of 12 | 12 of 12 | off |
+| "personal veggie supreme stuffed crust, coleslaw, diet coke, meal deal pls" | 1 of 6 | 6 of 6 | off |
+| "A large BBQ Chicken with thin crust and a Sprite, please." | 4 of 12 | 4 of 12 | off |
+| the same sentence | 6 of 12 | 1 of 12 | on |
+| add-on turn, three wordings with "add" | not run | 16 of 18 | on |
+| add-on turn, four wordings without "add" | not run | 1 of 24 | on |
+
+We wrote every sentence, from four templates and seven add-on lines.
+
+### Promise check (24 December)
+
+Order lock off, check on, four customer pages, 12 chats a side per round; a page that reads worse is played a second round. README message 1, cart after the turn:
+
+| Play | Before | After | Verdict |
+|---|---|---|---|
+| prompt line undone (c0aa9ce against 77dfb5a) | 12 of 12, then 12 of 12 | 2 of 12, then 0 of 12 | blocked, 9 minutes |
+| rebuilt 23 November change on today's code (65289cf against 69929f3), not the original commit | 11 of 12, then 10 of 12 | 1 of 12, then 3 of 12 | blocked, 9 minutes |
+| a commit that changes no text the model reads (b8e0d91 against c0aa9ce), four pages | no page read worse | | passed, 12 minutes |
+| first run, order lock on (59abd5d against aace103) | 8 of 12 | 7 of 12 | did not block |
+
+One quiet run on unchanged text gives no false-alarm rate. The add-on wordings that fail are not among the four pages. The check runs by hand: CI has no model.
+
+More on settings: the README order on the old line also fails with the lock on (wording test: 0 of 6). On the messy card, two of three first-turn gaps closed with the new line (approve, order); the change page's stays (tidy 18 of 24, messy 24 of 24). The add-on wordings ran lock on and on the new line only. In the grid, "2 December change undone" reverts `browse_menu` only; the single-undo row reverts it on both tools. The two blocking plays of the promise check ran the README page alone; the four-page play took 12 minutes.

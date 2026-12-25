@@ -240,6 +240,9 @@ chats that same morning. On today's code, in runs with the checks on, it called
 a two-step edit may manage a one-step edit. The tool is in
 [items.py](src/agent_observability/pizza/tools/items.py).
 
+The same tool broke an order that had worked:
+[deep-dish](deep-dish/first-order/).
+
 ### No lever we tried moved the swap
 
 ![Figure 3. Four bars, each with a 95% interval: swaps done with no lever, with a prompt line and with change_pizza, all on 23 Nov 2026, and on today's code. The paragraphs below give the counts.](resources/figures/chapter-3-swap.svg)

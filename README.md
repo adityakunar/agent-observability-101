@@ -24,10 +24,11 @@ The chapters, each with its own Git tag:
 | [Chapter 4](chapter-4.md) | check each reply against the record before the customer reads it, and send a false claim back | [catch.py](src/agent_observability/agent/catch.py), `make experiment CONFIG=experiments/catch.toml` |
 | [Chapter 5](chapter-5.md) | test a change fairly: six rules, and five experiments with how each ran | [experiments/](experiments/), `make experiment CONFIG=experiments/catch.toml` |
 
-Each chapter ends with a list to use in your own project. Three deep-dishes go
+Each chapter ends with a list to use in your own project. Four deep-dishes go
 further: [when the model replies with nothing](deep-dish/fallback/),
-[why a "4B" model needs 5 GB](deep-dish/gemma-4-e4b/) and
-[what the model actually reads](deep-dish/what-the-model-reads/).
+[why a "4B" model needs 5 GB](deep-dish/gemma-4-e4b/),
+[what the model actually reads](deep-dish/what-the-model-reads/) and
+[the new tool that broke an old order](deep-dish/first-order/).
 
 This page gets you started. It is for Python developers and data scientists
 who know functions, dictionaries and basic HTTP.
