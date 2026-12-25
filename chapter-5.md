@@ -340,5 +340,6 @@ Those runs are the opening, the 85 of 180 and card 1's first job.
 
 ## Next: Chapter 6
 
-The bench names each missed turn with a few rules and short word lists. In card
-5 these rules left 20 missed turns unlabelled. Would the rules notice if they were wrong? Chapter 6 tests the checks.
+Every customer in these experiments follows a script, and none answers back.
+Chapter 6 lets customers answer back, sorts the failures that follow, and asks
+what to fix first.

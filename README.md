@@ -386,9 +386,10 @@ keeps conversations only in local records.
 
 ## What comes next
 
-Chapter 6 tests the checks themselves: would the word lists that name each miss
-notice if they were wrong? A later chapter uses a second model as a judge for
-what the assistant said.
+Chapter 6 asks what to fix first. It lets customers answer back, sorts the
+failures that follow, and ranks them by how often they happen and how much they
+hurt. A later chapter tests the checks themselves, and uses a second model as a
+judge for what the assistant said.
 
 Each released chapter keeps its own Git tag.
 [resources/history.md](resources/history.md) says what each first version
