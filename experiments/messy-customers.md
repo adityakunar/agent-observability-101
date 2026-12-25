@@ -21,15 +21,16 @@ fails at 0 or 1.
 
 **Finding.** Messy typing was not the problem. Of the twelve first orders,
 eleven wordings work, and all six short and chatty ones are among them. The one
-that fails is tidy: "A large BBQ Chicken with thin crust and a Sprite, please."
-put the order in the cart in 1 of 6 chats. The same wish as "Hello, could I
-order a large BBQ Chicken on thin crust with a Sprite?" did in 6 of 6: 83
-points apart (28 to 97).
+that does not is tidy: "A large BBQ Chicken with thin crust and a Sprite,
+please." put the order in the cart in 1 of 6 chats, and in 4 of 12 in an
+earlier run the same day. The same wish as "Hello, could I order a large BBQ
+Chicken on thin crust with a Sprite?" did in 6 of 6: 83 points apart in this
+run (28 to 97).
 
 ![Figure 4a. Three first orders in four wordings, done of 6 chats, with 95% intervals. Every wording 6, except the plain BBQ Chicken sentence: 1.](../resources/figures/card-4-first-orders.svg)
 
-*Figure 4a. Eleven of twelve wordings work. The one that fails is not a messy
-one.*
+*Figure 4a. Eleven of twelve wordings work. The one that does not is not a
+messy one.*
 
 The add-on split on one word. The three wordings that say "add" work: 17 of 18
 chats. The four that do not say it fail: 0 of 24, 94 points lower (70 to 99).
@@ -55,7 +56,7 @@ run of each wording:
 and ships. Customers who type "garlic bread too" got a question back in all 6 of
 our chats. The shop loses the side and the drink and never
 learns why, because the test passed. No rule of thumb would have warned them:
-the wording that failed a first order was a polite, complete sentence. What a
+the wording that let a first order down was a polite, complete sentence. What a
 team would ship: several wordings for each promise, taken from real chat logs
 where they have them, and a count of wordings that work, not only of chats.
 
@@ -94,8 +95,9 @@ design, with its cut-offs, was written before the run.
   chat logs would vary more.
 - Six chats a wording show a large difference, not a small one.
 - "Add" is a pattern across seven sentences on one model, not a cause.
-- An earlier run the same day played the add-on with the order lock on. Each
-  of the seven wordings landed on the same side as here.
+- Earlier runs the same day: the plain BBQ sentence was done in 4 of 12
+  chats, between our cut-offs for fails and works. With the order lock on,
+  each of the seven add-on wordings landed on the same side as here.
 - One model. The add-on turn ran after one fixed first message.
 
 **Rerun.** One pass, 6 chats a wording:

@@ -176,7 +176,7 @@ with its sample, limits and rerun, is in [experiments/](experiments/).
 | 1 | Does checking the answer get the swap done? | the host's check, off and on | better: 52 to 76 of 102 (Figure 1) |
 | 2 | Can we swap in a new model of the same size? | Gemma for Bolt, both 4-bit | Bolt wrote its requests as text (Figure 2) |
 | 3 | Is a question asked twice the model, or our prompt? | one line of the prompt | fixed Bolt, likely hurt Gemma (Figure 3) |
-| 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without (Figure 4) |
+| 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without, separate runs (Figure 4) |
 | 5 | Is the new server version safe to ship? | rapid-mlx 1.1.0 to 1.1.8 | none shown worse, slower, likely Python (Figure 5) |
 
 ### Card 1: check the answer against the record
@@ -272,11 +272,11 @@ and against that, 47 is can't tell. [Full card →](experiments/prompt-line.md)
 **Your tests measure the sentences you wrote, not the bot.**
 
 We wrote one wish several ways: three first orders in four wordings each, one
-add-on in seven. Each wording ran six times.
+add-on in seven. Each wording ran six times, in separate runs.
 
 ![Figure 4. One add-on in seven wordings, done of 6: with "add" 6, 6, 5; without 0, 0, 0, 0.](resources/figures/card-4-messy-customers.svg)
 
-*Figure 4. One request, seven ways. Only those with "add" got the garlic bread.*
+*Figure 4. One request, seven ways. Without "add": 94 points lower (70 to 99).*
 
 | the customer typed | the reply | after |
 |---|---|---|
@@ -284,9 +284,9 @@ add-on in seven. Each wording ran six times.
 | garlic bread too, and a coke | Do you want to add the Garlic Bread and a Coke? | the pizza only |
 
 Messy typing was not the problem: eleven of twelve first orders work, and the
-one that fails is tidy.
+one that does not is tidy.
 
-**Monday.** Write one promise's message three more ways, and run all four.
+**Monday.** Write one promise three more ways, and run all four.
 
 One model, and we wrote every sentence. [Full card
 →](experiments/messy-customers.md)
