@@ -275,7 +275,7 @@ When no lever moves the count, look at what checks the agent's words. That is
 ## What the measure cannot do
 
 **It sees one script for each customer.** Real customers are less tidy;
-[Chapter 5](chapter-5.md) tests messier wording.
+[Chapter 5](chapter-5.md) tests one wish in several wordings.
 
 **It knows done, not good.** The events are only as good as the promises you
 write.
