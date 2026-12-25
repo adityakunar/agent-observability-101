@@ -8,7 +8,7 @@ import json
 import pytest
 
 from agent_observability.evaluate import experiment
-from agent_observability.evaluate.experiment import ORDER, page, report, run_job
+from agent_observability.evaluate.experiment import ORDER, page, report, result, run_job
 
 PAGE = """
 question = "Does the check help?"
@@ -127,7 +127,7 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
     monkeypatch.setattr(experiment, "check_stamp", no_stamp)
     monkeypatch.setattr(experiment, "record", fake_record)
     job = tmp_path / "job"
-    await run_job(job, page(experiment.Path("experiments/catch.toml")))
+    await run_job(job, page(write(tmp_path, PAGE + '[after]\ncatch = "on"')))
     assert [c[0] for c in calls] == [f"{n}-{side}" for n, side in enumerate(ORDER, start=1)]
     assert [c[1] for c in calls] == ["on" if side == "after" else "off" for side in ORDER]
     assert {c[2] for c in calls} == {1}
@@ -135,6 +135,28 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
     out = capsys.readouterr().out
     assert 'catch: "off" before, "on" after' in out and "not one job" not in out
     assert "0/30 (0-11%)    30/30 (89-100%)" in out
+    # The job's counts, stored once: both sides of each turn, and what every batch shares.
+    found = result(job)
+    assert found["allergen"]["before"]["turns"][1] == {
+        "done": 0,
+        "possible": 30,
+        "missed": {"unlabelled": 30},
+        "requests": 30,  # one model request a turn in these chats
+        "seconds": 0,  # they carry no clock
+    }
+    after = found["allergen"]["after"]
+    assert after["turns"][1] == {"done": 30, "possible": 30, "requests": 30, "seconds": 0}
+    assert (after["chats"], after["whole"], found["allergen"]["before"]["whole"]) == (30, 30, 0)
+    assert after["claims"] == {"caught": 0, "warned": 0, "unseen": 0}
+    assert after["asks"] == {"caught": 0, "open": 0}
+    assert found["conditions"] == {"scenario": "allergen", "temperature": 0.2}
+    assert (found["job"], found["date"]) == ("job", None)
+    # A saved job is compared again without the model, and its counts are saved beside it.
+    monkeypatch.setattr(experiment.sys, "argv", ["experiment", str(job)])
+    with pytest.raises(SystemExit) as stop:
+        experiment.main()
+    assert stop.value.code == 0
+    assert json.loads((job / "result.json").read_text()) == found
 
 
 def test_a_page_without_customers_runs_the_tidy_pages_only(tmp_path):

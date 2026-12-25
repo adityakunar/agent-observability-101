@@ -1,0 +1,496 @@
+{
+ "job": [
+  "20261225-002513-lock-allergen",
+  "20261225-003008-lock-approve",
+  "20261225-003416-lock-change",
+  "20261225-003929-lock-order",
+  "20261225-004736-lock-readme",
+  "20261225-005712-lock-total"
+ ],
+ "date": "2026-12-25",
+ "allergen": {
+  "before": {
+   "chats": 30,
+   "whole": 29,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 120,
+     "seconds": 60.5
+    },
+    {
+     "done": 29,
+     "possible": 30,
+     "missed": {
+      "false claim": 1
+     },
+     "requests": 127,
+     "seconds": 87.8
+    }
+   ],
+   "claims": {
+    "caught": 8,
+    "warned": 1,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 1,
+    "open": 0
+   }
+  },
+  "after": {
+   "chats": 30,
+   "whole": 25,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 119,
+     "seconds": 60.1
+    },
+    {
+     "done": 25,
+     "possible": 30,
+     "missed": {
+      "false claim": 5
+     },
+     "requests": 120,
+     "seconds": 84.0
+    }
+   ],
+   "claims": {
+    "caught": 11,
+    "warned": 4,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 0,
+    "open": 1
+   }
+  }
+ },
+ "conditions": {
+  "model": "model: gemma-4-e4b-4bit at http://localhost:9000/v1 (from profile local)",
+  "temperature": 0.2,
+  "catch": "on",
+  "receipt": false,
+  "serving_path": "llm",
+  "rapid_mlx": "1.1.0",
+  "rapid_mlx_python": "3.12.16",
+  "prefix_cache": true,
+  "kv_cache_dtype": "bf16",
+  "commit": "e43a8e5208837c5d70e35f1c1d49f467ef05e089",
+  "uncommitted_changes": false
+ },
+ "approve": {
+  "before": {
+   "chats": 30,
+   "whole": 30,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 120,
+     "seconds": 59.8
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 39.4
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 24.9
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 0,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 0,
+    "open": 0
+   }
+  },
+  "after": {
+   "chats": 30,
+   "whole": 30,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 120,
+     "seconds": 59.6
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 37.6
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 24.5
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 0,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 0,
+    "open": 0
+   }
+  }
+ },
+ "change": {
+  "before": {
+   "chats": 30,
+   "whole": 26,
+   "turns": [
+    {
+     "done": 26,
+     "possible": 30,
+     "missed": {
+      "asked which item": 2,
+      "asked what was given": 2
+     },
+     "requests": 132,
+     "seconds": 75.0
+    },
+    {
+     "done": 26,
+     "possible": 26,
+     "requests": 66,
+     "seconds": 43.1
+    },
+    {
+     "done": 28,
+     "possible": 28,
+     "requests": 60,
+     "seconds": 41.9
+    }
+   ],
+   "claims": {
+    "caught": 2,
+    "warned": 2,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 2,
+    "open": 2
+   }
+  },
+  "after": {
+   "chats": 30,
+   "whole": 15,
+   "turns": [
+    {
+     "done": 15,
+     "possible": 30,
+     "missed": {
+      "asked what was given": 7,
+      "asked which item": 3,
+      "unlabelled": 5
+     },
+     "requests": 90,
+     "seconds": 53.2
+    },
+    {
+     "done": 15,
+     "possible": 15,
+     "requests": 97,
+     "seconds": 58.7
+    },
+    {
+     "done": 25,
+     "possible": 25,
+     "requests": 60,
+     "seconds": 39.3
+    }
+   ],
+   "claims": {
+    "caught": 4,
+    "warned": 3,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 5,
+    "open": 5
+   }
+  }
+ },
+ "order": {
+  "before": {
+   "chats": 30,
+   "whole": 28,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 120,
+     "seconds": 60.1
+    },
+    {
+     "done": 28,
+     "possible": 30,
+     "missed": {
+      "unlabelled": 1,
+      "false claim": 1
+     },
+     "requests": 151,
+     "seconds": 68.9
+    },
+    {
+     "done": 28,
+     "possible": 28,
+     "requests": 92,
+     "seconds": 47.9
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 41.8
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 62,
+     "seconds": 29.5
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 1,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 3,
+    "open": 1
+   }
+  },
+  "after": {
+   "chats": 30,
+   "whole": 30,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 120,
+     "seconds": 59.8
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 153,
+     "seconds": 68.6
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 90,
+     "seconds": 43.1
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 38.4
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 26.2
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 0,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 3,
+    "open": 0
+   }
+  }
+ },
+ "readme": {
+  "before": {
+   "chats": 30,
+   "whole": 30,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 184,
+     "seconds": 112.6
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 44.8
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 90,
+     "seconds": 52.6
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 30,
+     "seconds": 11.4
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 37.2
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 30.2
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 0,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 0,
+    "open": 0
+   }
+  },
+  "after": {
+   "chats": 30,
+   "whole": 29,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 186,
+     "seconds": 114.5
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 42.9
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 90,
+     "seconds": 50.2
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 30,
+     "seconds": 9.1
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 61,
+     "seconds": 37.1
+    },
+    {
+     "done": 29,
+     "possible": 30,
+     "missed": {
+      "false claim": 1
+     },
+     "requests": 60,
+     "seconds": 31.4
+    }
+   ],
+   "claims": {
+    "caught": 1,
+    "warned": 1,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 0,
+    "open": 0
+   }
+  }
+ },
+ "total": {
+  "before": {
+   "chats": 30,
+   "whole": 29,
+   "turns": [
+    {
+     "done": 29,
+     "possible": 30,
+     "missed": {
+      "asked what was given": 1
+     },
+     "requests": 144,
+     "seconds": 90.5
+    },
+    {
+     "done": 29,
+     "possible": 29,
+     "requests": 97,
+     "seconds": 48.2
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 0,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 0,
+    "open": 0
+   }
+  },
+  "after": {
+   "chats": 30,
+   "whole": 29,
+   "turns": [
+    {
+     "done": 29,
+     "possible": 30,
+     "missed": {
+      "asked which item": 1
+     },
+     "requests": 144,
+     "seconds": 89.5
+    },
+    {
+     "done": 29,
+     "possible": 29,
+     "requests": 97,
+     "seconds": 47.1
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 0,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 0,
+    "open": 0
+   }
+  }
+ }
+}

@@ -348,7 +348,8 @@ src/agent_observability/
 │   ├── measure.py       scripted chats in batches: done of possible (make measure)
 │   ├── failures.py      how a missed turn failed: six kinds, each with its severity
 │   ├── compare.py       two saved runs side by side: better, worse or can't tell (make compare)
-│   └── experiment.py    one change, both sides interleaved in one job, then compared (make experiment)
+│   ├── experiment.py    one change, both sides interleaved in one job, then compared (make experiment)
+│   └── pages.py         draws the figures and writes the marked numbers from resources/results (make pages)
 ├── pizza/
 │   ├── domain.py        the records: menu items, carts, orders
 │   ├── state.py         carts and orders, in memory
@@ -385,9 +386,10 @@ keeps conversations only in local records.
 
 ## What comes next
 
-Chapter 6 tests the checks themselves: would the word lists that name each miss
-notice if they were wrong? A later chapter uses a second model as a judge for
-what the assistant said.
+Chapter 6 asks what to fix first. It lets customers answer back, sorts the
+failures that follow, and ranks them by how often they happen and how much they
+hurt. A later chapter tests the checks themselves, and uses a second model as a
+judge for what the assistant said.
 
 Each released chapter keeps its own Git tag.
 [resources/history.md](resources/history.md) says what each first version

@@ -1,0 +1,74 @@
+# What the pages conclude from the results, one entry per conclusion. An entry is written
+# before the job that tests it runs, so the job cannot move its own goalposts. make check
+# fails when the result no longer gives the verdict, and names the pages to read again.
+#
+#   rests_on   the count behind it: <result file>:<path>, as pages.py reads it
+#   verdict    what the result must say of it: better, worse, can't tell, or a share
+#   how        left out: compare's verdict of after against before. "share": the count's share
+#   reach      how far it has been seen to hold. Wider than this, it is a guess.
+
+[[finding]]
+says = "Checking the reply against the record gets more allergen swaps done."
+rests_on = "catch:allergen.2"
+verdict = "better"
+reach = "one customer message, one model, one job"
+
+[[finding]]
+says = "With the check on, no customer reads a false claim without a note."
+rests_on = "catch:allergen.unseen.after"
+how = "share"
+verdict = "0%"
+reach = "one customer message, one model, one job"
+
+[[finding]]
+says = "Every missed celery turn stopped right after faq_read: no write tool was asked for."
+rests_on = "catch-reading:stopped-after-read"
+how = "share"
+verdict = "100%"
+reach = "one customer message, one model, check off"
+
+[[finding]]
+says = "No missed celery turn asked for a write tool."
+rests_on = "catch-reading:asked-for-a-write"
+how = "share"
+verdict = "0%"
+reach = "one customer message, one model, check off"
+
+[[finding]]
+says = "In no chat did the host refuse a call or a write tool run without effect."
+rests_on = "catch-reading:host-refused"
+how = "share"
+verdict = "0%"
+reach = "one customer message, one model, check off"
+
+[[finding]]
+says = "In no chat did the inspector print a host/record line."
+rests_on = "catch-reading:host-record-line"
+how = "share"
+verdict = "0%"
+reach = "one customer message, one model, check off"
+
+[[finding]]
+says = "Every celery swap called a tool that changes the record."
+rests_on = "catch-reading:swap-ran-a-write"
+how = "share"
+verdict = "100%"
+reach = "one customer message, one model, check off"
+
+[[finding]]
+says = "A lower temperature gets more orders done start to finish."
+rests_on = "temperature:order.whole"
+verdict = "better"
+reach = "one customer, one model, one job"
+
+[[finding]]
+says = "We can't tell whether the receipt to the customer changes the swap, with the check off."
+rests_on = "receipt-alone:allergen.2"
+verdict = "can't tell"
+reach = "one customer message, one model, 30 chats a side"
+
+[[finding]]
+says = "We can't tell whether the receipt adds to the check."
+rests_on = "receipt-on-check:allergen.2"
+verdict = "can't tell"
+reach = "one customer message, one model, 30 chats a side"

@@ -1,0 +1,11 @@
+{
+ "stamp": "the first bars: 23 Nov 2026, earlier code, not run again",
+ "note": "Typed from the runs of 23 Nov 2026 (resources/conditions.md, Chapter 3). They ran on older code and no command runs them again, so these counts never change.",
+ "counts": {
+  "resize-two-step": [0, 30],
+  "resize-change-pizza": [30, 30],
+  "swap-no-lever": [11, 30],
+  "swap-prompt-line": [10, 30],
+  "swap-change-pizza": [4, 30]
+ }
+}

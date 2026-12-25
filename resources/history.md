@@ -36,9 +36,9 @@ Published 15 Nov 2026 as
   "Most replies said that the pizza was removed when it was not, and some
   chats made the swap." A later edit quoted 30 chats from November, counted in Chapter 2:
   14 false claims, 11 swaps, 5 offers. Those chats ran with nine tools, at a
-  temperature that was not recorded. Now: one job of 102 chats on 16 Dec 2026,
-  with 52 swaps and 44 false claims
-  ([Figure 1](../chapter-1.md#how-often-one-run-of-102-chats)).
+  temperature that was not recorded. Now: one job of <!--catch:allergen.2.before of-->102<!--/--> chats on <!--catch: day-->24 Dec 2026<!--/-->,
+  with <!--catch:allergen.2.before done-->60<!--/--> swaps and <!--catch:allergen.2.false-claim.before done-->37<!--/--> false claims
+  ([Figure 1](../chapter-1.md#how-often)).
 - **The Sushi Pizza test.** The first text said "The cart tools reject the
   invented item" about the first test, where only `browse_menu` runs. The
   refusal is the second test in the same file. The chapter now describes the
@@ -58,10 +58,10 @@ Published 22 Nov 2026 at tag
   same file, showed it, and with no value sent the server uses 1.0 for this
   model. So 1.0 is inferred, not recorded. The chats also ran with nine
   tools, before `change_pizza`, and their records are not in this repository.
-  The figures now recount the 102 chats of Chapter 1, whose conditions are
+  The figures now recount the <!--catch:allergen.2.before of-->102<!--/--> chats of Chapter 1, whose conditions are
   recorded.
 - **The faithfulness check.** The chapter said 187 of 187 recorded requests
-  matched the server's token count. The figures now use the 102 chats, on
+  matched the server's token count. The figures now use the <!--catch:allergen.2.before of-->102<!--/--> chats, on
   which this check was not run, so the chapter no longer gives a number.
 - **The word list.** The list behind `words/record` first missed "I have
   cancelled the BBQ Chicken pizza" and matched `placed` inside `replaced`.
@@ -75,10 +75,10 @@ Published 23 Nov 2026 at tag
 
 - **The opening.** It was a resize that the agent claimed while the cart
   still held the medium, from before `change_pizza` existed. Today's code made
-  all 35 recorded resizes, so the opening now comes from Figure 1's job.
+  all <!--consent:change.2.before of-->26<!--/--> recorded resizes, so the opening now comes from Figure 1's job.
 - **Temperature.** The chapter counted missed turns in separate November
-  runs: 22 of 125 at 1.0, 3 of 150 at 0.2. Now: one job on 15 Dec 2026 that
-  counts chats done start to finish, 11 of 30 at 1.0 against 28 of 30 at 0.2
+  runs: 22 of 125 at 1.0, 3 of 150 at 0.2. Now: one job on <!--temperature: day-->25 Dec 2026<!--/--> that
+  counts chats done start to finish, <!--temperature:order.whole.before count-->7 of 30<!--/--> at 1.0 against <!--temperature:order.whole.after count-->28 of 30<!--/--> at 0.2
   ([Figure 1](../chapter-3.md#temperature-was-to-blame-for-the-order-customer)).
   Same direction.
 - **The rule on sides and drinks.** One November test rewrote it: 6 missed turns of 296
@@ -97,10 +97,10 @@ as "Who reads the receipt first?".
 - **The headline.** "Swaps done went from 6 of 30 to 27 of 30", with four
   separate runs of 30 chats on 30 Nov 2026. Who read the receipt first:
   nobody 6, the customer 13, the assistant 23, both 27. Now: the check off and on in
-  one job of 102 chats a side, 52 against 76
-  ([Figure 1](../chapter-4.md#2-what-the-check-does-102-chats-a-side)).
+  one job of <!--catch:allergen.2.before of-->102<!--/--> chats a side, <!--catch:allergen.2.before done-->60<!--/--> against <!--catch:allergen.2.after done-->81<!--/-->
+  ([Figure 1](../chapter-4.md#2-what-the-check-does)).
 - **The receipt to the customer.** The jump from 6 to 13 was read as a hint.
-  Two jobs of 30 chats a side on 15 Dec 2026 can't tell either way, and the
+  Two jobs of 30 chats a side on <!--receipt-alone: day-->25 Dec 2026<!--/--> can't tell either way, and the
   chapter says so.
 - **How we found it.** Reruns on 5 and 6 Dec made the swap with no fix in 85
   of 180 chats, far above 6 of 30. Four alternating runs of the November code
@@ -115,7 +115,7 @@ Published 13 Dec 2026 at tag
 
 - **Card 1, the host's check.** 13 against 22 of 30, +30 points (+5 to +50),
   called better. Two later jobs of the same size read +37 and +7, so the card
-  now uses one job of 102 chats a side: 52 against 76. The three readings stay
+  now uses one job of <!--catch:allergen.2.before of-->102<!--/--> chats a side: <!--catch:allergen.2.before done-->60<!--/--> against <!--catch:allergen.2.after done-->81<!--/-->. The three readings stay
   in the chapter, in rule 4, as the lesson.
 - **Card 4, messy customers.** The first-turn swing was 29 to 95 points, from
   a run of 8 Dec 2026 on a commit that is not on main. A rerun on main's code,

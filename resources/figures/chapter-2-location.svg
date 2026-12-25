@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 172" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" font-family="Helvetica, Arial, sans-serif" font-size="13">
 <rect width="100%" height="100%" fill="#fff"/>
-<text x="230" y="16" fill="#111" font-weight="bold">Where the 50 missed celery turns went wrong (95% interval)</text>
+<text x="230" y="16" fill="#111" font-weight="bold">Where the 42 missed celery turns went wrong (95% interval)</text>
 <line x1="230" x2="230" y1="24" y2="132" stroke="#ddd"/>
 <text x="230" y="150" text-anchor="middle" fill="#555">0%</text>
 <line x1="315" x2="315" y1="24" y2="132" stroke="#ddd"/>
@@ -14,22 +14,18 @@
 <text x="220" y="48" text-anchor="end" fill="#111">stopped right after faq_read</text>
 <text x="220" y="61" text-anchor="end" fill="#777" font-size="11">answered at step 2, no other call</text>
 <rect x="230" y="36" width="340.0" height="16" fill="#d6336c"/>
-<line x1="545.7" x2="570.0" y1="44" y2="44" stroke="#111" stroke-width="1.5"/>
-<line x1="545.7" x2="545.7" y1="39" y2="49" stroke="#111" stroke-width="1.5"/>
-<line x1="570.0" x2="570.0" y1="39" y2="49" stroke="#111" stroke-width="1.5"/>
-<text x="576.0" y="48" fill="#111">50/50</text>
+<line x1="541.5" x2="570.0" y1="44" y2="44" stroke="#111" stroke-width="1.5"/><line x1="541.5" x2="541.5" y1="39" y2="49" stroke="#111" stroke-width="1.5"/><line x1="570.0" x2="570.0" y1="39" y2="49" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="48" fill="#111">42/42</text>
 <text x="220" y="82" text-anchor="end" fill="#111">asked for a write tool</text>
 <text x="220" y="95" text-anchor="end" fill="#777" font-size="11">a tool that changes the cart</text>
 <rect x="230" y="70" width="1.0" height="16" fill="#8c959f"/>
-<line x1="230.0" x2="254.3" y1="78" y2="78" stroke="#111" stroke-width="1.5"/>
-<line x1="230.0" x2="230.0" y1="73" y2="83" stroke="#111" stroke-width="1.5"/>
-<line x1="254.3" x2="254.3" y1="73" y2="83" stroke="#111" stroke-width="1.5"/>
-<text x="260.3" y="82" fill="#111">0/50</text>
+<line x1="230.0" x2="258.5" y1="78" y2="78" stroke="#111" stroke-width="1.5"/><line x1="230.0" x2="230.0" y1="73" y2="83" stroke="#111" stroke-width="1.5"/><line x1="258.5" x2="258.5" y1="73" y2="83" stroke="#111" stroke-width="1.5"/>
+<text x="264.5" y="82" fill="#111">0/42</text>
 <text x="220" y="116" text-anchor="end" fill="#111">host refused or blocked a call</text>
 <text x="220" y="129" text-anchor="end" fill="#777" font-size="11">rejected or blocked repeat</text>
 <rect x="230" y="104" width="1.0" height="16" fill="#8c959f"/>
-<line x1="230.0" x2="254.3" y1="112" y2="112" stroke="#111" stroke-width="1.5"/>
-<line x1="230.0" x2="230.0" y1="107" y2="117" stroke="#111" stroke-width="1.5"/>
-<line x1="254.3" x2="254.3" y1="107" y2="117" stroke="#111" stroke-width="1.5"/>
-<text x="260.3" y="116" fill="#111">0/50</text>
+<line x1="230.0" x2="242.3" y1="112" y2="112" stroke="#111" stroke-width="1.5"/><line x1="230.0" x2="230.0" y1="107" y2="117" stroke="#111" stroke-width="1.5"/><line x1="242.3" x2="242.3" y1="107" y2="117" stroke="#111" stroke-width="1.5"/>
+<text x="248.3" y="116" fill="#111">0/102</text>
+<text x="10" y="170" fill="#777" font-size="11">24 Dec 2026, commit e43a8e5</text>
+<text x="10" y="184" fill="#777" font-size="11">again: make inspect RECORD=&lt;file&gt;, for each chat of the run above</text>
 </svg>
