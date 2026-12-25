@@ -17,7 +17,7 @@ a side effect, or as the target that an experiment was run for.
 
 Before any word, it names every condition that differs between the two sides
 (conditions.json), and each that differs inside one side, then the prompt and tools whose
-text differs (texts.py). Runs that were not one job of
+text differs, with the lines that changed (texts.py). Runs that were not one job of
 make experiment carry a warning: a side can drift between runs. Exit code 1 means no
 pass: not one change, or a promise got worse or broke. So the command is a release check.
 """
@@ -115,10 +115,10 @@ def chats_of(runs: list[Path]) -> list[tuple[Path, bool]]:
 
 
 def print_texts(before: list[Path], after: list[Path]) -> None:
-    """Name the texts the model read that differ between the sides: what a change of commit
-    did to the prompt and the tools. No condition of its own: a commit or a switch did it."""
+    """Show the texts the model read that differ between the sides, and their changed lines:
+    what a change of commit did to the prompt and the tools. No condition of its own: a commit or a switch did it."""
     try:
-        b, a = texts.recorded(chats_of(before)), texts.recorded(chats_of(after))
+        b, a = texts.read(chats_of(before)), texts.read(chats_of(after))
     except ValueError as mixed:  # pooled runs of two versions: count them all the same
         print(f"texts the model read, inside one side: {mixed}")
         return
@@ -126,6 +126,7 @@ def print_texts(before: list[Path], after: list[Path]) -> None:
         print("texts the model read: not recorded")
     else:
         print(f"texts the model read that differ: {', '.join(texts.changed(b, a)) or 'none'}")
+        print("".join(f"  {line}\n" for line in texts.diff(b, a)), end="")
 
 
 def differences(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> list[str]:

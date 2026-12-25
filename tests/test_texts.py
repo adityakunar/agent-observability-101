@@ -79,3 +79,40 @@ def test_today_is_what_a_chat_of_this_code_records(tmp_path):
     assert today["prompt"] == texts.fingerprint(prompt(False))
     assert today["prompt with the order lock"] == texts.fingerprint(prompt(True))
     assert {"browse_menu", "change_pizza", "confirm_order"} <= set(today)
+
+
+def test_a_diff_shows_the_changed_lines_of_the_prompt_and_of_each_tool():
+    def shop(prompt_text, **settings):
+        menu = tool("menu", "Read the menu.\nCall it first.")
+        menu["function"]["parameters"]["properties"] = settings
+        return {"prompt": prompt_text, **texts.of_tools([menu])}
+
+    then = shop("Be kind.\nBe brief.", size={"type": "string"}, old={"type": "null"})
+    now = shop("Be kind.\nBe exact.", size={"type": "string", "enum": ["S"]})
+    assert texts.diff(then, now | texts.of_tools([tool("cart", "Show it.")])) == [
+        "prompt",
+        "  - Be brief.",
+        "  + Be exact.",
+        "menu",
+        '  - size: {"type": "string"}',
+        '  + size: {"type": "string", "enum": ["S"]}',
+        '  - old: {"type": "null"}',
+        "cart (new)",
+        "  + description: Show it.",
+        '  + type: "object"',
+        '  + name: "cart"',
+    ]
+    assert texts.diff(then, {"prompt": then["prompt"]})[0] == "menu (removed)"
+    assert texts.diff(then, then) == []
+
+
+def test_a_diff_of_the_order_lock_shows_the_lines_that_the_lock_takes_out():
+    off, on = {"prompt": prompt(False)}, {"prompt with the order lock": prompt(True)}
+    out = "\n".join(texts.diff(off, on))
+    assert out.startswith("prompt\n") and "  - Receiving an address is not approval." in out
+    assert "  + Receiving an address is not approval." in "\n".join(texts.diff(on, off))
+
+
+def test_a_diff_of_moved_tools_shows_both_orders():
+    a, b = texts.of_tools([tool("a", "A.")]), texts.of_tools([tool("b", "B.")])
+    assert texts.diff(a | b, b | a) == ["the order of the tools", "  - a, b", "  + b, a"]

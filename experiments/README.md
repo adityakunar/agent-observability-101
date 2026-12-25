@@ -51,7 +51,8 @@ reads anything new. So each result file also holds a fingerprint of the prompt a
 of each tool's text, taken from the saved chats. Change one, and `make check` names
 the findings recorded before the change and the pages that show them. `make pages`
 then writes it beside the date of the count, as "(prompt changed since)". A new
-or removed tool counts as a change too.
+or removed tool counts as a change too. To see what changed, `make compare` prints the
+changed lines of the prompt and of each tool between two saved runs.
 
 That flags a result to measure again. It does not say that the result broke, or
 which sentence would break it: that takes a run, such as `make promise-check`. It

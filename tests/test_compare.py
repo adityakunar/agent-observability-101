@@ -155,7 +155,9 @@ def test_the_texts_that_differ_are_named_beside_the_change(tmp_path, capsys):
     compare([before], [after])
     assert "texts the model read: not recorded" in capsys.readouterr().out
     compare([reads(before, "Add.")], [reads(after, "Add.", "Change.")])
-    assert "texts the model read that differ: tool1\n" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "texts the model read that differ: tool1\n  tool1 (new)\n" in out
+    assert "    + description: Change.\n" in out
     # Two versions pooled on one side: named, and the counts still follow.
     third = reads(write_run(tmp_path / "third", [False] * 2, commit="a"), "Put.")
     compare([before, third], [after])

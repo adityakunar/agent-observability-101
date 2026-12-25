@@ -103,6 +103,7 @@ help:
 	@echo "  make experiment CONFIG=experiments/catch.toml   both sides of one change in one job, then compared"
 	@echo "  make experiment RUN=.run/experiments/<job>   compare a saved job again, no model needed"
 	@echo "  make compare BEFORE=<run> AFTER=<run>   two saved runs side by side; several runs a side: join with commas"
+	@echo "                 also prints the changed lines of the prompt and each tool"
 	@echo "  make pages     redraw the figures and write the numbers in the pages again, from resources/results"
 	@echo "  make promise-check OLD=main   four customers on the old code and on yours: did a prompt or tool change break one?"
 	@echo "  make release-check NEW=<version>   every customer page on the pinned rapid-mlx and on NEW, then compared"
