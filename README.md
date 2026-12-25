@@ -350,6 +350,7 @@ src/agent_observability/
 │   ├── failures.py      how a missed turn failed: six kinds, each with its severity
 │   ├── compare.py       two saved runs side by side: better, worse or can't tell (make compare)
 │   ├── experiment.py    one change, both sides interleaved in one job, then compared (make experiment)
+│   ├── texts.py         which version of the prompt and of each tool's text a run used
 │   └── pages.py         draws the figures and writes the marked numbers from resources/results (make pages)
 ├── pizza/
 │   ├── domain.py        the records: menu items, carts, orders
