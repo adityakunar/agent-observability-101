@@ -99,7 +99,7 @@ git worktree add ../after chapter-3    # the same, plus change_pizza
 One copy at a time: both use one port. Run `make server` and, in another terminal, `make chat`. Type the README order, then `/quit`, and stop the server. Then replay the first request of both records:
 
 ```sh
-uv run --no-project python deep-dish/first-order/replay.py \
+uv run --locked python deep-dish/first-order/replay.py \
   ../before/.run/records/<chat>.jsonl ../after/.run/records/<chat>.jsonl --times 20
 ```
 
