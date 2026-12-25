@@ -16,7 +16,8 @@ with the gap and no word: the promise carries the verdict, and a kind that moved
 a side effect, or as the target that an experiment was run for.
 
 Before any word, it names every condition that differs between the two sides
-(conditions.json), and each that differs inside one side. Runs that were not one job of
+(conditions.json), and each that differs inside one side, then the prompt and tools whose
+text differs (texts.py). Runs that were not one job of
 make experiment carry a warning: a side can drift between runs. Exit code 1 means no
 pass: not one change, or a promise got worse or broke. So the command is a release check.
 """
@@ -29,6 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from agent_observability.evaluate import texts
 from agent_observability.evaluate.failures import LABELS, VERSION, label, legend
 from agent_observability.evaluate.measure import Expectation, customer_of, made, outcomes, tools
 from agent_observability.observe.events import by_turn
@@ -101,6 +103,29 @@ FREE = {"side"}
 def conditions(folder: Path) -> dict[str, Any]:
     path = folder / "conditions.json"
     return json.loads(path.read_text()) if path.exists() else {}
+
+
+def chats_of(runs: list[Path]) -> list[tuple[Path, bool]]:
+    """Every saved chat of these runs, and whether its order lock was on (texts.recorded)."""
+    return [
+        (chat, bool(conditions(run).get("consent")))
+        for run in runs
+        for chat in sorted(run.glob("batch*/chat*.jsonl"))
+    ]
+
+
+def print_texts(before: list[Path], after: list[Path]) -> None:
+    """Name the texts the model read that differ between the sides: what a change of commit
+    did to the prompt and the tools. No condition of its own: a commit or a switch did it."""
+    try:
+        b, a = texts.recorded(chats_of(before)), texts.recorded(chats_of(after))
+    except ValueError as mixed:  # pooled runs of two versions: count them all the same
+        print(f"texts the model read, inside one side: {mixed}")
+        return
+    if b is None or a is None:
+        print("texts the model read: not recorded")
+    else:
+        print(f"texts the model read that differ: {', '.join(texts.changed(b, a)) or 'none'}")
 
 
 def differences(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> list[str]:
@@ -203,6 +228,7 @@ def compare(before: list[Path], after: list[Path]) -> bool:
         raise SystemExit(f"The runs hold different customers: {', '.join(sorted(names))}.")
     scenario = customer_of(conds[0][0])
     single = one_change(conds)
+    print_texts(before, after)
     ok = single
     print(f"\n{'turn':>4}  {'before':<16}{'after':<16}{'gap, points (95%)':<20}verdict")
     print(f"      indented: how the misses failed (failure types v{VERSION}); + is more misses")

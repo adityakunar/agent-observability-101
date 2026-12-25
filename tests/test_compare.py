@@ -137,6 +137,32 @@ def test_a_never_promise_that_held_still_shows_its_highest_rate(tmp_path, capsys
     assert "0/10 after, none, but the rate could still be up to 28%" in capsys.readouterr().out
 
 
+def test_the_texts_that_differ_are_named_beside_the_change(tmp_path, capsys):
+    def reads(run, *descriptions):
+        """Give each chat of a run a prompt and tools, as record.py writes them."""
+        for path in run.glob("batch*/chat*.jsonl"):
+            session, *steps = map(json.loads, path.read_text().splitlines())
+            session["tools"] = [
+                {"function": {"name": f"tool{n}", "description": d}}
+                for n, d in enumerate(descriptions)
+            ]
+            steps[0]["request"] = [{"role": "system", "content": "Be kind."}]
+            path.write_text("\n".join(map(json.dumps, [session, *steps])))
+        return run
+
+    before = write_run(tmp_path / "before", [False] * 2, commit="a")
+    after = write_run(tmp_path / "after", [False] * 2, commit="b")
+    compare([before], [after])
+    assert "texts the model read: not recorded" in capsys.readouterr().out
+    compare([reads(before, "Add.")], [reads(after, "Add.", "Change.")])
+    assert "texts the model read that differ: tool1\n" in capsys.readouterr().out
+    # Two versions pooled on one side: named, and the counts still follow.
+    third = reads(write_run(tmp_path / "third", [False] * 2, commit="a"), "Put.")
+    compare([before, third], [after])
+    out = capsys.readouterr().out
+    assert "inside one side: not the same in every chat: tool0" in out and "4/4" in out
+
+
 def test_two_changes_get_counts_but_no_verdict(tmp_path, capsys):
     before = write_run(tmp_path / "before", [False] * 10, catch="off", temperature=0.2)
     after = write_run(tmp_path / "after", [False] * 10, catch="on", temperature=1.0)
