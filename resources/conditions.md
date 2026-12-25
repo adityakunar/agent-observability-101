@@ -14,6 +14,9 @@ on <!--catch: day-->24 Dec 2026<!--/--> and <!--temperature: day-->25 Dec 2026<!
 "Today's code", here and in history.md, is the agent at that commit. Rows with an
 earlier date, cards 2, 3 and 5 and the deep-dishes were recorded before the change, apart from the
 [first-order deep-dish](#deep-dish-the-new-tool-that-broke-an-old-order).
+Since then each result file holds a fingerprint of the prompt and of each tool's text,
+so a later change writes itself beside the dates below
+([how](../experiments/README.md)). The counts of 23 Nov 2026 have none.
 
 ## Chapter 1
 

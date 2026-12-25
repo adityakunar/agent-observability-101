@@ -2,7 +2,8 @@
 
     make pages     redraw the figures and write the numbers again
     make check     fails when a page shows a number that its result file does not give,
-                   or when a finding in resources/results/findings.toml no longer holds
+                   or when a finding in resources/results/findings.toml no longer holds;
+                   names the findings recorded before the prompt or a tool's text changed
 
 A result file, resources/results/<name>.json, holds the counts of one job of make experiment.
 The job saves them as result.json in its folder (experiment.py); copy that file here to
@@ -25,16 +26,24 @@ A count, <file>:<path>, is k of n. The side comes last: before, after, or any na
     order.all.before                turns done of turns possible, all turns pooled
     order.reached.before            turns possible, of all turns (the rest: an earlier turn failed)
     stopped-after-read              a count read from the records by hand: "counts" in the file
+
+A result file also holds the versions of the texts its model read (texts.py). When the
+prompt or a tool has another text today, the day of the count says so wherever a page or a
+figure shows it: "24 Dec 2026 (prompt changed since)". The count is still what that job
+found. Whether it holds on the new text, only a new job can tell. A replay sends requests
+with different texts in one job, so its file holds the versions of each request instead.
 """
 
 import json
 import re
+import sys
 import tomllib
 from datetime import date
 from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
 
+from agent_observability.evaluate import texts
 from agent_observability.evaluate.compare import Count, newcombe, verdict, wilson
 from agent_observability.settings.resources import PROJECT_ROOT
 
@@ -80,17 +89,40 @@ def counts(key: str) -> tuple[int, int]:
     return turn["done"], turn["possible"]
 
 
+def changed_since(name: str) -> list[str] | None:
+    """The texts of the model that changed after a file's job; None: it did not record them."""
+    then = result(name).get("texts")
+    if then is None:
+        return None
+    if any(isinstance(versions, dict) for versions in then.values()):
+        return []  # a replay: each request has texts of its own, old ones on purpose
+    return texts.changed(then, texts.today())
+
+
+def since(name: str) -> str:
+    """What to write beside the day of a file's counts when the model reads other texts now.
+    More than two do not fit under a figure; make check names them all."""
+    changed = changed_since(name)
+    if changed is None:
+        return " (the model's texts not recorded)"
+    many = f"{len(changed)} of the model's texts"
+    what = many if len(changed) > 2 else " and ".join(changed)
+    return f" ({what} changed since)" if changed else ""
+
+
 def written(key: str, how: str) -> str:
     """A count as the pages write it. Of one count: count "52 of 102", done "52", of "102",
     missed "50", rate "51% (41% to 60%)", share "51%", cell "52/102, 51% (41% to 60%)".
     Of a count without its side, after against before: gap "+24", range "+10 to +36" (points,
     95%), verdict "better". Of a turn's cost per chat: requests "3.0", seconds "2.0".
-    Of a file: day "16 Dec 2026", commit "50cfbc6"."""
+    Of a file: day "16 Dec 2026", with since() after it, and commit "50cfbc6"."""
     name, path = key.split(":")
     if how in ("day", "commit"):
         found = result(name)
         day = date.fromisoformat(found["date"])
-        return f"{day.day} {day:%b %Y}" if how == "day" else str(found["conditions"]["commit"])[:7]
+        if how == "commit":
+            return str(found["conditions"]["commit"])[:7]
+        return f"{day.day} {day:%b %Y}{since(name)}"
     if how in ("gap", "range", "verdict"):
         (k1, n1), (k2, n2) = counts(f"{key}.before"), counts(f"{key}.after")
         gap, low, high = newcombe(k1, n1, k2, n2)
@@ -136,14 +168,15 @@ def bars(name: str) -> str:
     bars: where the counts come from, and the command that runs them again."""
     figure = figures()[name]
     title, rows = figure["title"], figure["bars"]
-    again = escape(figure["again"])  # a command may hold <file>, which is not SVG
 
     def x(share: float) -> float:
         return 230 + 340 * share
 
     bottom = 30 + 34 * len(rows)
+    sources = list(dict.fromkeys(stamp(key.split(":")[0]) for *_, key, _ in rows))
+    below = [*sources, f"again: {figure['again']}"]  # a line each: two sources do not fit on one
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 {bottom + 60}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 {bottom + 32 + 14 * len(below)}" '
         'font-family="Helvetica, Arial, sans-serif" font-size="13">',
         '<rect width="100%" height="100%" fill="#fff"/>',
         f'<text x="230" y="16" fill="#111" font-weight="bold">{escape(title.format(n=counts(rows[0][2])[1]))}</text>',
@@ -168,21 +201,22 @@ def bars(name: str) -> str:
             f'<line x1="{x(low):.1f}" x2="{x(high):.1f}" y1="{y + 14}" y2="{y + 14}" stroke="#111" stroke-width="1.5"/>{ends}',
             f'<text x="{x(high) + 6:.1f}" y="{y + 18}" fill="#111">{k}/{n}</text>',
         ]
-    sources = "; ".join(dict.fromkeys(stamp(key.split(":")[0]) for *_, key, _ in rows))
-    out += [
-        f'<text x="10" y="{bottom + 38}" fill="#777" font-size="11">{escape(sources)}</text>',
-        f'<text x="10" y="{bottom + 52}" fill="#777" font-size="11">again: {again}</text>',
-        "</svg>\n",
-    ]
-    return "\n".join(out)
+    for i, line in enumerate(below):  # escape: a command may hold <file>, which is not SVG
+        out += [
+            f'<text x="10" y="{bottom + 38 + 14 * i}" fill="#777" font-size="11">{escape(line)}</text>'
+        ]
+    return "\n".join([*out, "</svg>\n"])
+
+
+def documents() -> list[Path]:
+    found = ("*.md", "*/*.md", "deep-dish/*/*.md")
+    return sorted(page for pattern in found for page in PROJECT_ROOT.glob(pattern))
 
 
 def built() -> dict[Path, str]:
     """Every file this script owns a part of, with the content the results give it today."""
-    found = ("*.md", "*/*.md", "deep-dish/*/*.md")
-    pages = [page for pattern in found for page in PROJECT_ROOT.glob(pattern)]
     out = {FIGURES / f"{name}.svg": bars(name) for name in figures()}
-    return out | {p: filled(t) for p in pages if "<!--/-->" in (t := p.read_text())}
+    return out | {p: filled(t) for p in documents() if "<!--/-->" in (t := p.read_text())}
 
 
 def stale() -> list[str]:
@@ -194,7 +228,40 @@ def stale() -> list[str]:
     ]
 
 
+def findings() -> list[dict[str, str]]:
+    """What the pages conclude (resources/results/findings.toml)."""
+    found: list[dict[str, str]] = tomllib.loads((RESULTS / "findings.toml").read_text())["finding"]
+    return found
+
+
+def showing(finding: dict[str, str]) -> str:
+    """The pages that show the count behind a finding."""
+    mark = f"<!--{finding['rests_on']}"
+    return ", ".join(str(p.relative_to(PROJECT_ROOT)) for p in documents() if mark in p.read_text())
+
+
+def on_older_texts() -> str:
+    """The findings recorded before the prompt or a tool's text changed: per result file what
+    changed, then each finding and where to read it again. It cannot say that a finding
+    broke, or which text would break it: only that nobody has measured it on today's texts."""
+    lines: dict[str, list[str]] = {}
+    for finding in findings():
+        name = finding["rests_on"].split(":")[0]
+        changed = changed_since(name)
+        if changed != []:
+            what = "texts not recorded" if changed is None else ", ".join(changed)
+            heading = f"  {name}.json, changed since: {what}"
+            lines.setdefault(heading, []).append(f"    - {finding['says']} ({showing(finding)})")
+    if not lines:
+        return "findings: all measured on the prompt and tools as they are today"
+    found = "\n".join("\n".join([heading, *says]) for heading, says in lines.items())
+    return f"findings not measured on the prompt and tools as they are today:\n{found}"
+
+
 def main() -> None:
+    if sys.argv[1:] == ["findings"]:  # what make check prints
+        print(on_older_texts())
+        return
     for path, content in built().items():
         path.write_text(content)
     print(f"built {len(built())} files from {RESULTS.relative_to(PROJECT_ROOT)}")

@@ -1,17 +1,16 @@
 """The pages show what the result files give, and the findings still hold."""
 
 import copy
-import tomllib
 from typing import Any
 from xml.etree import ElementTree
 
 import pytest
 
-from agent_observability.evaluate import pages
+from agent_observability.evaluate import pages, texts
 
 
 def test_the_pages_show_what_the_results_give() -> None:
-    assert pages.stale() == [], "run make pages, then read the sentences around the new numbers"
+    assert pages.stale() == [], "run make pages, then read the sentences around what it changed"
 
 
 def side(done: int, kinds: dict[str, int], unseen: int) -> dict[str, Any]:
@@ -29,6 +28,7 @@ JOB = {
         "after": side(76, {"false claim": 26}, 0),
     },
     "counts": {"stopped-after-read": [50, 50]},
+    "texts": {"prompt": "p", "menu": "m"},
 }
 
 
@@ -37,6 +37,7 @@ def job(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     """One result file with known counts, whatever name a page asks for."""
     found = copy.deepcopy(JOB)
     monkeypatch.setattr(pages, "result", lambda name: found)
+    monkeypatch.setattr(texts, "today", lambda: {"prompt": "p", "menu": "m"})
     return found
 
 
@@ -78,10 +79,55 @@ def test_every_figure_is_a_file_a_browser_can_draw() -> None:
 
 
 def test_every_finding_still_holds() -> None:
-    findings = tomllib.loads((pages.RESULTS / "findings.toml").read_text())["finding"]
-    for finding in findings:
-        marked = [p.name for p in pages.built() if f"<!--{finding['rests_on']}" in p.read_text()]
+    for finding in pages.findings():
         found = pages.written(finding["rests_on"], finding.get("how", "verdict"))
         assert found == finding["verdict"], (
-            f"{finding['says']!r} no longer holds: the result says {found!r}. Read again: {marked}"
+            f"{finding['says']!r} no longer holds: the result says {found!r}. Read again: {pages.showing(finding)}"
         )
+
+
+def test_a_changed_text_shows_beside_the_day_and_moves_no_count(
+    job: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def now(**versions: str) -> str:
+        monkeypatch.setattr(texts, "today", lambda: {"prompt": "p", "menu": "m"} | versions)
+        return pages.written("catch:", "day")
+
+    assert now() == "16 Dec 2026" and "all measured" in pages.on_older_texts()
+    assert now(menu="new") == "16 Dec 2026 (menu changed since)"
+    assert "16 Dec 2026 (menu changed since), commit" in pages.bars("chapter-4-check")
+    assert pages.written("catch:allergen.2.before", "count") == "52 of 102"
+    older = pages.on_older_texts()
+    assert "catch.json, changed since: menu\n" in older
+    assert (
+        "- Checking the reply against the record gets more allergen swaps done. (chapter-1" in older
+    )
+    assert now(prompt="new", menu="new", cart="c") == (
+        "16 Dec 2026 (3 of the model's texts changed since)"
+    )
+
+
+def test_a_result_without_texts_says_so_and_is_never_taken_for_todays(job: dict[str, Any]) -> None:
+    job["texts"] = None
+    assert pages.written("catch:", "day") == "16 Dec 2026 (the model's texts not recorded)"
+    assert "catch.json, changed since: texts not recorded" in pages.on_older_texts()
+
+
+def test_a_replay_of_old_requests_is_not_flagged_for_being_old(job: dict[str, Any]) -> None:
+    job["texts"] = {"november": {"prompt": "old"}, "december": {"prompt": "p"}}
+    assert pages.written("catch:", "day") == "16 Dec 2026"
+
+
+def test_every_page_that_shows_a_finding_shows_a_changed_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(texts, "today", lambda: {"prompt": "new"})
+    for finding in pages.findings():
+        for name in pages.showing(finding).split(", "):
+            text = pages.filled((pages.PROJECT_ROOT / name).read_text())
+            assert "changed since)<!--/-->" in text, f"{name} shows a finding and no day: add one"
+
+
+def test_every_result_file_says_which_texts_its_model_read() -> None:
+    for path in pages.RESULTS.glob("*.json"):
+        assert "texts" in pages.result(path.stem), f"{path.name}: copy the job's result.json whole"

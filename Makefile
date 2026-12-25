@@ -108,7 +108,8 @@ help:
 	@echo "  make release-check NEW=<version>   every customer page on the pinned rapid-mlx and on NEW, then compared"
 	@echo "Check"
 	@echo "  make verify    make check, then make audit"
-	@echo "  make check     formatting, lint, types and offline tests (no network)"
+	@echo "  make check     formatting, lint, types and offline tests (no network); names the findings"
+	@echo "                 recorded before the prompt or a tool's text changed"
 	@echo "  make audit     scan the locked dependencies for known vulnerabilities (OSV, needs network)"
 	@echo "  make fmt       format code and fix lint"
 	@echo "Keys"
@@ -305,6 +306,9 @@ check:
 	$(UV) run --locked ruff format --check src/ tests/
 	$(UV) run --locked ruff check src/ tests/
 	$(UV) run --locked mypy src/
+	@# Before the tests, so it prints when they fail too. It stops nothing: a new sentence in
+	@# the prompt should not wait for hours of model runs.
+	@$(UV) run --locked python -m agent_observability.evaluate.pages findings
 	$(UV) run --locked pytest
 
 # Known vulnerabilities in uv.lock (dev tools too), from the OSV database. Needs network,
