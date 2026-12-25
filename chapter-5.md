@@ -267,7 +267,7 @@ reads that prompt.
 Gemma's loss is not settled: another job counted its as-is side at 55 of 63,
 and against that, 47 is can't tell. [Full card →](experiments/prompt-line.md)
 
-### Card 4: messy customers
+### Card 4: one wish, several wordings
 
 **Your tests measure the sentences you wrote, not the bot.**
 

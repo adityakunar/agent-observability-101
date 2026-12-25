@@ -1,4 +1,4 @@
-# Card 4: messy customers
+# Card 4: one wish, several wordings
 
 **Your tests measure the sentences you wrote, not the bot.**
 
