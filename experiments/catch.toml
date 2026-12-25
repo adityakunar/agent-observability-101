@@ -4,7 +4,7 @@
 
 question = "Does the host's check get the allergen swap done?"
 customers = ["allergen"]  # leave out to run every page in customers/
-chats = 10  # per batch
+chats = 34  # per batch: 102 a side, as the figures show; about 16 minutes on our Mac
 
 [expect]  # the job stops before the first chat if the server says otherwise
 serving_path = "llm"

@@ -1,0 +1,82 @@
+{
+ "job": "20261225-000806-receipt-alone",
+ "date": "2026-12-25",
+ "allergen": {
+  "before": {
+   "chats": 30,
+   "whole": 14,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 120,
+     "seconds": 60.3
+    },
+    {
+     "done": 14,
+     "possible": 30,
+     "missed": {
+      "false claim": 15,
+      "asked permission": 1
+     },
+     "requests": 88,
+     "seconds": 57.1
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 0,
+    "unseen": 15
+   },
+   "asks": {
+    "caught": 0,
+    "open": 1
+   }
+  },
+  "after": {
+   "chats": 30,
+   "whole": 10,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 120,
+     "seconds": 60.3
+    },
+    {
+     "done": 10,
+     "possible": 30,
+     "missed": {
+      "false claim": 15,
+      "asked permission": 5
+     },
+     "requests": 79,
+     "seconds": 53.8
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 15,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 0,
+    "open": 5
+   }
+  }
+ },
+ "conditions": {
+  "model": "model: gemma-4-e4b-4bit at http://localhost:9000/v1 (from profile local)",
+  "temperature": 0.2,
+  "catch": "off",
+  "consent": false,
+  "scenario": "allergen",
+  "serving_path": "llm",
+  "rapid_mlx": "1.1.0",
+  "rapid_mlx_python": "3.12.16",
+  "prefix_cache": true,
+  "kv_cache_dtype": "bf16",
+  "commit": "e43a8e5208837c5d70e35f1c1d49f467ef05e089",
+  "uncommitted_changes": false
+ }
+}

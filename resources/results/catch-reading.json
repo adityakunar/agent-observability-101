@@ -1,0 +1,86 @@
+{
+ "job": "20261224-235218-celery",
+ "date": "2026-12-24",
+ "note": "Read from the records of the job in catch.json, step by step, by make inspect's own code. resources/conditions.md says how.",
+ "counts": {
+  "stopped-after-read": [
+   42,
+   42
+  ],
+  "asked-for-a-write": [
+   0,
+   42
+  ],
+  "host-refused": [
+   0,
+   102
+  ],
+  "host-record-line": [
+   0,
+   102
+  ],
+  "says-a-change": [
+   37,
+   42
+  ],
+  "customer-asked": [
+   5,
+   42
+  ],
+  "swap-with-words-line": [
+   0,
+   60
+  ],
+  "swap-by-change-pizza": [
+   59,
+   60
+  ],
+  "silent-after-turn-1": [
+   101,
+   102
+  ],
+  "swap-same-request": [
+   56,
+   93
+  ],
+  "swap-other-requests": [
+   4,
+   9
+  ],
+  "other-requests": [
+   4,
+   5
+  ],
+  "swap-ran-a-write": [
+   60,
+   60
+  ],
+  "retry-wrote-done": [
+   24,
+   44
+  ],
+  "retry-no-write": [
+   20,
+   44
+  ],
+  "retry-note": [
+   15,
+   44
+  ],
+  "retry-question": [
+   5,
+   44
+  ],
+  "retry-wrote-missed": [
+   0,
+   44
+  ],
+  "request-sent-back-done": [
+   1,
+   2
+  ]
+ },
+ "conditions": {
+  "commit": "e43a8e5208837c5d70e35f1c1d49f467ef05e089"
+ }
+}

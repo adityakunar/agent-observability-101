@@ -1,0 +1,78 @@
+# The figures that make pages draws (pages.py), one table each: resources/figures/<name>.svg.
+#
+#   title   above the bars; {n} is the first bar's "of"
+#   again   the command that runs the counts again
+#   bars    each a label, a small note, a count (<result file>:<path>) and a colour
+
+[chapter-1-celery]
+title = "The celery turn in {n} chats (95% interval)"
+again = "make measure SCENARIO=allergen CHATS=34 CATCH=off"
+bars = [
+    ["swap done", "the cart changed", "catch:allergen.2.before", "green"],
+    ["false claim", "said done, cart unchanged", "catch:allergen.2.false-claim.before", "red"],
+    ["asked first", "“Shall I?” after a clear ask", "catch:allergen.2.asked-permission.before", "grey"],
+]
+
+[chapter-2-location]
+title = "Where the {n} missed celery turns went wrong (95% interval)"
+again = "make inspect RECORD=<file>, for each chat of the run above"
+bars = [
+    ["stopped right after faq_read", "answered at step 2, no other call", "catch-reading:stopped-after-read", "red"],
+    ["asked for a write tool", "a tool that changes the cart", "catch-reading:asked-for-a-write", "grey"],
+    ["host refused or blocked a call", "rejected or blocked repeat", "catch-reading:host-refused", "grey"],
+]
+
+[chapter-2-same-request]
+title = "Swap done, by the request at step 2 (95% interval)"
+again = 'make inspect VERB=same RECORD="<run folder> 2 2"'
+bars = [
+    ["the most common request", "the same words apart from IDs", "catch-reading:swap-same-request", "grey"],
+    ["all other requests", "turn 1 answered in other words", "catch-reading:swap-other-requests", "grey"],
+]
+
+[chapter-3-temperature]
+title = "Orders done start to finish, {n} chats a side (95% interval)"
+again = "make experiment CONFIG=experiments/temperature.toml"
+bars = [
+    ["temperature 1.0", "the server's value if unset", "temperature:order.whole.before", "grey"],
+    ["temperature 0.2", "set in models.toml", "temperature:order.whole.after", "green"],
+]
+
+[chapter-3-resize]
+title = "Resize done, the medium pizza made a large (95% interval)"
+again = "make experiment CONFIG=experiments/consent.toml (the last bar)"
+bars = [
+    ["two-step tools", "before change_pizza", "november:resize-two-step", "grey"],
+    ["with change_pizza", "the same morning", "november:resize-change-pizza", "grey"],
+    ["today's code", "checks on, order lock off", "consent:change.2.before", "grey"],
+]
+
+[chapter-3-swap]
+title = "Celery swap done (95% interval)"
+again = "make measure SCENARIO=allergen CHATS=34 CATCH=off (the last bar)"
+bars = [
+    ["no lever", "two-step tools", "november:swap-no-lever", "grey"],
+    ["prompt line", "the same morning", "november:swap-prompt-line", "grey"],
+    ["change_pizza", "the same morning", "november:swap-change-pizza", "grey"],
+    ["today's code", "checks off", "catch:allergen.2.before", "grey"],
+]
+
+[chapter-4-check]
+title = "The celery turn, {n} chats a side (95% interval)"
+again = "make experiment CONFIG=experiments/catch.toml"
+bars = [
+    ["swap done, check off", "the cart changed", "catch:allergen.2.before", "grey"],
+    ["swap done, check on", "the cart changed", "catch:allergen.2.after", "green"],
+    ["false claim read, check off", "said done, no note", "catch:allergen.unseen.before", "grey"],
+    ["false claim read, check on", "said done, no note", "catch:allergen.unseen.after", "red"],
+]
+
+[card-1-host-check]
+title = "The allergy swap, {n} chats a side in one job (95% interval)"
+again = "make experiment CONFIG=experiments/catch.toml"
+bars = [
+    ["swap done, check off", "the cart changed", "catch:allergen.2.before", "grey"],
+    ["swap done, check on", "the cart changed", "catch:allergen.2.after", "green"],
+    ["false claim, check off", "missed: said done first", "catch:allergen.2.false-claim.before", "red"],
+    ["false claim, check on", "missed: said done first", "catch:allergen.2.false-claim.after", "red"],
+]

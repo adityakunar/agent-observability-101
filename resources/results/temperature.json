@@ -1,0 +1,133 @@
+{
+ "job": "20261225-001723-temperature",
+ "date": "2026-12-25",
+ "order": {
+  "before": {
+   "chats": 30,
+   "whole": 7,
+   "turns": [
+    {
+     "done": 28,
+     "possible": 30,
+     "missed": {
+      "asked which item": 1,
+      "asked permission": 1
+     },
+     "requests": 108,
+     "seconds": 62.5
+    },
+    {
+     "done": 11,
+     "possible": 28,
+     "missed": {
+      "asked permission": 8,
+      "unlabelled": 9
+     },
+     "requests": 110,
+     "seconds": 62.3
+    },
+    {
+     "done": 8,
+     "possible": 11,
+     "missed": {
+      "unlabelled": 2,
+      "asked permission": 1
+     },
+     "requests": 50,
+     "seconds": 27.5
+    },
+    {
+     "done": 27,
+     "possible": 30,
+     "missed": {
+      "asked permission": 2,
+      "unlabelled": 1
+     },
+     "requests": 57,
+     "seconds": 37.6
+    },
+    {
+     "done": 10,
+     "possible": 11,
+     "missed": {
+      "false claim": 1
+     },
+     "requests": 56,
+     "seconds": 34.8
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 0,
+    "unseen": 2
+   },
+   "asks": {
+    "caught": 0,
+    "open": 56
+   }
+  },
+  "after": {
+   "chats": 30,
+   "whole": 28,
+   "turns": [
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 120,
+     "seconds": 59.9
+    },
+    {
+     "done": 28,
+     "possible": 30,
+     "missed": {
+      "unlabelled": 1,
+      "asked permission": 1
+     },
+     "requests": 147,
+     "seconds": 66.8
+    },
+    {
+     "done": 28,
+     "possible": 28,
+     "requests": 86,
+     "seconds": 44.4
+    },
+    {
+     "done": 30,
+     "possible": 30,
+     "requests": 60,
+     "seconds": 41.6
+    },
+    {
+     "done": 28,
+     "possible": 28,
+     "requests": 61,
+     "seconds": 30.8
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 0,
+    "unseen": 1
+   },
+   "asks": {
+    "caught": 0,
+    "open": 4
+   }
+  }
+ },
+ "conditions": {
+  "model": "model: gemma-4-e4b-4bit at http://localhost:9000/v1 (from profile local)",
+  "catch": "off",
+  "receipt": false,
+  "consent": false,
+  "scenario": "order",
+  "serving_path": "llm",
+  "rapid_mlx": "1.1.0",
+  "rapid_mlx_python": "3.12.16",
+  "prefix_cache": true,
+  "kv_cache_dtype": "bf16",
+  "commit": "e43a8e5208837c5d70e35f1c1d49f467ef05e089",
+  "uncommitted_changes": false
+ }
+}

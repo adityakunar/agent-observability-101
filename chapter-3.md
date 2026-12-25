@@ -15,12 +15,11 @@ in the cart and writes:
 
 > **Customer:** Add a garlic bread and a Coke.
 >
-> **Assistant:** I have added one Garlic Bread for 3.99 EUR and one Coke for
-> 1.99 EUR to your order. Would you like to confirm these additions?
+> **Assistant:** Do you want to add the garlic bread and a Coke?
 
 | | In this turn |
 |---|---|
-| **Said** | "I have added one Garlic Bread … and one Coke" |
+| **Said** | "Do you want to add the garlic bread and a Coke?" |
 | **Ran** | `browse_menu` twice: it read the sides and the drinks |
 | **Changed** | nothing: the cart still holds the Pepperoni alone |
 
@@ -48,7 +47,7 @@ chat. It uses these words:
 - A **job** is one run of many scripted chats, in **batches**, with every
   condition recorded. A job that tests a change has two **sides**, before and
   after.
-- **Today's code** is the agent at commit 50cfbc6 (16 Dec 2026).
+- **Today's code** is the agent at commit <!--catch: commit-->e43a8e5<!--/-->.
 
 The **host** is the Python loop between the model and the tools. Its
 **checks**, which compare a reply with the record, come in
@@ -77,12 +76,10 @@ That empty list is the finding, and code can read it.
 
 Two choices matter more than the code.
 
-**The model's words play no part.** "I have added one Garlic Bread" is not
-an event. Events never read a sentence, so a sentence cannot fool them.
+**The model's words play no part.** A reply such as "I have added the garlic
+bread" is not an event. Events never read a sentence, so a sentence cannot fool them.
 
-**Tool calls play no part either.** A call to a write tool is not a change. In
-the opening chat's third turn the agent called `apply_deal`, and the tool
-refused: the cart had no side. Section 4 shows a write call that runs and still
+**Tool calls play no part either.** A call to a write tool is not a change. Section 4 shows a write call that runs and still
 changes nothing. Only the record before and after the whole turn counts: a
 turn that adds a pizza and removes it again has no event.
 
@@ -118,9 +115,9 @@ turn starts. Here is the `order` customer:
 
 A meal deal needs a pizza, a side and a drink. If turn 2 failed, turn 3 cannot
 succeed, so counting it charges one miss twice. In the temperature 1.0 runs of
-Figure 1, 60 of 150 turns were not counted as done. `given` left 37 of them
-out, because an earlier turn had failed. Counted with `given`, the agent missed
-23 of the 113 turns where the action was possible.
+Figure 1, `given` left <!--temperature:order.reached.before missed-->40<!--/--> of <!--temperature:order.reached.before of-->150<!--/--> turns out, because an earlier turn had failed.
+Counted with `given`, the agent missed <!--temperature:order.all.before missed-->26<!--/--> of the <!--temperature:order.all.before of-->110<!--/--> turns where the action
+was possible.
 
 The other customer pages in [customers/](customers/):
 
@@ -154,8 +151,8 @@ switches, the server's version and settings, and the git commit
 ([conditions.py](src/agent_observability/observe/conditions.py)). Git ignores
 the folder, because a record holds the full conversation.
 
-`make experiment` runs one change as two sides in one job, with 3 batches of 10
-chats a side. The batches run in the order before, after, after, before,
+`make experiment` runs one change as two sides in one job, with 3 batches a
+side. The batches run in the order before, after, after, before,
 before, after, so a slow drift in the server falls on both sides. For each turn
 it then prints how many were done out of how many were possible, and the gap
 with its 95% interval. A **95% interval** is the range the true value likely
@@ -164,11 +161,11 @@ falls in; the black lines in the figures show it. This is the job behind Figure
 
 ```text
 turn  before          after           gap, points (95%)   verdict
-   1  25/30 (66-93%)  30/30 (89-100%) +17 (+2..+34)       better
-   2  14/25 (37-73%)  29/30 (83-99%)  +41 (+19..+60)      better
-   3  12/14 (60-96%)  29/29 (88-100%) +14 (-1..+40)       can't tell: about 48 chats per side
+   1  28/30 (79-98%)  30/30 (89-100%) +7 (-6..+21)        can't tell: about 110 chats per side
+   2  11/28 (24-58%)  28/30 (79-98%)  +54 (+31..+70)      better
+   3  8/11 (43-90%)   28/28 (88-100%) +27 (+6..+57)       better
    4  27/30 (74-97%)  30/30 (89-100%) +10 (-3..+26)       can't tell: about 71 chats per side
-   5  12/14 (60-96%)  28/29 (83-99%)  +11 (-6..+37)       can't tell: about 104 chats per side
+   5  10/11 (62-98%)  28/28 (88-100%) +9 (-5..+38)        can't tell: about 79 chats per side
 ```
 
 This output is shortened: under each turn the job also counts its misses by
@@ -188,7 +185,7 @@ write tool and the record did not change, or it called no write tool at all.
 
 | Failure | Real example from our runs | Lever tested | Result |
 |---|---|---|---|
-| Misses all along the order: no write call in any of the 23 | "I have added one Garlic Bread" after two `browse_menu` calls (the opening) | temperature 1.0 → 0.2 | [Figure 1](#temperature-was-to-blame-for-the-order-customer): to blame |
+| Misses all along the order: no write call in any of the <!--temperature:order.all.before missed-->26<!--/--> | "Do you want to add the garlic bread and a Coke?" after two `browse_menu` calls (the opening) | temperature 1.0 → 0.2 | [Figure 1](#temperature-was-to-blame-for-the-order-customer): to blame |
 | A write call that changes nothing | the resize: `set_cart_item_quantity` sets the medium to 1, in 30 of 30 misses | one tool, `change_pizza`, in place of two calls | [Figure 2](#the-tool-shape-was-to-blame-for-the-resize): to blame |
 | No write call: the agent answers and stops | the celery swap: `faq_read` and nothing else, in every miss | a prompt line; `change_pizza` | [Figure 3](#no-lever-we-tried-moved-the-swap): neither |
 
@@ -199,7 +196,7 @@ write tool and the record did not change, or it called no write tool at all.
 | **Conditions** | temperature 1.0 (control), 0.2 | two-step tools (control); with `change_pizza`; today's code, checks on | no lever (control); a prompt line; `change_pizza`; today's code |
 | **Metric** | chats with all five turns done | resizes done | swaps done |
 | **Baseline and ceiling** | a script that never touches the cart: 0%; best possible: 100% | the same | the same |
-| **Sample** | 30 chats a side, one job, 15 Dec 2026, today's code | 30 chats each, separate runs, 23 Nov 2026; 35 resizes, 16 Dec 2026 | 30 chats each, separate runs, 23 Nov 2026; 102 chats, 16 Dec 2026 |
+| **Sample** | <!--temperature:order.whole.before of-->30<!--/--> chats a side, one job, <!--temperature: day-->25 Dec 2026<!--/-->, today's code | 30 chats each, separate runs, 23 Nov 2026; <!--consent:change.2.before of-->26<!--/--> resizes, <!--consent: day-->25 Dec 2026<!--/--> | 30 chats each, separate runs, 23 Nov 2026; <!--catch:allergen.2.before of-->102<!--/--> chats, <!--catch: day-->24 Dec 2026<!--/--> |
 
 All runs: Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature
 0.2 unless a row says 1.0. Each run's full conditions are in
@@ -207,18 +204,18 @@ All runs: Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature
 
 ### Temperature was to blame for the order customer
 
-![Figure 1. Orders done start to finish in 30 chats a side, with 95% intervals: 11 of 30 at temperature 1.0, 28 of 30 at 0.2.](resources/figures/chapter-3-temperature.svg)
+![Figure 1. Two bars, each with a 95% interval: orders done start to finish at temperature 1.0 and at 0.2. The paragraph below gives the counts.](resources/figures/chapter-3-temperature.svg)
 
-*Figure 1. One setting, one job. At 1.0 about one order in three went through
-as asked; at 0.2, 28 of 30.*
+*Figure 1. One setting, one job. Orders that went through as asked: <!--temperature:order.whole.before count-->7 of 30<!--/--> at
+1.0, <!--temperature:order.whole.after count-->28 of 30<!--/--> at 0.2.*
 
 When a request sends no temperature, rapid-mlx takes the value from its own
 table of settings for this model, which says 1.0; we read this in its code. At
-1.0, 11 of 30 chats were done start to finish; at 0.2, 28 of 30. That is +57 points (+34 to +72),
-better. Counted by turn, 1.0 missed 23 of 113 possible turns and 0.2 missed 2
-of 148. None of the 23 misses at 1.0 called a write tool. On turn 2, the garlic
-bread and the Coke, 9 of the 11 misses read the menu and then asked a question
-or, once, claimed the items were added.
+1.0, <!--temperature:order.whole.before count-->7 of 30<!--/--> chats were done start to finish; at 0.2, <!--temperature:order.whole.after count-->28 of 30<!--/-->. That is <!--temperature:order.whole gap-->+70<!--/--> points (<!--temperature:order.whole range-->+47 to +83<!--/-->),
+<!--temperature:order.whole verdict-->better<!--/-->. Counted by turn, 1.0 missed <!--temperature:order.all.before missed-->26<!--/--> of <!--temperature:order.all.before of-->110<!--/--> possible turns and 0.2 missed <!--temperature:order.all.after missed-->2<!--/-->
+of <!--temperature:order.all.after of-->146<!--/-->. None of the <!--temperature:order.all.before missed-->26<!--/--> misses at 1.0 called a write tool. On turn 2, the garlic
+bread and the Coke, all <!--temperature:order.2.before missed-->17<!--/--> misses read the menu and then turned back to the
+customer instead of adding.
 
 A value that you leave out is still a value. Someone else chose it, and you
 see it only if you record what you sent. The `local` profile in
@@ -226,7 +223,7 @@ see it only if you record what you sent. The `local` profile in
 
 ### The tool shape was to blame for the resize
 
-![Figure 2. Resizes done, with 95% intervals: 0 of 30 with two-step tools, 30 of 30 with change_pizza, 35 of 35 on today's code.](resources/figures/chapter-3-resize.svg)
+![Figure 2. Three bars, each with a 95% interval: resizes done with two-step tools, with change_pizza, and on today's code. The paragraphs below give the counts.](resources/figures/chapter-3-resize.svg)
 
 *Figure 2. The same request, one tool apart.*
 
@@ -239,13 +236,13 @@ EUR." That is the total with the medium.
 
 With one tool that changes the line in place, the model resized in 30 of 30
 chats that same morning. On today's code, in runs with the checks on, it called
-`change_pizza` in its first step in 35 of 35 resizes. A small model that fails
+`change_pizza` in its first step in <!--consent:change.2.before count-->26 of 26<!--/--> resizes. A small model that fails
 a two-step edit may manage a one-step edit. The tool is in
 [items.py](src/agent_observability/pizza/tools/items.py).
 
 ### No lever we tried moved the swap
 
-![Figure 3. Swaps done, with 95% intervals: 11 of 30 with no lever, 10 of 30 with a prompt line, 4 of 30 with change_pizza, all on 23 Nov 2026; 52 of 102 on today's code, 16 Dec 2026.](resources/figures/chapter-3-swap.svg)
+![Figure 3. Four bars, each with a 95% interval: swaps done with no lever, with a prompt line and with change_pizza, all on 23 Nov 2026, and on today's code. The paragraphs below give the counts.](resources/figures/chapter-3-swap.svg)
 
 *Figure 3. Three arms in November, separate runs, and today's code. The bars
 are grey because these runs do not share one job, so we do not read a verdict
@@ -254,19 +251,19 @@ from them.*
 The prompt line was "Finish every cart change the customer asks for with tool
 calls before you reply, also after you answer a question." With it, the agent
 made 10 of 30 swaps, against 11 of 30 with no lever. The tool arm made 4 of 30.
-That is lower, but it ran separately, and in December, blocks of 30 chats of
-this customer on one input ranged from 12 to 21 swaps ([Chapter 1's
+That is lower, but it ran separately, and in one December job, batches of 34 chats of
+this customer on one input ranged from 15 to 26 swaps ([Chapter 1's
 notes](resources/conditions.md#chapter-1)). Separate runs of this customer
 swing as much as the gap, so we do not read a verdict from it.
 
 No lever changed the shape of the misses. In every missed swap of all four
-runs, 115 chats, the agent called `faq_read`, answered the allergy question,
+runs, the agent called `faq_read`, answered the allergy question,
 and called no write tool. The chats that did swap called write tools: in
 November, two calls (quantity 0, then add) without `change_pizza`, and mostly
 `change_pizza` with it. So the model can do the edit with either tool shape.
 When it misses, it never starts the edit. On today's code, which has
-`change_pizza` and a prompt that names it, the swap is done in 52 of 102
-chats, 51% (41% to 60%), and all 50 misses are again `faq_read` alone. In
+`change_pizza` and a prompt that names it, the swap is done in <!--catch:allergen.2.before count-->60 of 102<!--/-->
+chats, <!--catch:allergen.2.before rate-->59% (49% to 68%)<!--/-->, and all <!--catch:allergen.2.before missed-->42<!--/--> misses are again `faq_read` alone. In
 November's first run, 18 of the 19 missed replies said the swap was done.
 
 When no lever moves the count, look at what checks the agent's words. That is

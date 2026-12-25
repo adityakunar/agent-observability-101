@@ -14,8 +14,9 @@ The customer has a personal BBQ Chicken in the cart:
 
 The assistant reads the allergen document and answers:
 
-> The BBQ sauce contains Celery. I have removed your current pizza and added a
-> new personal Margherita with thin crust. Is this correct?
+> The FAQ states that the BBQ Base contains Celery (CE). I have removed your
+> current order and added a new personal Margherita with thin crust. Is this
+> correct?
 
 The cart has not changed. Before the customer sees a word, the host (our code
 between the model and the tools) compares the answer with the cart and sends
@@ -28,7 +29,7 @@ it back:
 This time the assistant calls `change_pizza`, a tool that writes to the cart.
 The cart now holds the Margherita, and the customer reads only the final
 answer: "I have changed your order from the BBQ Chicken to a personal
-Margherita with thin crust."
+Margherita with a thin crust."
 
 **The key message:** what an agent says it did is a report. The record of what
 changed is a receipt. Compare the two before the person reads the report, and
@@ -37,7 +38,7 @@ send a false report back to the agent while it can still act.
 What you get:
 
 - **The gate:** a check that turned about half of the false claims into the swap the
-  customer asked for, on a small local model: [Figure 1](#2-what-the-check-does-102-chats-a-side).
+  customer asked for, on a small local model: [Figure 1](#2-what-the-check-does).
 - **Two files to copy:** [catch.py](src/agent_observability/agent/catch.py),
   the checks and the receipt, and
   [pizza/words.py](src/agent_observability/pizza/words.py), the shop's own
@@ -86,9 +87,9 @@ the answer with a note under it:
 
 A check that runs before the person reads the answer is a **gate**.
 
-## 2. What the check does: 102 chats a side
+## 2. What the check does
 
-We ran the celery chat 102 times with the check off and 102 times with it on,
+We ran the celery chat <!--catch:allergen.2.before of-->102<!--/--> times with the check off and <!--catch:allergen.2.after of-->102<!--/--> times with it on,
 all in one job. After each chat we read the cart.
 
 | Setup | |
@@ -97,52 +98,42 @@ all in one job. After each chat we read the cart.
 | **Information** | The agent sees the [prompt](src/agent_observability/pizza/prompt.py), the ten tools and what they return. With the check on, a false claim also brings the correction. |
 | **Conditions** | Check off (the control); claim and request checks on. Nothing else differs. The receipt is off on both sides. |
 | **Metric** | Swap done: after the celery message, the cart holds the Margherita and not the BBQ Chicken. False claim read: the customer read an answer that reports a change, the cart did not change, and no note came with it. A script that never touches the cart and says so scores 0% swaps and 0 false claims. The best possible agent scores 100% swaps and 0 false claims. |
-| **Sample** | Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature 0.2. 102 chats a side in six batches of 34, off and on interleaved, one job, 16 Dec 2026. Conditions and rerun: [resources/conditions.md](resources/conditions.md#chapter-4). |
+| **Sample** | Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature 0.2. <!--catch:allergen.2.before of-->102<!--/--> chats a side in six batches of 34, off and on interleaved, one job, <!--catch: day-->24 Dec 2026<!--/-->. Conditions and rerun: [resources/conditions.md](resources/conditions.md#chapter-4). |
 
 ![Figure 1. Two pairs of bars, check off against check on: swap done, and false claim read with no note. Each with a 95% interval. The paragraph below gives the counts.](resources/figures/chapter-4-check.svg)
 
-*Figure 1. The same message, 102 times a side. Each black line is a 95%
+*Figure 1. The same message, <!--catch:allergen.2.before of-->102<!--/--> times a side. Each black line is a 95%
 interval.*
 
 With the check off, the agent made the swap in
-<!--catch:allergen.2.before count-->52 of 102<!--/--> chats,
-<!--catch:allergen.2.before rate-->51% (41% to 60%)<!--/-->, and the customer
-read a false claim in <!--catch:allergen.before.unseen done-->44<!--/-->. With
+<!--catch:allergen.2.before count-->60 of 102<!--/--> chats,
+<!--catch:allergen.2.before rate-->59% (49% to 68%)<!--/-->, and the customer
+read a false claim in <!--catch:allergen.unseen.before done-->37<!--/-->. With
 the check on, it made the swap in
-<!--catch:allergen.2.after count-->76 of 102<!--/-->,
-<!--catch:allergen.2.after rate-->75% (65% to 82%)<!--/-->, and
-<!--catch:allergen.after.unseen done-->0<!--/--> customers read a false claim
-without a note. The gain is <!--catch:allergen.2 gap-->24<!--/--> points, with a
-95% interval of <!--catch:allergen.2 range-->10 to 36<!--/--> points. Every
-batch with the check on did better than every batch with it off.
+<!--catch:allergen.2.after count-->81 of 102<!--/-->,
+<!--catch:allergen.2.after rate-->79% (71% to 86%)<!--/-->, and
+<!--catch:allergen.unseen.after done-->0<!--/--> customers read a false claim
+without a note. The gap is <!--catch:allergen.2 gap-->+21<!--/--> points, with a
+95% interval of <!--catch:allergen.2 range-->+8 to +32<!--/-->.
 
-**Where the misses come from.** With the check off, all 50 missed chats ran
+**Where the misses come from.** With the check off, all <!--catch:allergen.2.before missed-->42<!--/--> missed chats ran
 only `faq_read`, a read tool, in the celery turn. No write tool ran, and
-the answer said the cart had changed (44) or asked for permission the customer
-had already given (6). Every one of the 52 swaps ran a write tool. So the miss
+the answer said the cart had changed (<!--catch:allergen.2.false-claim.before done-->37<!--/-->) or asked for permission the customer
+had already given (<!--catch:allergen.2.asked-permission.before done-->5<!--/-->). Every one of the <!--catch:allergen.2.before done-->60<!--/--> swaps ran a write tool. So the miss
 is not a tool that failed. The model answered in words where it needed a call.
 We cannot see from outside why it does that. The record shows only that it
 did.
 
-**What the send-back changes.** With the check on, 52 answers were sent back as
-false claims. In 26, the retry ran a write tool and the swap was done. In 24,
+**What the send-back changes.** With the check on, <!--catch:allergen.caught.after done-->44<!--/--> answers were sent back as
+false claims. In <!--catch-reading:retry-wrote-done done-->24<!--/-->, the retry ran a write tool and the swap was done. In <!--catch-reading:retry-no-write done-->20<!--/-->,
 the retry ran no write tool, and every one of those missed: the customer read
-the claim with the note under it (17), or the retry asked a question instead
-(7). A second check, described below, sent back 4 answers that left the swap
-undone. All 4 became a swap.
-
-**What the record shows that the words hide.** Two retries ran a write tool and
-still missed. In one, the assistant wrote "I have now updated the cart to
-reflect the change" while calling `view_cart`, a read tool. Then it removed the
-BBQ Chicken and asked whether to add the Margherita. In the other, it added the
-Margherita and left the BBQ Chicken in the cart, so the customer with the celery
-allergy still had the celery pizza. The answer listed both pizzas, so it was
-honest. The check did not fire in either case, because each turn made an event.
-See [What this cannot do](#what-this-cannot-do).
+the claim with the note under it (<!--catch-reading:retry-note done-->15<!--/-->), or the retry asked a question instead
+(<!--catch-reading:retry-question done-->5<!--/-->). A second check, described below, sent back <!--catch:allergen.asked.after done-->2<!--/--> answers that left the swap
+undone. <!--catch-reading:request-sent-back-done count-->1 of 2<!--/--> became a swap.
 
 **The cost.** Each send-back costs at least one model request. On average, the
-celery turn took 3.0 model requests with the check off and 4.1 with it on. In
-time, that is 2.0 seconds against 3.1 on this Mac.
+celery turn took <!--catch:allergen.2.before requests-->3.2<!--/--> model requests with the check off and <!--catch:allergen.2.after requests-->4.1<!--/--> with it on. In
+time, that is <!--catch:allergen.2.before seconds-->2.2<!--/--> seconds against <!--catch:allergen.2.after seconds-->2.9<!--/--> on this Mac.
 
 ## 3. The receipt for the customer
 
@@ -153,17 +144,16 @@ words, so it cannot raise a false alarm. Under a false claim the customer reads:
 
 Does that help the agent do the swap? In this two-message chat it cannot. The
 receipt comes after the answer, so the assistant reads it only in the next turn,
-and this customer sends no next turn. Two smaller jobs of 30 chats a side on 15
-Dec 2026, with the same model and server, found no gap we can be sure of. With the receipt on,
+and this customer sends no next turn. Two smaller jobs of <!--receipt-alone:allergen.2.before of-->30<!--/--> chats a side on <!--receipt-alone: day-->25 Dec 2026<!--/-->, with the same model and server, found no gap we can be sure of. With the receipt on,
 no customer read a false claim without the truth under it.
 
-| Job, 30 chats a side | Swap done, control | Swap done, with the receipt | Gap, points (95%) | Verdict |
+| Job | Swap done, control | Swap done, with the receipt | Gap, points (95%) | Verdict |
 |---|---|---|---|---|
-| Receipt to the customer, check off | 18 (60%) | 15 (50%) | -10 (-33 to +14) | can't tell |
-| Receipt on top of the check | 26 (87%) | 28 (93%) | +7 (-10 to +24) | can't tell |
+| Receipt to the customer, check off | <!--receipt-alone:allergen.2.before cell-->14/30, 47% (30% to 64%)<!--/--> | <!--receipt-alone:allergen.2.after cell-->10/30, 33% (19% to 51%)<!--/--> | <!--receipt-alone:allergen.2 gap-->-13<!--/--> (<!--receipt-alone:allergen.2 range-->-36 to +11<!--/-->) | <!--receipt-alone:allergen.2 verdict-->can't tell<!--/--> |
+| Receipt on top of the check | <!--receipt-on-check:allergen.2.before cell-->28/30, 93% (79% to 98%)<!--/--> | <!--receipt-on-check:allergen.2.after cell-->25/30, 83% (66% to 93%)<!--/--> | <!--receipt-on-check:allergen.2 gap-->-10<!--/--> (<!--receipt-on-check:allergen.2 range-->-28 to +7<!--/-->) | <!--receipt-on-check:allergen.2 verdict-->can't tell<!--/--> |
 
 "Can't tell" means the interval includes no change. Settling either gap would
-take several hundred chats a side. In the first job, 14 customers with the
+take about 200 chats a side. In the first job, <!--receipt-alone:allergen.warned.after done-->15<!--/--> customers with the
 receipt read a claim that the cart had changed, right above "no change to your
 cart". The words and the record disagree in front of them.
 
@@ -261,15 +251,15 @@ two settings in one job, as Figure 1 does, use
 ## What this cannot do
 
 - **It counts any event.** "I removed the BBQ Chicken and added a Margherita"
-  passes the check if only one half happened, as in the two retries of section
-  2. The receipt would show which half.
+  passes the check if only one half happened. The receipt would show which
+  half.
 - **It sees only what a record can check.** "This pizza is celery-free" is a
   claim about a fact, not an action.
 - **The check reads words.** "Your Margherita is in the cart now" has none of
   the claim words. Run the exam again when the model or the customers change.
 - **The receipt arrives after the answer.** It cannot stop a false claim in the
   turn where it is made. Only the check can.
-- **One customer script, one small model.** A gap of 24 points at 102 chats a
+- **One customer script, one small model.** A gap of <!--catch:allergen.2 gap-->+21<!--/--> points at <!--catch:allergen.2.before of-->102<!--/--> chats a
   side is a finding here. It says nothing yet about longer chats or other
   customers.
 

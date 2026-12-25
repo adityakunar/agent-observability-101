@@ -100,7 +100,6 @@ make experiment CONFIG=experiments/catch.toml PROFILE=bolt4
 
 `PROFILE=bolt4` is a profile you add to `models.local.toml`, shaped like
 `[local]` in [models.toml](../models.toml) with `model = "nemotron-3.5-bolt-e4b"`.
-Rotate the model order each round. catch.toml runs 10 chats a batch, so each
-round gives 30 chats a side; the grid ran 7 a batch, 63 a cell over three
-rounds. The Gemma-template arm needs a copy of Bolt's weights with Gemma's
+Rotate the model order each round. catch.toml runs 34 chats a batch; the grid
+ran a copy with `chats = 7`, so 63 a cell over three rounds. The Gemma-template arm needs a copy of Bolt's weights with Gemma's
 template, which is not in this repository.
