@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 478" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="230" y="16" fill="#111" font-weight="bold">Three first orders in four wordings, done of 6 chats (95% interval)</text>
+<line x1="230" x2="230" y1="24" y2="438" stroke="#ddd"/>
+<text x="230" y="456" text-anchor="middle" fill="#555">0%</text>
+<line x1="315" x2="315" y1="24" y2="438" stroke="#ddd"/>
+<text x="315" y="456" text-anchor="middle" fill="#555">25%</text>
+<line x1="400" x2="400" y1="24" y2="438" stroke="#ddd"/>
+<text x="400" y="456" text-anchor="middle" fill="#555">50%</text>
+<line x1="485" x2="485" y1="24" y2="438" stroke="#ddd"/>
+<text x="485" y="456" text-anchor="middle" fill="#555">75%</text>
+<line x1="570" x2="570" y1="24" y2="438" stroke="#ddd"/>
+<text x="570" y="456" text-anchor="middle" fill="#555">100%</text>
+<text x="220" y="48" text-anchor="end" fill="#111">Margherita, plain</text>
+<text x="220" y="61" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="36" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="44" y2="44" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="39" y2="49" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="39" y2="49" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="48" fill="#111">6/6</text>
+<text x="220" y="82" text-anchor="end" fill="#111">Margherita, polite</text>
+<text x="220" y="95" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="70" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="78" y2="78" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="73" y2="83" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="73" y2="83" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="82" fill="#111">6/6</text>
+<text x="220" y="116" text-anchor="end" fill="#111">Margherita, short</text>
+<text x="220" y="129" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="104" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="112" y2="112" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="107" y2="117" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="107" y2="117" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="116" fill="#111">6/6</text>
+<text x="220" y="150" text-anchor="end" fill="#111">Margherita, chatty</text>
+<text x="220" y="163" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="138" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="146" y2="146" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="141" y2="151" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="141" y2="151" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="150" fill="#111">6/6</text>
+<text x="220" y="184" text-anchor="end" fill="#111">BBQ Chicken, plain</text>
+<text x="220" y="197" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="172" width="56.7" height="16" fill="#d6336c"/>
+<line x1="240.2" x2="421.6" y1="180" y2="180" stroke="#111" stroke-width="1.5"/>
+<line x1="240.2" x2="240.2" y1="175" y2="185" stroke="#111" stroke-width="1.5"/>
+<line x1="421.6" x2="421.6" y1="175" y2="185" stroke="#111" stroke-width="1.5"/>
+<text x="427.6" y="184" fill="#111">1/6</text>
+<text x="220" y="218" text-anchor="end" fill="#111">BBQ Chicken, polite</text>
+<text x="220" y="231" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="206" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="214" y2="214" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="209" y2="219" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="209" y2="219" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="218" fill="#111">6/6</text>
+<text x="220" y="252" text-anchor="end" fill="#111">BBQ Chicken, short</text>
+<text x="220" y="265" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="240" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="248" y2="248" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="243" y2="253" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="243" y2="253" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="252" fill="#111">6/6</text>
+<text x="220" y="286" text-anchor="end" fill="#111">BBQ Chicken, chatty</text>
+<text x="220" y="299" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="274" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="282" y2="282" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="277" y2="287" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="277" y2="287" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="286" fill="#111">6/6</text>
+<text x="220" y="320" text-anchor="end" fill="#111">Veggie Supreme, plain</text>
+<text x="220" y="333" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="308" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="316" y2="316" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="311" y2="321" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="311" y2="321" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="320" fill="#111">6/6</text>
+<text x="220" y="354" text-anchor="end" fill="#111">Veggie Supreme, polite</text>
+<text x="220" y="367" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="342" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="350" y2="350" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="345" y2="355" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="345" y2="355" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="354" fill="#111">6/6</text>
+<text x="220" y="388" text-anchor="end" fill="#111">Veggie Supreme, short</text>
+<text x="220" y="401" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="376" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="384" y2="384" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="379" y2="389" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="379" y2="389" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="388" fill="#111">6/6</text>
+<text x="220" y="422" text-anchor="end" fill="#111">Veggie Supreme, chatty</text>
+<text x="220" y="435" text-anchor="end" fill="#777" font-size="11"></text>
+<rect x="230" y="410" width="340.0" height="16" fill="#00a86b"/>
+<line x1="437.3" x2="570.0" y1="418" y2="418" stroke="#111" stroke-width="1.5"/>
+<line x1="437.3" x2="437.3" y1="413" y2="423" stroke="#111" stroke-width="1.5"/>
+<line x1="570.0" x2="570.0" y1="413" y2="423" stroke="#111" stroke-width="1.5"/>
+<text x="576.0" y="422" fill="#111">6/6</text>
+</svg>

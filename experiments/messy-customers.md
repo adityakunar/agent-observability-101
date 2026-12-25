@@ -15,8 +15,8 @@ crust, sprite pls" and "garlic bread too".
 **Challenge.** Does a promise that holds for our sentence hold for theirs? And
 is it the messy typing that breaks it?
 
-**What we tested.** Each wording six times, with the settings of a plain
-`make chat`. A wording works when 5 or 6 of its 6 chats did what was asked, and
+**What we tested.** Each wording six times, in separate runs, with the settings
+of a plain `make chat`. A wording works when 5 or 6 of its 6 chats did what was asked, and
 fails at 0 or 1.
 
 **Finding.** Messy typing was not the problem. Of the twelve first orders,
@@ -25,6 +25,11 @@ that fails is tidy: "A large BBQ Chicken with thin crust and a Sprite, please."
 put the order in the cart in 1 of 6 chats. The same wish as "Hello, could I
 order a large BBQ Chicken on thin crust with a Sprite?" did in 6 of 6: 83
 points apart (28 to 97).
+
+![Figure 4a. Three first orders in four wordings, done of 6 chats, with 95% intervals. Every wording 6, except the plain BBQ Chicken sentence: 1.](../resources/figures/card-4-first-orders.svg)
+
+*Figure 4a. Eleven of twelve wordings work. The one that fails is not a messy
+one.*
 
 The add-on split on one word. The three wordings that say "add" work: 17 of 18
 chats. The four that do not say it fail: 0 of 24, 94 points lower (70 to 99).
@@ -47,8 +52,8 @@ run of each wording:
 | garlic bread too, and a coke | Do you want to add the Garlic Bread and a Coke? | the pizza only |
 
 **Real-world impact.** A team with one sentence for each promise sees 6 of 6
-and ships. Customers who type "garlic bread too" then get a question back
-every time. The shop loses the side and the drink and never
+and ships. Customers who type "garlic bread too" got a question back in all 6 of
+our chats. The shop loses the side and the drink and never
 learns why, because the test passed. No rule of thumb would have warned them:
 the wording that failed a first order was a polite, complete sentence. What a
 team would ship: several wordings for each promise, taken from real chat logs
@@ -61,7 +66,7 @@ ways, and run all four.
 changes. Gemma 4 E4B 4-bit, rapid-mlx 1.1.0 on Python 3.12.16, temperature
 0.2, host check on, receipt off, order lock off. One session: two passes over
 the 19 pages, the second in reverse order, 3 chats a page in each pass. The
-design, with the two classes and their cut-offs, was written before the run.
+design, with its cut-offs, was written before the run.
 
 | wish | wording | the customer | done |
 |---|---|---|---|
@@ -89,9 +94,8 @@ design, with the two classes and their cut-offs, was written before the run.
   chat logs would vary more.
 - Six chats a wording show a large difference, not a small one.
 - "Add" is a pattern across seven sentences on one model, not a cause.
-- An earlier run the same day, the add-on with the order lock on, put every
-  wording in the same class except the plain BBQ sentence: 4 of 12 there, so
-  it sits between rarely and sometimes.
+- An earlier run the same day played the add-on with the order lock on. Each
+  of the seven wordings landed on the same side as here.
 - One model. The add-on turn ran after one fixed first message.
 
 **Rerun.** One pass, 6 chats a wording:
