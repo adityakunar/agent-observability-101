@@ -1,0 +1,92 @@
+{
+ "job": "2026-12-25-flakiness",
+ "date": "2026-12-25",
+ "stamp": "25 Dec 2026, one replay job over four fresh server starts: 20 requests in shuffled order, 80 replies each",
+ "note": "First replies that call a tool, of the replies to one saved first request. A name says which of four dated changes the request holds: t the change_pizza tool entry (23 Nov), m the 2 December change that lists allowed values, p the 27 November prompt edit, c the 7 December confirm_order text; 1 in, 0 out. t0m0p0c0 is the 15 November request, t1m1p1c1 that of 24 December. noname: the prompt edit without the words that name change_pizza; noname-values: that and the 2 December change. lock-on: the order lock's prompt, without and with the tool. heldout: a Veggie Supreme order, without and with the ID explained in the tool text. december-asks-id: text replies to t1m1p1c1 that ask the customer for an ID (as ID, pizza_id or item_id; an offer to look IDs up does not count). resources/conditions.md says how.",
+ "counts": {
+  "december-asks-id": [
+   76,
+   80
+  ],
+  "heldout-none": [
+   80,
+   80
+  ],
+  "heldout-tools": [
+   6,
+   80
+  ],
+  "lock-on-with": [
+   47,
+   80
+  ],
+  "lock-on-without": [
+   60,
+   80
+  ],
+  "noname": [
+   35,
+   80
+  ],
+  "noname-values": [
+   65,
+   80
+  ],
+  "t0m0p0c0": [
+   46,
+   80
+  ],
+  "t0m0p1c0": [
+   74,
+   80
+  ],
+  "t0m0p1c1": [
+   59,
+   80
+  ],
+  "t0m1p0c0": [
+   62,
+   80
+  ],
+  "t0m1p0c1": [
+   31,
+   80
+  ],
+  "t0m1p1c0": [
+   6,
+   80
+  ],
+  "t0m1p1c1": [
+   1,
+   80
+  ],
+  "t1m0p0c0": [
+   9,
+   80
+  ],
+  "t1m0p0c1": [
+   8,
+   80
+  ],
+  "t1m0p1c0": [
+   9,
+   80
+  ],
+  "t1m0p1c1": [
+   9,
+   80
+  ],
+  "t1m1p0c1": [
+   3,
+   80
+  ],
+  "t1m1p1c0": [
+   2,
+   80
+  ],
+  "t1m1p1c1": [
+   0,
+   80
+  ]
+ }
+}
