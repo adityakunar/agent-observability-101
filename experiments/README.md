@@ -24,7 +24,7 @@ drift falls on both sides.
 | Card | The lesson | Verdict |
 |---|---|---|
 | 1 [Check the answer against the record](host-check.md) | A model saying "done" is not proof; check each answer against the shop's record | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026<!--/--> |
-| 2 [A smaller version is another model](setup-or-model.md) | Check that a shrunk model can ask the shop to act before blaming your code | The 4-bit Bolt wrote its requests as text; our own check lifted Gemma |
+| 2 [One test sentence is not a test of a model](setup-or-model.md) | One sentence can make a working model look broken | 4-bit Bolt: <!--openings:bolt4-old.whole.before count-->2 of 48<!--/--> swaps with our usual opening, <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> with four others: <!--openings:bolt4-old.whole gap-->+92<!--/--> points (<!--openings:bolt4-old.whole range-->+78 to +96<!--/-->), on the prompt before 24 December, separate runs that took turns |
 | 3 [One prompt line, two models](prompt-line.md) | A prompt line tuned on one model is a change for every model | Fixed Bolt's first turn; Gemma likely worse, not settled (separate runs) |
 | 4 [One wish, several wordings](messy-customers.md) | Your tests measure the sentences you wrote, not the bot | One add-on: 17 of 18 chats with the word "add", 0 of 24 without; 11 of 12 first orders work (separate runs) |
 | 5 [An upgrade changes more than its version](dependency.md) | An upgrade can bring changes the stamp does not see | Keep 1.1.0; the slowdown likely came with Python 3.14 |
@@ -56,7 +56,8 @@ then writes it beside the date of the count, as "(prompt changed since)". A new
 or removed tool counts as a change too. To see what changed, `make compare` prints the
 changed lines of the prompt and of each tool between two saved runs. A
 [replay](../deep-dish/first-order/) sends old and new requests in one job, so its result
-file holds the fingerprints of each request.
+file holds the fingerprints of each request. Cards 2 and 3 compare two prompts, so theirs
+hold one set for each.
 
 That flags a result to measure again. It does not say that the result broke, or
 which sentence would break it: that takes a run, such as `make promise-check`. It
@@ -68,7 +69,7 @@ to the messages that the host itself sends the model, such as a correction
 **Disk cache.** From 13 December 2026, `make model` and `make up` start rapid-mlx
 with no prompt cache loaded from disk (`--disable-disk-caches`). Most recorded starts
 loaded one (8 to 14 entries). The exceptions: card 1's job kept no model log, card
-2's two Bolt starts found no cache to load, and one of the two recorded logs of card
+2 ran after the change, and one of the two recorded logs of card
 5's first 1.1.8 start shows no load. Per the code, only the first request after each
 start differs, so the medians on the cards should barely move: a guess, not measured. The stamp does not record this setting.
 

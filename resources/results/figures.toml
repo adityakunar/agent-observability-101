@@ -87,3 +87,13 @@ bars = [
     ["+ allowed values listed", "2 December", "first-order:t1m1p1c0", "red"],
     ["+ confirm_order text", "7 December, as on 24 December", "first-order:t1m1p1c1", "red"],
 ]
+
+[card-2-one-opening]
+title = "The allergy swap, prompt before 24 Dec (95% interval)"
+again = "the commands on experiments/setup-or-model.md"
+bars = [
+    ["Bolt 4-bit, our opening", "“Hi, I'll take a personal...”", "openings:bolt4-old.whole.before", "red"],
+    ["Bolt 4-bit, four others", "12 chats each", "openings:bolt4-old.whole.after", "green"],
+    ["Bolt 8-bit, our opening", "“Hi, I'll take a personal...”", "openings:bolt8-old.whole.before", "red"],
+    ["Bolt 8-bit, four others", "12 chats each", "openings:bolt8-old.whole.after", "green"],
+]

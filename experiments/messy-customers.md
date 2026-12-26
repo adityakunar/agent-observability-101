@@ -103,7 +103,7 @@ design, with its cut-offs, was written before the run.
 **Rerun.** One pass, 6 chats a wording:
 
 ```bash
-for page in customers/wording/*.toml; do
+for page in customers/wording/{margherita,bbq,veggie,addon}-*.toml; do
     make measure SCENARIO=wording/$(basename "$page" .toml) CHATS=2 TEMPERATURE=0.2
 done
 ```

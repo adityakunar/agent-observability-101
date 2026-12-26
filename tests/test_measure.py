@@ -79,9 +79,9 @@ def test_the_readme_customer_types_what_the_readme_shows():
     assert f"`{messages[4]}`" in guide  # the address; the yes is in the reader's own words
 
 
-@pytest.mark.parametrize("wish", ["margherita", "bbq", "veggie", "addon"])
+@pytest.mark.parametrize("wish", ["margherita", "bbq", "veggie", "addon", "allergy"])
 def test_the_wordings_of_one_wish_differ_only_in_the_words(wish):
-    # Card 4 compares wordings: a page that promised something else would compare two wishes.
+    # Cards 2 and 4 compare wordings: a page that promised something else would compare two wishes.
     pages = [
         customer(f"wording/{p.stem}")
         for p in project_path("customers/wording").glob(f"{wish}-*.toml")

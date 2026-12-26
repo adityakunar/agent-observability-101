@@ -117,6 +117,11 @@ Published 13 Dec 2026 at tag
   called better. Two later jobs of the same size read +37 and +7, so the card
   now uses one job of <!--catch:allergen.2.before of-->102<!--/--> chats a side: <!--catch:allergen.2.before done-->60<!--/--> against <!--catch:allergen.2.after done-->81<!--/-->. The three readings stay
   in the chapter, in rule 4, as the lesson.
+- **Card 2, setup or model.** It said "A smaller version is another model" and
+  "It is the 4-bit version": on 7 Dec 2026 the 4-bit Bolt did the swap in 2 of 63
+  chats and wrote its requests as text in 61. All those chats opened with one
+  sentence. On 26 Dec, with the same prompt, the same 4-bit Bolt did the swap in
+  <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> chats in four other wordings, so the card is now about the test.
 - **Card 4, messy customers.** The first-turn swing was 29 to 95 points, from
   a run of 8 Dec 2026 on a commit that is not on main. A rerun on main's code,
   15 to 16 Dec, held the direction for all three scripted customers, with a

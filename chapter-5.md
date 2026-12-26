@@ -113,8 +113,8 @@ commits that send the model the same input, ranged from 12 to 21 swaps.
 **The check.** `make experiment` runs both sides in one job, in the order
 before, after, after, before, before, after. Compare warns when two runs come
 from separate jobs. **The limit.** A model, a prompt line, a customer page and
-a server version cannot share a job. Cards 2 to 5 alternate or rotate separate
-runs instead.
+a server version cannot share a job. Cards 2 to 5 alternate separate runs
+instead.
 
 Each count in rules 2 and 3 is a run of:
 
@@ -157,7 +157,7 @@ So first name the smallest gap worth acting on.
 
 ### Rule 5: two changes need a grid
 
-To learn about the model and the check together, run every combination, as
+To learn about the model and the prompt together, run every combination, as
 [card 2](experiments/setup-or-model.md) does. The bench has no grid: we ran that one by hand.
 
 ### Rule 6: let the bench set the test, not habit
@@ -175,7 +175,7 @@ with its sample, limits and rerun, is in [experiments/](experiments/).
 | card | what we asked | what we changed | what happened |
 |---|---|---|---|
 | 1 | Does checking the answer get the swap done? | the host's check, off and on | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026<!--/--> (Figure 1) |
-| 2 | Can we swap in a new model of the same size? | Gemma for Bolt, both 4-bit | Bolt wrote its requests as text (Figure 2) |
+| 2 | Is the new model broken, or our test? | the customer's order | 4-bit Bolt: <!--openings:bolt4-old.whole.before count-->2 of 48<!--/--> with our opening, <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> with four others, <!--openings:bolt4-old.whole gap-->+92<!--/--> points (<!--openings:bolt4-old.whole range-->+78 to +96<!--/-->), on the prompt before 24 December, separate runs (Figure 2) |
 | 3 | Is a question asked twice the model, or our prompt? | one line of the prompt | fixed Bolt, likely hurt Gemma (Figure 3) |
 | 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without, separate runs (Figure 4) |
 | 5 | Is the new server version safe to ship? | rapid-mlx 1.1.0 to 1.1.8 | none shown worse, slower, likely Python (Figure 5) |
@@ -210,38 +210,36 @@ shows. Send a mismatch back once, before the customer reads it.
 The check does not fix every chat: with it on, 21 of 102 still ended without
 the swap. [Full card →](experiments/host-check.md)
 
-### Card 2: a smaller version is another model
+### Card 2: one test sentence is not a test of a model
 
-**A shrunk version of a model is a different model. Check that it can ask the
-shop to act before you blame your own code.**
+**One test sentence can make a working model look broken. Say the same wish in
+several ways before you judge one.**
 
-This is the model swap: Nemotron 3.5 Bolt for Gemma. Both ran as 4-bit versions.
-Such a version is the same model with its numbers rounded to fewer digits, so
-that it fits in a laptop's memory. Bolt did the swap in 2 of 63 chats, Gemma
-in 34. Each model had one job per round, for three rounds. Bolt wrote its
-requests to the shop's code into its reply, as plain text. The template that
-turns the chat into the text the model reads was not the cause
-([deep-dish](deep-dish/what-the-model-reads/)): with Gemma's template, 57 of
-63 chats did the same. The rounding was the cause.
+We tried a new model, Nemotron 3.5 Bolt, in two versions: 8-bit, and 4-bit, the
+same model with its numbers rounded to fewer digits. Our
+[test customer](customers/allergen.toml) orders a BBQ Chicken, then asks to swap it
+if the sauce contains celery. It does, so we count the swaps in the cart. With the
+opening we always used, the 4-bit did <!--openings:bolt4-old.whole.before count-->2 of 48<!--/-->: it wrote
+its requests to the shop's code as plain text, and nothing ran. In four other wordings, with
+the same prompt (from before 24 December), it did <!--openings:bolt4-old.whole.after count-->46 of 48<!--/-->:
+<!--openings:bolt4-old.whole gap-->+92<!--/--> points (<!--openings:bolt4-old.whole range-->+78 to +96<!--/-->), in separate runs that
+took turns.
 
-This is card 1's failure from the other side. There, the model never asked for
-the change. Here it asked for tools, but as plain text that nothing ran, so
-the cart stayed empty.
+![Figure 2. Swap done: Bolt 4-bit 2 of 48 with our usual opening, 46 of 48 with four others; Bolt 8-bit 18 of 48 and 48 of 48.](resources/figures/card-2-one-opening.svg)
 
-![Figure 2. Requests written as text: Gemma 4-bit 0 of 63, Bolt 4-bit 61 of 63; second round, check on, Bolt 8-bit 0 of 126, 4-bit 87 of 126.](resources/figures/card-2-request-as-text.svg)
+*Figure 2. Both versions often fail on the one opening we always used.*
 
-*Figure 2. The failure follows the 4-bit version, not the template.*
-
-| first message, same round | the reply the customer read | the cart after |
+| Bolt 4-bit, first message | the reply | the cart after |
 |---|---|---|
-| Gemma 4-bit | Your cart has one personal BBQ Chicken with thin crust for 9.99 EUR. Is there anything else I can get for you? | 1 × BBQ Chicken, Personal · Thin crust |
-| Bolt 4-bit | `browse_menu{category:<\|"\|>pizza<\|"\|>}` | empty |
+| Hi, I'll take a personal BBQ Chicken with thin crust | `browse_menu{category:<\|"\|>pizza<\|"\|>}` | empty |
+| large bbq chicken thin crust, sprite pls | What is your address for delivery? | 1 × BBQ Chicken, Large · Thin crust; 1 × Sprite |
 
-**Monday.** Before you test a new model version, send it ten requests that need
-an action. Count how many reach your code as real requests.
+**Monday.** Take the test behind your last model choice. Write it four more ways,
+run them all, and compare the counts.
 
-61 of Bolt's 63 chats are word for word the same: read its count as "fails the
-same way", not as a rate. [Full card →](experiments/setup-or-model.md)
+This card counts carts, not whether the reply answers the allergy question.
+We do not know which part of our opening matters: the others also ask for a large
+pizza and a Sprite. [Full card →](experiments/setup-or-model.md)
 
 ### Card 3: one prompt line, two models
 
@@ -323,8 +321,8 @@ would settle it. The probe shows a third of each call's loss. [Full card
 ## What this cannot do
 
 One shop, one machine, three versions of two small local models, and one
-customer page for cards 1 to 3. The intervals treat chats as independent, and
-cards 2 and 3 show a model whose chats are not. The runs up to 6 December and
+customer wish for cards 1 to 3. The intervals treat chats as independent, and
+card 3 shows a model whose chats are not. The runs up to 6 December and
 the November code used an older description of the tool that places the order.
 Those runs are the opening, the 85 of 180 and card 1's first job.
 
