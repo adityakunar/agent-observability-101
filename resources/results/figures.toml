@@ -97,3 +97,15 @@ bars = [
     ["Bolt 8-bit, our opening", "“Hi, I'll take a personal...”", "openings:bolt8-old.whole.before", "red"],
     ["Bolt 8-bit, four others", "12 chats each", "openings:bolt8-old.whole.after", "green"],
 ]
+
+[card-3-prompt-line]
+title = "One prompt line, before and after (95% interval)"
+again = "the commands on experiments/prompt-line.md"
+bars = [
+    ["Gemma, before", "README order, first message", "prompt-line:gemma-readme.whole.before", "grey"],
+    ["Gemma, after", "README order, first message", "prompt-line:gemma-readme.whole.after", "green"],
+    ["Bolt 4-bit, before", "allergy swap", "prompt-line:bolt4-swap.whole.before", "grey"],
+    ["Bolt 4-bit, after", "allergy swap", "prompt-line:bolt4-swap.whole.after", "green"],
+    ["Bolt 8-bit, before", "allergy swap", "prompt-line:bolt8-swap.whole.before", "grey"],
+    ["Bolt 8-bit, after", "allergy swap", "prompt-line:bolt8-swap.whole.after", "green"],
+]

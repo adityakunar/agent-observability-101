@@ -73,10 +73,10 @@ can read it, and a program can check it. `then` reads the shop's record, never
 the reply, so a confident sentence scores nothing.
 
 **The trap, in our own table.** A promise whose `given` does not hold is left
-out of the count. In card 3, one model kept its second promise in 22 of 22
-turns. It had missed the first in 41 of 63 chats, and those chats never reached
-the second. **The check.** Every count prints done out of possible. Read the
-"out of", and read the first turn first.
+out of the count. In card 3, before the change, one model kept its second
+promise in 21 of 21 turns. It had missed the first in 33 of 54 chats, and those
+chats never counted for the second. **The check.** Every count prints done out
+of possible. Read the "out of", and read the first turn first.
 
 **The limit.** A promise covers one wording. In card 4, an add-on worked in
 17 of 18 chats with the word "add" and in 0 of 24 without. Write each promise
@@ -158,7 +158,7 @@ So first name the smallest gap worth acting on.
 ### Rule 5: two changes need a grid
 
 To learn about the model and the prompt together, run every combination, as
-[card 2](experiments/setup-or-model.md) does. The bench has no grid: we ran that one by hand.
+[card 3](experiments/prompt-line.md) does. The bench has no grid: we ran that one by hand.
 
 ### Rule 6: let the bench set the test, not habit
 
@@ -176,7 +176,7 @@ with its sample, limits and rerun, is in [experiments/](experiments/).
 |---|---|---|---|
 | 1 | Does checking the answer get the swap done? | the host's check, off and on | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026<!--/--> (Figure 1) |
 | 2 | Is the new model broken, or our test? | the customer's order | 4-bit Bolt: <!--openings:bolt4-old.whole.before count-->2 of 48<!--/--> with our opening, <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> with four others, <!--openings:bolt4-old.whole gap-->+92<!--/--> points (<!--openings:bolt4-old.whole range-->+78 to +96<!--/-->), on the prompt before 24 December, separate runs (Figure 2) |
-| 3 | Is a question asked twice the model, or our prompt? | one line of the prompt | fixed Bolt, likely hurt Gemma (Figure 3) |
+| 3 | What does a prompt fix for one model do to the others? | one line of the prompt | Bolt 4-bit's swap <!--prompt-line:bolt4-swap.whole.before done-->3<!--/--> to <!--prompt-line:bolt4-swap.whole.after count-->53 of 54<!--/-->, <!--prompt-line:bolt4-swap.whole gap-->+93<!--/--> points (<!--prompt-line:bolt4-swap.whole range-->+80 to +97<!--/-->), separate runs (Figure 3) |
 | 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without, separate runs (Figure 4) |
 | 5 | Is the new server version safe to ship? | rapid-mlx 1.1.0 to 1.1.8 | none shown worse, slower, likely Python (Figure 5) |
 
@@ -241,30 +241,34 @@ This card counts carts, not whether the reply answers the allergy question.
 We do not know which part of our opening matters: the others also ask for a large
 pizza and a Sprite. [Full card →](experiments/setup-or-model.md)
 
-### Card 3: one prompt line, two models
+### Card 3: one prompt line, three models
 
-**A prompt line tuned on one model is a change for every model you serve.**
+**One new line in a prompt can act on a different message in each model. Count
+every model that reads it.**
 
-The 8-bit Bolt asked for the size and crust after the customer had given both.
-We reworded one line of the system prompt. It now reads: "Use every choice the
-customer already gave; ask one concise question only for a missing one." On
-Bolt, the first turn went from 22 to 63 of 63. On Gemma, the swap fell from 57
-to 47 of 63, in separate, alternating runs.
+On 24 December we added a line to the prompt, to make Gemma open the menu by
+itself ([why](deep-dish/first-order/)). Our README's first order asks for
+three items and a deal at once; we count the cart. On Gemma the line fixed it:
+<!--prompt-line:gemma-readme.whole.before done-->1<!--/--> to <!--prompt-line:gemma-readme.whole.after count-->18 of 18<!--/--> chats,
+<!--prompt-line:gemma-readme.whole gap-->+94<!--/--> points (<!--prompt-line:gemma-readme.whole range-->+68 to +99<!--/-->).
+On 4-bit Bolt that order already worked. Card 2's swap went from
+<!--prompt-line:bolt4-swap.whole.before done-->3<!--/--> to <!--prompt-line:bolt4-swap.whole.after count-->53 of 54<!--/-->,
+<!--prompt-line:bolt4-swap.whole gap-->+93<!--/--> points (<!--prompt-line:bolt4-swap.whole range-->+80 to +97<!--/-->).
+These are separate runs.
 
-![Figure 3. Bolt 8-bit, turn 1: 22 to 63 of 63. Gemma 4-bit, turn 2: 57 to 47 of 63.](resources/figures/card-3-prompt-line.svg)
+![Figure 3. One prompt line, before and after. Gemma, README order: 1 and 18 of 18. Bolt 4-bit, allergy swap: 3 and 53 of 54. Bolt 8-bit: 21 and 54 of 54.](resources/figures/card-3-prompt-line.svg)
 
-*Figure 3. Bolt +65 points (+51 to +76); Gemma -16 (-29 to -3).*
+*Figure 3. The same line, a big change in each model, on a different message.*
 
-| Bolt 8-bit, turn 1 | the model's last line | the cart after |
+| before the change, first message | the reply | the cart after |
 |---|---|---|
-| line as it is | What size and crust would you like for the BBQ Chicken pizza? | empty |
-| line reworded | Do you want to add a side or a drink? | 1 × BBQ Chicken, Personal · Thin crust |
+| Gemma, "A large pepperoni on thin crust, garlic bread and a Coke. Apply the meal deal." | [...] Would you like me to browse the menu? | empty |
+| Bolt 8-bit, "Hi, I'll take a personal BBQ Chicken with thin crust" | What size and crust would you like for the BBQ Chicken pizza? | empty |
 
-**Monday.** When you change a prompt line, run your tests on every model that
-reads that prompt.
+**Monday.** Take your last prompt change. Run the customers it was not written
+for, on every model that reads that prompt.
 
-Gemma's loss is not settled: another job counted its as-is side at 55 of 63,
-and against that, 47 is can't tell. [Full card →](experiments/prompt-line.md)
+In card 2's four other wordings, Bolt's swap already worked before. [Full card →](experiments/prompt-line.md)
 
 ### Card 4: one wish, several wordings
 
@@ -321,8 +325,8 @@ would settle it. The probe shows a third of each call's loss. [Full card
 ## What this cannot do
 
 One shop, one machine, three versions of two small local models, and one
-customer wish for cards 1 to 3. The intervals treat chats as independent, and
-card 3 shows a model whose chats are not. The runs up to 6 December and
+or two customer wishes for cards 1 to 3. The intervals treat chats as
+independent, and card 3 shows a model whose chats are not. The runs up to 6 December and
 the November code used an older description of the tool that places the order.
 Those runs are the opening, the 85 of 180 and card 1's first job.
 

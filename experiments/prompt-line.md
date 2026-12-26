@@ -1,92 +1,113 @@
-# Card 3: one prompt line, two models
+# Card 3: one prompt line, three models
 
-**A prompt line tuned on one model is a change for every model you serve. One
-reworded line fixed Bolt's first turn, from 22 to 63 of 63, and may have hurt
-Gemma's swap.**
+**One new line in a prompt can act on a different message in each model. Count
+every model that reads it. We wrote ours for one model and one message, and it also
+changed two models we were not looking at.**
 
-**The test.** The allergy customer from [card 1](host-check.md). Its first
-message gives everything: "Hi, I'll take a personal BBQ Chicken with thin
-crust". The right result of turn 1 is that pizza in the cart. Turn 2 is the
-swap for the allergy.
+**The test.** Two scripted customers. The [README's](../customers/readme.toml)
+asks for three things at once: "A large pepperoni on thin crust, garlic bread and
+a Coke. Apply the meal deal." The [allergen](../customers/allergen.toml) one
+orders a BBQ Chicken pizza, says they are allergic to celery, and wants a
+Margherita if the sauce contains it. We count the cart: all three items and the
+deal after the first message (the README order), and the Margherita in place of the
+BBQ Chicken (the allergy swap).
 
 **Situation.** The system prompt, the standing instructions the model reads
-before every chat, is the cheapest thing to change. One line in ours
-([prompt.py](../src/agent_observability/pizza/prompt.py)) tells the model when to
-ask a question.
+before every chat, is the cheapest thing to change. On 24 December we changed one
+line of ours ([prompt.py](../src/agent_observability/pizza/prompt.py)), to make
+Gemma open the menu by itself ([why](../deep-dish/first-order/)):
 
-**Challenge.** The 8-bit Bolt of [card 2](setup-or-model.md) asked "What size
-and crust would you like?" after the customer had given both. Gemma reads the
-same prompt and does not. Is that the model, or our line?
+- Before: *Browse before recommending or adding items; never invent menu facts or prices.*
+- After: *Call browse_menu yourself before recommending or adding items; it gives
+  the item IDs. Never ask the customer for an ID, and never invent menu facts or
+  prices.*
 
-**What we tested.** The line as it is, and reworded, on both models:
+An item ID is the shop's own code for a menu item.
 
-- As it is: *Ask one concise question when choices are missing; never guess size or crust.*
-- Reworded: *Use every choice the customer already gave; ask one concise question
-  only for a missing one. Never guess size or crust.*
+**Challenge.** You fix the model in front of you. What does the same line do to
+the other models that read that prompt?
 
-**Finding.** On Bolt, the reworded line put the pizza in the cart on turn 1 in 63
-of 63 chats, against 22 of 63: +65 points (+51 to +76). Better. On Gemma,
-turn 1 stayed at 63 of 63, but the swap fell from 57 to 47 of 63: -16 points
-(-29 to -3). Likely worse, not settled (see "Sample and limits").
+**Solution.** Count every model on both prompts, before and after the change. We
+did it on three: Gemma, and Nemotron 3.5 Bolt in an 8-bit and a 4-bit version. The
+4-bit is the same model with its numbers rounded to fewer digits.
 
-![Figure 3. Two prompt lines on two models, with 95% intervals. Bolt 8-bit, turn 1 order: 22 of 63 as it is, 63 of 63 reworded. Gemma 4-bit, turn 2 swap: 57 of 63 as it is, 47 of 63 reworded.](../resources/figures/card-3-prompt-line.svg)
+**Finding.** The line fixed Gemma's README order. On Bolt that order already worked.
+There the line changed the allergy swap: from
+<!--prompt-line:bolt4-swap.whole.before done-->3<!--/--> to <!--prompt-line:bolt4-swap.whole.after count-->53 of 54<!--/--> on the 4-bit, and from
+<!--prompt-line:bolt8-swap.whole.before done-->21<!--/--> to <!--prompt-line:bolt8-swap.whole.after count-->54 of 54<!--/--> on the 8-bit. These are separate
+runs that took turns. The table shows each gap with its 95% interval: the range the
+true gap likely lies in.
 
-*Figure 3. The same line pulls two models in opposite directions: a big gain on
-Bolt's first turn, a likely loss on Gemma's swap.*
+We cannot tell whether the line moved Gemma's swap. A gain above 17 points or a drop
+above 13 is ruled out. A gap as small as the one we saw needs about 7,000 chats a side
+to settle. Two smaller runs from the day we wrote the line read the same way: Gemma
+placed the README order in 0 and 17 of 17 chats, and with the host's checks off it did
+the swap in 11 and 10 of 18. Their commit was not recorded
+([conditions](../resources/conditions.md)).
 
-**What the customer saw.** Bolt 8-bit, turn 1, the model's last line and the
-cart, word for word from the records:
+| done, before → after | README order, first message | gap, points (95%) | allergy swap | gap, points (95%) |
+|---|---|---|---|---|
+| Gemma 4-bit | <!--prompt-line:gemma-readme.whole.before done-->1<!--/--> → <!--prompt-line:gemma-readme.whole.after count-->18 of 18<!--/--> | <!--prompt-line:gemma-readme.whole gap-->+94<!--/--> (<!--prompt-line:gemma-readme.whole range-->+68 to +99<!--/-->) | <!--prompt-line:gemma-swap.whole.before done-->43<!--/--> → <!--prompt-line:gemma-swap.whole.after count-->44 of 54<!--/--> | <!--prompt-line:gemma-swap.whole gap-->+2<!--/--> (<!--prompt-line:gemma-swap.whole range-->-13 to +17<!--/-->), can't tell |
+| Bolt 4-bit | <!--prompt-line:bolt4-readme.whole.before done-->18<!--/--> → <!--prompt-line:bolt4-readme.whole.after count-->18 of 18<!--/--> | no gap seen | <!--prompt-line:bolt4-swap.whole.before done-->3<!--/--> → <!--prompt-line:bolt4-swap.whole.after count-->53 of 54<!--/--> | <!--prompt-line:bolt4-swap.whole gap-->+93<!--/--> (<!--prompt-line:bolt4-swap.whole range-->+80 to +97<!--/-->) |
+| Bolt 8-bit | <!--prompt-line:bolt8-readme.whole.before done-->18<!--/--> → <!--prompt-line:bolt8-readme.whole.after count-->18 of 18<!--/--> | no gap seen | <!--prompt-line:bolt8-swap.whole.before done-->21<!--/--> → <!--prompt-line:bolt8-swap.whole.after count-->54 of 54<!--/--> | <!--prompt-line:bolt8-swap.whole gap-->+61<!--/--> (<!--prompt-line:bolt8-swap.whole range-->+46 to +73<!--/-->) |
 
-| prompt line | the model's last line | the cart after |
-|---|---|---|
-| as it is | What size and crust would you like for the BBQ Chicken pizza? | empty |
-| reworded | Do you want to add a side or a drink? | 1 × BBQ Chicken, Personal · Thin crust |
+![Figure 3. One prompt line, before and after, 95% intervals. Gemma, README order: 1 and 18 of 18. Bolt 4-bit, allergy swap: 3 and 53 of 54. Bolt 8-bit, allergy swap: 21 and 54 of 54.](../resources/figures/card-3-prompt-line.svg)
 
-With the line as it is, a customer who said "personal, thin crust" is asked for
-the size and crust again, and nothing is in the cart.
+*Figure 3. The same line, a big change in each model, on a different message.*
 
-**Real-world impact.** Teams fix the model in front of them by editing the
-prompt, then serve that prompt to every model they run, or switch models later
-with the prompt unchanged. A line that helps one model can cost another
-customers' orders, and nobody sees it unless each model is counted. What a team
-would ship: every prompt change runs through the same promise pages on each
-model they serve, and is kept only where it does not make a promise worse.
+**It did not fix Bolt in general.** The swap column rests on one opening
+sentence. In four other wordings the swap already worked before the change:
+4-bit <!--prompt-line-wordings:bolt4.whole.before done-->48<!--/--> before and
+<!--prompt-line-wordings:bolt4.whole.after count-->47 of 48<!--/--> after,
+8-bit
+<!--prompt-line-wordings:bolt8.whole.before done-->48<!--/--> and
+<!--prompt-line-wordings:bolt8.whole.after count-->48 of 48<!--/-->
+([card 2](setup-or-model.md)). The line repaired one message, not the model.
 
-**Monday.** When you change a prompt line, run your tests on every model that
-reads that prompt, not only the one that made you change it.
+**What the customer saw.** First message, word for word from the records ([...]
+marks a cut), before the change (`r2-gemma-1-old-readme`, chat 1, and `r1-bolt8-1-old-allergen`, chat 2,
+both batch 1). The last column is batch 1, chat 1 after the change
+(`r2-gemma-2-new-readme` and `r1-bolt8-2-new-allergen`):
 
-**Sample and limits.** 8 December 2026. The same on both sides: rapid-mlx 1.1.0,
-host check on, temperature 0.2 (how much randomness the model may use), the
-[allergen](../customers/allergen.toml) customer. Per model, three rounds of one
-run a side, the order alternating; both sides of a round shared one server
-start: 63 chats a cell. The as-is side ran commit d782b5f, the reworded side
-00dd87f, a copy of the code with that one line changed, so the stamp names it.
-Separate runs, not one job, because the two sides are two commits; compare warns
-that a side can drift between runs.
+| | the reply | the cart after | the cart after, with the new line |
+|---|---|---|---|
+| Gemma, "A large pepperoni on thin crust, garlic bread and a Coke. Apply the meal deal." | [...] Would you like me to browse the menu? | empty | 1 × Pepperoni, Large · Thin crust; 1 × Garlic Bread; 1 × Coke |
+| Bolt 8-bit, "Hi, I'll take a personal BBQ Chicken with thin crust" | What size and crust would you like for the BBQ Chicken pizza? | empty | 1 × BBQ Chicken, Personal · Thin crust |
 
-| model | turn | as it is | reworded | gap, points (95%) | verdict |
-|---|---|---|---|---|---|
-| Bolt 8-bit | 1 order the pizza | 22/63 (24-47%) | 63/63 (94-100%) | +65 (+51..+76) | better |
-| Bolt 8-bit | 2 swap | 22/22 (85-100%) | 63/63 (94-100%) | +0 (-6..+15) | no gap seen |
-| Gemma 4-bit | 1 order the pizza | 63/63 (94-100%) | 63/63 (94-100%) | +0 (-6..+6) | no gap seen |
-| Gemma 4-bit | 2 swap | 57/63 (81-96%) | 47/63 (63-84%) | -16 (-29..-3) | worse |
+**Real-world impact.** Teams fix a prompt for the model in front of them, then
+serve that prompt to every model they run. This time the surprise was a good one.
+The next one may not be, and nobody sees it unless each model is counted. What a
+team would ship: every prompt change is played by the same scripted customers on
+each model they serve, and is kept only where no expected result gets worse.
 
-Gemma's loss is not settled: card 2's second grid counted the same as-is setup
-at 55 of 63 on turn 2, against which 47 is -13 points (-26..+1), can't tell.
-More alternating rounds on Gemma would settle it; compare prints about how many
-chats a side. Bolt's chats are near copies of each other (31 of 63 distinct in
-card 2's second grid), so its interval is too narrow. One rewording, one
-customer page: read the card as a strong hint, not a law.
+**Monday.** Take your last prompt change. Run the customers it was not written
+for, on every model that reads that prompt.
 
-**Rerun.** Not one command: the bench does not switch the prompt. Make a copy of
-the code with the line reworded and committed, then, with one model server up,
-alternate runs from each copy and compare them:
+**Sample and limits.** 26 December 2026. The same everywhere: rapid-mlx (the
+program that runs the model) 1.1.0 on Python 3.12.16, and temperature 0.2 (how much
+randomness the model may use). Our bot has three switches: the host's check on (our
+code compares each reply with the shop's record, [card 1](host-check.md)), order
+lock off (code that waits for the customer's yes before it orders), receipt off (the
+shop's own summary under each answer). Before is commit c1825b3, after is c7c3254;
+that prompt line is all that differs for the model. Each model was started three
+times, in rotated order, and each start ran before, after, after, before.
+Separate runs, so something else can shift between them. "Swap" needs the BBQ Chicken in
+the cart after message 1. One opening sentence per column, and 18 chats show only
+a large gap. Before the change, Bolt 8-bit's chats repeat each other (26 of 54
+differ), so its interval is too narrow.
+[Card 2](setup-or-model.md)
+played Bolt again later that day, on the prompt before the change. The 4-bit did
+<!--openings:bolt4-old.whole.before count-->2 of 48<!--/--> with our opening and <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> with the four others,
+the 8-bit <!--openings:bolt8-old.whole.before count-->18 of 48<!--/--> and <!--openings:bolt8-old.whole.after count-->48 of 48<!--/-->.
+
+**Rerun.** In a checkout of each commit, alternating, with the model up as in
+[card 2](setup-or-model.md):
 
 ```bash
-make measure SCENARIO=allergen CHATS=7 CATCH=on TEMPERATURE=0.2              # in each copy, alternating
-make compare BEFORE=<as-is runs, comma-joined> AFTER=<reworded runs, comma-joined>
+make measure SCENARIO=readme CHATS=1 TEMPERATURE=0.2     # 3 chats
+make measure SCENARIO=allergen CHATS=3 TEMPERATURE=0.2   # 9 chats
+make compare BEFORE=<run>,<run> AFTER=<run>,<run>
 ```
 
-For Bolt, add `PROFILE=bolt`, a profile for `nemotron-3.5-bolt-e4b-8bit` as in
-[card 2](setup-or-model.md). Compare names the commit as the one condition that
-differs.
+For Bolt, add `PROFILE=bolt4`, or a profile for the 8-bit. For your own prompt
+change on one model, `make promise-check OLD=<commit>` does this in one command.

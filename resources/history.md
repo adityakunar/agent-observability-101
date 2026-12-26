@@ -122,6 +122,11 @@ Published 13 Dec 2026 at tag
   chats and wrote its requests as text in 61. All those chats opened with one
   sentence. On 26 Dec, with the same prompt, the same 4-bit Bolt did the swap in
   <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> chats in four other wordings, so the card is now about the test.
+- **Card 3, one prompt line.** It tested another line, on 8 Dec 2026: "Use every
+  choice the customer already gave; ask one concise question only for a missing one."
+  Bolt 8-bit's first turn went from 22 to 63 of 63, and Gemma's swap fell from 57 to 47
+  of 63, "not settled". The fault it repaired is gone on today's prompt without it, so
+  the card now shows the line of 24 Dec, and the claim about Gemma's loss is dropped.
 - **Card 4, messy customers.** The first-turn swing was 29 to 95 points, from
   a run of 8 Dec 2026 on a commit that is not on main. A rerun on main's code,
   15 to 16 Dec, held the direction for all three scripted customers, with a

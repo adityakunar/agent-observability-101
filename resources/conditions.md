@@ -11,9 +11,9 @@ the item IDs. Never ask the customer for an ID". The counts behind the figures o
 Chapters 1 to 4 and of [card 1](../experiments/host-check.md) were recorded again after it,
 on <!--catch: day-->24 Dec 2026<!--/--> and <!--temperature: day-->25 Dec 2026<!--/-->, at commit <!--catch: commit-->e43a8e5<!--/-->
 ([why it changed](history.md#readme)), and [card 4](../experiments/messy-customers.md) was run again after it too.
-[Card 2](../experiments/setup-or-model.md) compares the prompts before and after it.
+[Card 3](../experiments/prompt-line.md) compares the prompts before and after it; [card 2](../experiments/setup-or-model.md) ran on the one before.
 "Today's code", here and in history.md, is the agent at that commit. Rows with an
-earlier date, cards 3 and 5 and the deep-dishes were recorded before the change, apart from the
+earlier date, card 5 and the deep-dishes were recorded before the change, apart from the
 [first-order deep-dish](#deep-dish-the-new-tool-that-broke-an-old-order).
 Since then each result file holds a fingerprint of the prompt and of each tool's text,
 so a later change writes itself beside the dates below
