@@ -97,7 +97,8 @@ The November run recorded neither its code nor its server, so the 6 of 30
 stays unexplained.
 
 **The check.** Now every run carries a stamp: the commit, the model the client
-asked for, the server's version and its Python, and each switch
+asked for and its exact files, the server's version, its Python and when it
+started, and each switch
 ([conditions.py](src/agent_observability/observe/conditions.py)). `make
 experiment` refuses a page that changes two switches. `make compare` lists each
 condition that differs, and gives a verdict only when exactly one differs.
@@ -173,7 +174,7 @@ with its sample, limits and rerun, is in [experiments/](experiments/).
 
 | card | what we asked | what we changed | what happened |
 |---|---|---|---|
-| 1 | Does checking the answer get the swap done? | the host's check, off and on | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/--> (Figure 1) |
+| 1 | Does checking the answer get the swap done? | the host's check, off and on | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026<!--/--> (Figure 1) |
 | 2 | Can we swap in a new model of the same size? | Gemma for Bolt, both 4-bit | Bolt wrote its requests as text (Figure 2) |
 | 3 | Is a question asked twice the model, or our prompt? | one line of the prompt | fixed Bolt, likely hurt Gemma (Figure 3) |
 | 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without, separate runs (Figure 4) |

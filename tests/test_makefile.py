@@ -11,19 +11,25 @@ MAKEFILE = Path(__file__).parents[1] / "Makefile"
 PINNED = re.search(r"^RAPID_MLX_VERSION\s*\?=\s*(\S+)", MAKEFILE.read_text(), re.M).group(1)
 
 
-@pytest.mark.parametrize("version", [PINNED, "0.16.2"])
-def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str) -> None:
+@pytest.mark.parametrize("version, downloaded", [(PINNED, True), (PINNED, False), ("0.16.2", True)])
+def test_model_checks_tool_version_before_starting(
+    tmp_path: Path, version: str, downloaded: bool
+) -> None:
     (tmp_path / "Makefile").write_text(MAKEFILE.read_text())
     binary = tmp_path / "rapid-mlx"
     binary.write_text(
         f'#!/bin/sh\nif [ "$1" = --version ]; then echo "rapid-mlx {version}"; '
-        'else echo "$@" > model-args; cp .run/model-python python-while-serving; touch model-started; fi\n'
+        'else echo "$@" > model-args; cp .run/model-* .; touch model-started; fi\n'
     )
     binary.chmod(493)
     # Stands in for the Python of rapid-mlx's tool folder, which sits beside rapid-mlx.
     python = tmp_path / "python"
     python.write_text("#!/bin/sh\necho 3.12.16\n")
     python.chmod(493)
+    if downloaded:
+        refs = tmp_path / "hub" / "models--org--gemma" / "refs"
+        refs.mkdir(parents=True)
+        (refs / "main").write_text("475b908")
     # Stands in for the macOS sandbox: keeps the profile it was given, then runs the command.
     sandbox = tmp_path / "sandbox-exec"
     sandbox.write_text('#!/bin/sh\nprintf %s "$2" > sandbox-profile; shift 2; exec "$@"\n')
@@ -31,7 +37,12 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
     result = subprocess.run(
         ["make", "model"],
         cwd=tmp_path,
-        env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "HOME": str(tmp_path)},
+        env={
+            **os.environ,
+            "PATH": f"{tmp_path}:{os.environ['PATH']}",
+            "HOME": str(tmp_path),
+            "HF_HUB_CACHE": str(tmp_path / "hub"),
+        },
         capture_output=True,
         text=True,
         timeout=10,
@@ -50,8 +61,13 @@ def test_model_checks_tool_version_before_starting(tmp_path: Path, version: str)
         # The server is asked to keep no prompt cache on disk (SECURITY.md 3.5).
         assert "--disable-disk-caches" in (tmp_path / "model-args").read_text().split()
         # The server's Python is on record while it serves, and gone once it stops.
-        assert (tmp_path / "python-while-serving").read_text() == "3.12.16 9000\n"
+        assert (tmp_path / "model-python").read_text() == "3.12.16 9000\n"
         assert (tmp_path / ".run" / "model-python").read_text() == ""
+        # So are the exact model files. Without a download there are none to name, and the
+        # server starts all the same.
+        files = "models--org--gemma 475b908\n" if downloaded else ""
+        assert (tmp_path / "model-weights").read_text() == f"9000\n{files}"
+        assert (tmp_path / ".run" / "model-weights").read_text() == ""
     else:
         assert result.returncode != 0
         assert f"uv tool install --python 3.12 rapid-mlx=={PINNED}" in result.stderr

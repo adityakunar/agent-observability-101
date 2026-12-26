@@ -82,6 +82,33 @@ def test_an_unread_python_is_no_obstacle_inside_one_job(capsys):
     assert "same server on both sides" in capsys.readouterr().out
 
 
+def test_other_model_files_are_a_change_and_unrecorded_ones_are_named(capsys):
+    old = {"rapid_mlx": "1.1.0", "commit": "a", "weights": "gemma@1"}
+    new = {**old, "commit": "b"}
+    assert one_change(([old], [new])) is True
+    assert one_change(([old], [{**new, "weights": "gemma@2"}])) is False
+    assert 'weights: "gemma@1" before, "gemma@2" after' in capsys.readouterr().out
+    # make promise-check on code from before this stamp: a verdict, with a warning.
+    before = {k: v for k, v in old.items() if k != "weights"}
+    assert one_change(([before], [new])) is True
+    assert "exact files were not recorded for every run" in capsys.readouterr().out
+
+
+def test_the_server_starts_are_printed_and_are_not_a_change(capsys):
+    def run(start, **more):
+        return {"server_started": f"2026-12-25T{start}+01:00", **more}
+
+    # The same start, read twice, can fall in two neighbouring seconds.
+    before = [run("20:26:43", catch="off"), run("20:26:44", catch="off")]
+    after = [run("20:26:43", catch="on"), run("20:42:05", catch="on")]
+    assert one_change((before, after)) is True
+    out = capsys.readouterr().out
+    assert "server started, before: 2026-12-25T20:26:43+01:00\n" in out
+    assert "after: 2026-12-25T20:26:43+01:00, 2026-12-25T20:42:05+01:00\n" in out
+    assert one_change(([{"catch": "off"}], [{"catch": "on"}])) is True
+    assert "server started, before: not recorded" in capsys.readouterr().out
+
+
 def write_run(folder, chats, **conditions):
     """A saved run of the order customer: each chat places the order at turn 4 or turn 5."""
     folder.mkdir()
@@ -135,6 +162,34 @@ def test_a_never_promise_that_held_still_shows_its_highest_rate(tmp_path, capsys
     after = write_run(tmp_path / "after", [False] * 10, catch="on")
     assert compare([before], [after])
     assert "0/10 after, none, but the rate could still be up to 28%" in capsys.readouterr().out
+
+
+def test_the_texts_that_differ_are_named_beside_the_change(tmp_path, capsys):
+    def reads(run, *descriptions):
+        """Give each chat of a run a prompt and tools, as record.py writes them."""
+        for path in run.glob("batch*/chat*.jsonl"):
+            session, *steps = map(json.loads, path.read_text().splitlines())
+            session["tools"] = [
+                {"function": {"name": f"tool{n}", "description": d}}
+                for n, d in enumerate(descriptions)
+            ]
+            steps[0]["request"] = [{"role": "system", "content": "Be kind."}]
+            path.write_text("\n".join(map(json.dumps, [session, *steps])))
+        return run
+
+    before = write_run(tmp_path / "before", [False] * 2, commit="a")
+    after = write_run(tmp_path / "after", [False] * 2, commit="b")
+    compare([before], [after])
+    assert "texts the model read: not recorded" in capsys.readouterr().out
+    compare([reads(before, "Add.")], [reads(after, "Add.", "Change.")])
+    out = capsys.readouterr().out
+    assert "texts the model read that differ: tool1\n  tool1 (new)\n" in out
+    assert "    + description: Change.\n" in out
+    # Two versions pooled on one side: named, and the counts still follow.
+    third = reads(write_run(tmp_path / "third", [False] * 2, commit="a"), "Put.")
+    compare([before, third], [after])
+    out = capsys.readouterr().out
+    assert "inside one side: not the same in every chat: tool0" in out and "4/4" in out
 
 
 def test_two_changes_get_counts_but_no_verdict(tmp_path, capsys):

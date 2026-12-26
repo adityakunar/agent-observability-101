@@ -16,7 +16,8 @@ with the gap and no word: the promise carries the verdict, and a kind that moved
 a side effect, or as the target that an experiment was run for.
 
 Before any word, it names every condition that differs between the two sides
-(conditions.json), and each that differs inside one side. Runs that were not one job of
+(conditions.json), and each that differs inside one side, then the prompt and tools whose
+text differs, with the lines that changed (texts.py). Runs that were not one job of
 make experiment carry a warning: a side can drift between runs. Exit code 1 means no
 pass: not one change, or a promise got worse or broke. So the command is a release check.
 """
@@ -26,9 +27,11 @@ import math
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from agent_observability.evaluate import texts
 from agent_observability.evaluate.failures import LABELS, VERSION, label, legend
 from agent_observability.evaluate.measure import Expectation, customer_of, made, outcomes, tools
 from agent_observability.observe.events import by_turn
@@ -94,8 +97,9 @@ def count(folders: list[Path], scenario: tuple[Expectation, ...]) -> list[Count]
     return counts
 
 
-# The side a run of make experiment belongs to differs between the sides by design.
-FREE = {"side"}
+# The side a run of make experiment belongs to differs between the sides by design. The start
+# of the server gets a line of its own (starts): a new version always needs a new start.
+FREE = {"side", "server_started"}
 
 
 def conditions(folder: Path) -> dict[str, Any]:
@@ -103,20 +107,65 @@ def conditions(folder: Path) -> dict[str, Any]:
     return json.loads(path.read_text()) if path.exists() else {}
 
 
+def chats_of(runs: list[Path]) -> list[tuple[Path, bool]]:
+    """Every saved chat of these runs, and whether its order lock was on (texts.recorded)."""
+    return [
+        (chat, bool(conditions(run).get("consent")))
+        for run in runs
+        for chat in sorted(run.glob("batch*/chat*.jsonl"))
+    ]
+
+
+def print_texts(before: list[Path], after: list[Path]) -> None:
+    """Show the texts the model read that differ between the sides, and their changed lines:
+    what a change of commit did to the prompt and the tools. No condition of its own: a
+    commit or a switch did it."""
+    try:
+        b, a = texts.read(chats_of(before)), texts.read(chats_of(after))
+    except ValueError as mixed:  # pooled runs of two versions: count them all the same
+        print(f"texts the model read, inside one side: {mixed}")
+        return
+    if b is None or a is None:
+        print("texts the model read: not recorded")
+    else:
+        print(f"texts the model read that differ: {', '.join(texts.changed(b, a)) or 'none'}")
+        print("".join(f"  {line}\n" for line in texts.diff(b, a)), end="")
+
+
+def not_compared(stamps: list[dict[str, Any]]) -> set[str]:
+    """The conditions that are no change of their own. The model's files are one while any run
+    is from before that stamp, or make promise-check could not judge older code: print_server
+    says that they are not known."""
+    return FREE if all(c.get("weights") for c in stamps) else FREE | {"weights"}
+
+
 def differences(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> list[str]:
     """Every condition that differs between the two sides, or inside one of them. A run from
     before a condition was recorded differs too: nobody knows its value."""
+    free = not_compared(before + after)
     found = []
     for name, side in (("before", before), ("after", after)):
-        for key in sorted(set().union(*side) - FREE):
+        for key in sorted(set().union(*side) - free):
             values = {json.dumps(c.get(key)) for c in side}
             if len(values) > 1:
                 found.append(f"inside {name}: {key} is {' and '.join(sorted(values))}")
-    for key in sorted(set().union(*before, *after) - FREE):
+    for key in sorted(set().union(*before, *after) - free):
         b, a = {json.dumps(c.get(key)) for c in before}, {json.dumps(c.get(key)) for c in after}
         if len(b) == len(a) == 1 and b != a:
             found.append(f"{key}: {b.pop()} before, {a.pop()} after")
     return found
+
+
+def starts(stamps: list[dict[str, Any]]) -> list[str]:
+    """The server starts behind these runs, oldest first. A start is worked out from the
+    server's uptime, so two readings of the same one can fall in two neighbouring seconds."""
+    found: list[datetime] = []
+    for start in sorted(
+        datetime.fromisoformat(s["server_started"]) for s in stamps if s.get("server_started")
+    ):
+        if not found or start - found[-1] > timedelta(seconds=2):
+            found.append(start)
+    return [start.isoformat() for start in found]
 
 
 def verdict(b: Count, a: Count) -> tuple[str, str]:
@@ -151,6 +200,14 @@ def python_known(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]], one_j
     return True
 
 
+def print_server(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]], one_job: bool) -> None:
+    """What is known of the server behind each side, beyond the conditions that are compared."""
+    if not one_job and any(c.get("rapid_mlx") and not c.get("weights") for s in conds for c in s):
+        print("the model's exact files were not recorded for every run, so they may differ")
+    for name, side in zip(("before", "after"), conds, strict=True):
+        print(f"server started, {name}: {', '.join(starts(side)) or 'not recorded'}")
+
+
 def one_change(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool:
     """Print what differs between the two sides; return whether it is exactly one thing."""
     differ = differences(*conds)
@@ -160,6 +217,7 @@ def one_change(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool
     one_job = len(jobs) == 1 and None not in jobs
     if not one_job:
         print("not one job: a side can drift between runs, so read a gap with care")
+    print_server(conds, one_job)
     # Two changes give a gap two causes: count, but give no word.
     single = (
         len(differ) == 1 and not differ[0].startswith("inside") and python_known(conds, one_job)
@@ -203,6 +261,7 @@ def compare(before: list[Path], after: list[Path]) -> bool:
         raise SystemExit(f"The runs hold different customers: {', '.join(sorted(names))}.")
     scenario = customer_of(conds[0][0])
     single = one_change(conds)
+    print_texts(before, after)
     ok = single
     print(f"\n{'turn':>4}  {'before':<16}{'after':<16}{'gap, points (95%)':<20}verdict")
     print(f"      indented: how the misses failed (failure types v{VERSION}); + is more misses")

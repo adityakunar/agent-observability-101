@@ -20,5 +20,24 @@
    40,
    80
   ]
+ },
+ "conditions": {
+  "model": "gemma-4-e4b-4bit",
+  "temperature": 0.2,
+  "serving_path": "llm",
+  "rapid_mlx": "1.1.0",
+  "rapid_mlx_python": "3.12.16",
+  "prefix_cache": true,
+  "kv_cache_dtype": "bf16",
+  "weights": "mlx-community/gemma-4-e4b-it-4bit@475b9088d29754a3379866cf5aeb6b41acd313c2",
+  "server_started": [
+   "2026-12-25T21:14:32+01:00"
+  ]
+ },
+ "texts": {
+  "november": {"prompt": "d733fe1a", "browse_menu": "6dc8c8b0", "customize_and_add": "227340bb", "add_extra": "946e366b", "apply_deal": "ddd8bc6a", "view_cart": "25ef6799", "set_cart_item_quantity": "b2bcf2c3", "set_delivery_address": "29d30903", "confirm_order": "ca278155", "faq_read": "4abd4c31"},
+  "december": {"prompt": "a82ca533", "browse_menu": "0b5e2038", "customize_and_add": "227340bb", "add_extra": "946e366b", "change_pizza": "0e1716aa", "apply_deal": "ddd8bc6a", "view_cart": "25ef6799", "set_cart_item_quantity": "b2bcf2c3", "set_delivery_address": "29d30903", "confirm_order": "d94f9d26", "faq_read": "4abd4c31"},
+  "tool-entry-out": {"prompt": "a82ca533", "browse_menu": "0b5e2038", "customize_and_add": "227340bb", "add_extra": "946e366b", "apply_deal": "ddd8bc6a", "view_cart": "25ef6799", "set_cart_item_quantity": "b2bcf2c3", "set_delivery_address": "29d30903", "confirm_order": "d94f9d26", "faq_read": "4abd4c31"},
+  "tool-and-words-out": {"prompt": "a208dd51", "browse_menu": "0b5e2038", "customize_and_add": "227340bb", "add_extra": "946e366b", "apply_deal": "ddd8bc6a", "view_cart": "25ef6799", "set_cart_item_quantity": "b2bcf2c3", "set_delivery_address": "29d30903", "confirm_order": "d94f9d26", "faq_read": "4abd4c31"}
  }
 }

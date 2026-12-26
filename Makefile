@@ -46,7 +46,12 @@ SERVER_PYTHON := $(RUN_AS) sh -c '"$$(dirname "$$(readlink -f "$$(command -v rap
 RECORD_PYTHON  = version="$$($(SERVER_PYTHON) 2>/dev/null)"; [ -n "$$version" ] \
 	&& echo "$$version $(LLM_PORT)" > $(RUN_DIR)/model-python \
 	|| { : > $(RUN_DIR)/model-python; echo "note: could not read the server's Python; runs will say not recorded" >&2; }
-FORGET_PYTHON  = [ ! -d $(RUN_DIR) ] || : > $(RUN_DIR)/model-python
+# The exact model files, recorded the same way: the revision that each downloaded model is at,
+# read from the download cache. Without the network, rapid-mlx loads that one (refs/main).
+# ($${m}, not $$m: sudo -i lets the user's login shell fill in a bare $$m first.)
+MODEL_WEIGHTS := $(RUN_AS) sh -c 'cd "$${HF_HUB_CACHE:-$${HF_HOME:-$${HOME}/.cache/huggingface}/hub}" && for m in models--*; do [ ! -f "$${m}/refs/main" ] || echo "$${m} $$(cat "$${m}/refs/main")"; done'
+RECORD_WEIGHTS = { echo $(LLM_PORT); $(MODEL_WEIGHTS) 2>/dev/null || :; } > $(RUN_DIR)/model-weights
+FORGET_SERVER  = [ ! -d $(RUN_DIR) ] || { : > $(RUN_DIR)/model-python; : > $(RUN_DIR)/model-weights; }
 # (= rather than :=, because RUN_DIR is set further down.)
 # Start a server that outlives the terminal: ignore the hang-up signal a closed terminal
 # sends, as nohup does, then become the server, so $! is the server's own pid. nohup itself
@@ -103,12 +108,14 @@ help:
 	@echo "  make experiment CONFIG=experiments/catch.toml   both sides of one change in one job, then compared"
 	@echo "  make experiment RUN=.run/experiments/<job>   compare a saved job again, no model needed"
 	@echo "  make compare BEFORE=<run> AFTER=<run>   two saved runs side by side; several runs a side: join with commas"
+	@echo "                 also prints the changed lines of the prompt and each tool"
 	@echo "  make pages     redraw the figures and write the numbers in the pages again, from resources/results"
 	@echo "  make promise-check OLD=main   four customers on the old code and on yours: did a prompt or tool change break one?"
 	@echo "  make release-check NEW=<version>   every customer page on the pinned rapid-mlx and on NEW, then compared"
 	@echo "Check"
 	@echo "  make verify    make check, then make audit"
-	@echo "  make check     formatting, lint, types and offline tests (no network)"
+	@echo "  make check     formatting, lint, types and offline tests (no network); names the findings"
+	@echo "                 recorded before the prompt or a tool's text changed"
 	@echo "  make audit     scan the locked dependencies for known vulnerabilities (OSV, needs network)"
 	@echo "  make fmt       format code and fix lint"
 	@echo "Keys"
@@ -133,8 +140,8 @@ check-model:
 # Runs in the foreground. When rapid-mlx lives in $(MODEL_USER), sudo asks for your password once.
 model: check-model
 	@$(RUN_AS) mkdir -p -m 700 $(MLX_RUN)
-	@mkdir -p $(RUN_DIR); $(RECORD_PYTHON)
-	trap '$(FORGET_PYTHON)' EXIT HUP INT TERM; $(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(DISK_CACHES) $(TEXT_ONLY) $(MLX_ARGS)
+	@mkdir -p $(RUN_DIR); $(RECORD_PYTHON); $(RECORD_WEIGHTS)
+	trap '$(FORGET_SERVER)' EXIT HUP INT TERM; $(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(DISK_CACHES) $(TEXT_ONLY) $(MLX_ARGS)
 
 # The one step with network: fetch the weights into the Hub cache, then exit. The offline
 # switches are set to 0 because a shell profile may export them.
@@ -149,7 +156,7 @@ model-stop:
 	@# Wait until the server and its sudo wrapper have exited, so that make up right after starts a new one.
 	@for i in $$(seq 1 30); do pgrep -f '[r]apid-mlx serve' >/dev/null || break; sleep 1; done
 	@! pgrep -f '[r]apid-mlx serve' >/dev/null || { echo "ERROR: the model server still runs after 30 seconds." >&2; exit 1; }
-	@if [ -f $(RUN_DIR)/model.pid ]; then : > $(RUN_DIR)/model.pid; fi; $(FORGET_PYTHON)
+	@if [ -f $(RUN_DIR)/model.pid ]; then : > $(RUN_DIR)/model.pid; fi; $(FORGET_SERVER)
 	@echo "model server stopped."
 
 server:
@@ -228,8 +235,8 @@ promise-check:
 # make up again continues the wait: it does not start a second model.
 up:
 	@mkdir -p $(RUN_DIR)
-	@# A model that an earlier make up started and that has died leaves its Python behind.
-	@pid="$$(cat $(RUN_DIR)/model.pid 2>/dev/null)"; [ -z "$$pid" ] || kill -0 "$$pid" 2>/dev/null || $(FORGET_PYTHON)
+	@# A model that an earlier make up started and that has died leaves its record behind.
+	@pid="$$(cat $(RUN_DIR)/model.pid 2>/dev/null)"; [ -z "$$pid" ] || kill -0 "$$pid" 2>/dev/null || $(FORGET_SERVER)
 	@for part in model server; do \
 		kill -0 "$$(cat $(RUN_DIR)/$$part.pid 2>/dev/null)" 2>/dev/null || : > $(RUN_DIR)/$$part.pid; \
 	done
@@ -243,7 +250,7 @@ up:
 		case "$(RAPID_MLX)" in sudo*) sudo -v || exit 1;; esac; \
 		echo "-> starting the local model on :$(LLM_PORT)"; \
 		$(RUN_AS) mkdir -p -m 700 $(MLX_RUN); \
-		$(RECORD_PYTHON); \
+		$(RECORD_PYTHON); $(RECORD_WEIGHTS); \
 		($(DETACH) $(RAPID_MLX) serve $(LLM_MODEL) --host 127.0.0.1 --port $(LLM_PORT) $(DISK_CACHES) $(TEXT_ONLY) $(MLX_ARGS)) > $(RUN_DIR)/model.log 2>&1 & \
 		echo $$! > $(RUN_DIR)/model.pid; \
 	fi
@@ -293,7 +300,7 @@ down:
 	@started=; [ -s $(RUN_DIR)/model.pid ] && started=yes; \
 	for file in $(RUN_DIR)/model.pid $(RUN_DIR)/server.pid; do \
 		[ -s "$$file" ] && kill "$$(cat "$$file")" 2>/dev/null; : > "$$file"; \
-	done; [ -z "$$started" ] || $(FORGET_PYTHON); sleep 1; \
+	done; [ -z "$$started" ] || $(FORGET_SERVER); sleep 1; \
 	if ! $(PROBE) $(MODEL_URL) >/dev/null; then echo "stopped."; \
 	elif [ -n "$$started" ]; then \
 		$(MAKE) --no-print-directory model-stop; \
@@ -305,6 +312,9 @@ check:
 	$(UV) run --locked ruff format --check src/ tests/
 	$(UV) run --locked ruff check src/ tests/
 	$(UV) run --locked mypy src/
+	@# Before the tests, so it prints when they fail too. It stops nothing: a new sentence in
+	@# the prompt should not wait for hours of model runs.
+	@$(UV) run --locked python -m agent_observability.evaluate.pages findings
 	$(UV) run --locked pytest
 
 # Known vulnerabilities in uv.lock (dev tools too), from the OSV database. Needs network,

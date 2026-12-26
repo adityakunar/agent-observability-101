@@ -15,13 +15,15 @@ want them, the sample, its limits and the command to run it again.
 Each result has its 95% interval, the range the true rate likely falls in. A
 *customer page* is a scripted customer: what they type, and what the shop's
 record must show after each message (a *promise*). The *stamp* is what each run
-records about itself: model, server, code, Python. *A B B A* is the run order
+records about itself: model, server, code, Python. Since 25 December 2026 it also
+holds the exact model files (their Hugging Face revision) and when the server
+started; a run from before that says "not recorded". *A B B A* is the run order
 when the sides cannot share one job. The old side runs first and last, so a slow
 drift falls on both sides.
 
 | Card | The lesson | Verdict |
 |---|---|---|
-| 1 [Check the answer against the record](host-check.md) | A model saying "done" is not proof; check each answer against the shop's record | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/--> |
+| 1 [Check the answer against the record](host-check.md) | A model saying "done" is not proof; check each answer against the shop's record | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026<!--/--> |
 | 2 [A smaller version is another model](setup-or-model.md) | Check that a shrunk model can ask the shop to act before blaming your code | The 4-bit Bolt wrote its requests as text; our own check lifted Gemma |
 | 3 [One prompt line, two models](prompt-line.md) | A prompt line tuned on one model is a change for every model | Fixed Bolt's first turn; Gemma likely worse, not settled (separate runs) |
 | 4 [One wish, several wordings](messy-customers.md) | Your tests measure the sentences you wrote, not the bot | One add-on: 17 of 18 chats with the word "add", 0 of 24 without; 11 of 12 first orders work (separate runs) |
@@ -43,6 +45,25 @@ is the order lock's page, [temperature.toml](temperature.toml) Chapter 3's). A r
 to the prompt or a tool: [promise-check.sh](promise-check.sh) behind `make promise-check`
 plays four customers on the old code and on yours. A model, a prompt
 line or a customer's wording is not a switch: cards 2 to 4 say how they ran by hand.
+
+**Which text was tested.** The model reads the prompt and every tool's
+description with every message, so one new sentence can undo a result that has
+nothing to do with it. A commit says that code changed, not whether the model
+reads anything new. So each result file also holds a fingerprint of the prompt and
+of each tool's text, taken from the saved chats. Change one, and `make check` names
+the findings recorded before the change and the pages that show them. `make pages`
+then writes it beside the date of the count, as "(prompt changed since)". A new
+or removed tool counts as a change too. To see what changed, `make compare` prints the
+changed lines of the prompt and of each tool between two saved runs. A
+[replay](../deep-dish/first-order/) sends old and new requests in one job, so its result
+file holds the fingerprints of each request.
+
+That flags a result to measure again. It does not say that the result broke, or
+which sentence would break it: that takes a run, such as `make promise-check`. It
+covers the findings in [findings.toml](../resources/results/findings.toml), so not
+cards 2 to 5. It does not see a change to what a tool returns, to the FAQ files or
+to the messages that the host itself sends the model, such as a correction
+([texts.py](../src/agent_observability/evaluate/texts.py)).
 
 **Disk cache.** From 13 December 2026, `make model` and `make up` start rapid-mlx
 with no prompt cache loaded from disk (`--disable-disk-caches`). Most recorded starts
