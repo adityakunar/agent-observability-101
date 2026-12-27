@@ -41,11 +41,6 @@ class ScriptedModel:
         return reply
 
 
-def setup_function():
-    state.sessions.clear()
-    state.orders.clear()
-
-
 async def test_true_lookup_then_false_claim_reaches_the_customer():
     """Action: browse_menu runs. Claim: an item that the menu does not have."""
     model = ScriptedModel([Reply(tool_calls=[ToolCall("1", "browse_menu", {})]), Reply(CLAIM)])

@@ -6,14 +6,7 @@ from fastmcp.exceptions import ToolError
 
 from agent_observability.pizza import server, state
 from agent_observability.pizza.faq import server as faq
-from agent_observability.pizza.faq.activity import lookups
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
-
-
-def setup_function():
-    state.sessions.clear()
-    state.orders.clear()
-    lookups.clear()
 
 
 async def test_full_order_with_deal_delivery_fee_and_faq():

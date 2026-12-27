@@ -7,11 +7,6 @@ from fastmcp.exceptions import ToolError
 from agent_observability.pizza import server, state
 
 
-def setup_function():
-    state.sessions.clear()
-    state.orders.clear()
-
-
 async def test_quantity_zero_removes_the_exact_variant_and_drops_an_ineligible_deal():
     async with Client(server.mcp) as client:
         for size in ("personal", "large"):
