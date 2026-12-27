@@ -25,7 +25,6 @@ from agent_observability.agent.catch import Check, shop_receipt
 from agent_observability.agent.model import Model, ModelError, Reply, TextCallback, ToolCall
 from agent_observability.observe.events import diff
 from agent_observability.observe.record import Recorder, Step
-from agent_observability.pizza.words import CHECKS
 
 # What the host adds when it asks a silent model again: a message with no words. It
 # closes the turn that the model left open and starts a new one. Words here are an
@@ -81,7 +80,7 @@ class Agent:
         max_tool_iterations: int = 12,
         max_tool_calls: int = 16,
         recorder: Recorder | None = None,
-        checks: tuple[Check, ...] = CHECKS,
+        checks: tuple[Check, ...] = (),
         receipt: bool = False,
         consent: Callable[[str], bool] | None = None,
     ) -> None:

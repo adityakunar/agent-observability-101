@@ -150,7 +150,7 @@ async def test_without_a_record_the_host_cannot_catch():
     # No snapshot: the host does not know whether the record changed, so it believes nothing.
     model = ScriptedModel([Reply(CLAIM)])
     async with Client(server.mcp) as client:
-        agent = Agent(client, model, PROMPT)
+        agent = Agent(client, model, PROMPT, checks=CHECKS)
         await agent.prepare()
         turn = await agent.send("Swap it for a personal Margherita.")
     assert not turn.caught and turn.text == CLAIM
