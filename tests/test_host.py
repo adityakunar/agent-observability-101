@@ -32,11 +32,6 @@ async def snapshot():
     return get_operator_snapshot()
 
 
-def setup_function():
-    state.sessions.clear()
-    state.orders.clear()
-
-
 async def test_customer_recovers_and_model_cannot_redirect_session():
     model = ScriptedModel(
         [

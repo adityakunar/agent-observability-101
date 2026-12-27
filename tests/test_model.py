@@ -186,7 +186,6 @@ async def test_interrupted_stream_dispatches_nothing_and_next_turn_recovers():
     from agent_observability.agent.host import Agent
     from agent_observability.pizza import server, state
 
-    state.sessions.clear()
     responses = iter(
         [
             frame(
@@ -233,7 +232,6 @@ async def test_schema_rejection_keeps_prior_cart_changes_and_chat_alive():
     from agent_observability.agent.host import Agent
     from agent_observability.pizza import server, state
 
-    state.sessions.clear()
     bodies = iter(
         [
             httpx.Response(
@@ -280,7 +278,6 @@ async def test_error_event_after_partial_tools_executes_nothing():
     from agent_observability.agent.host import Agent
     from agent_observability.pizza import server, state
 
-    state.sessions.clear()
     body = (
         frame(
             {
@@ -323,7 +320,6 @@ async def test_network_failure_mid_stream_keeps_chat_alive_and_closes_response()
     from agent_observability.agent.host import Agent
     from agent_observability.pizza import server, state
 
-    state.sessions.clear()
     closed = []
 
     class Body(httpx.AsyncByteStream):

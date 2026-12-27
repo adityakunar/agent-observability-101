@@ -223,7 +223,7 @@ and for App Store apps. It costs nothing and it starts at once. But it has five 
 
 A container behind a filtering proxy can close each gap: a host allowlist, CPU and
 memory caps, a key that stays in the proxy, and a disposable file system. This
-chapter does not build one.
+repo does not build one.
 
 Use Seatbelt for fast local work with a local model. Use a stronger level (section 4)
 when the code, the packages or the network are not under your control.
@@ -356,7 +356,7 @@ The procedure has four steps. Do them in this order:
 4. Install rapid-mlx inside that user only. Remove it from your own user:
    `uv tool uninstall rapid-mlx`.
 
-Then start the model as `ai-playground` and run the rest of this chapter as yourself:
+Then start the model as `ai-playground` and run the rest of this page as yourself:
 
 1. In one terminal, type `make model`. Your own user has no rapid-mlx, so the Makefile
    starts the copy of `ai-playground` through `sudo`. It asks for your password.
@@ -373,7 +373,7 @@ It closes one gap that the sandbox leaves open: a process that runs as you can r
 
 ## 4. Select the level of isolation
 
-This chapter gives two levels: the macOS sandbox (3.3) and a second user (3.6).
+This page gives two levels: the macOS sandbox (3.3) and a second user (3.6).
 Stronger levels are available. Select the level from the code that runs:
 
 | Code that runs | Use |
@@ -434,7 +434,7 @@ different jobs: a guard and a helper.
 
 | Job | Tool | What it does | Cost and risk |
 | --- | --- | --- | --- |
-| Guard | GitHub Actions | `verify.yml` runs `make verify` (with the scan) on each push. `audit.yml` runs `make audit` each Monday. A vulnerability makes the build fail (red). | Free for public repos. It does not change the code. It sends only package names and versions to osv.dev. |
+| Guard | GitHub Actions | `verify.yml` runs `make verify` (with the scan) on each pull request and on each push to `main`. `audit.yml` runs `make audit` each Monday. A vulnerability makes the build fail (red). | Free for public repos. It does not change the code. It sends only package names and versions to osv.dev. |
 | Guard | Dependabot alerts | GitHub reads `uv.lock` and sends an alert when a new advisory affects a pinned package. | No setup in the repo. Alerts only. |
 | Helper | Dependabot pull requests | Opens one pull request for each fix. CI runs the tests on it. | Many small pull requests. You must read each one. |
 | Helper | A weekly Claude routine | Upgrades the vulnerable packages, runs `make verify`, and opens one pull request with a short summary in plain words. | Uses model tokens. You must read the pull request before you merge it. |

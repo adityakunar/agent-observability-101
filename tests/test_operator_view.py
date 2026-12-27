@@ -7,16 +7,10 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from agent_observability.pizza import server, state
+from agent_observability.pizza import server
 from agent_observability.pizza.faq import server as faq
 from agent_observability.pizza.faq.activity import lookups
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
-
-
-def setup_function():
-    state.sessions.clear()
-    state.orders.clear()
-    lookups.clear()
 
 
 async def test_operator_distinguishes_variants_and_tracks_price_changes():

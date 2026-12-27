@@ -12,7 +12,7 @@ from agent_observability.agent.model import Reply, ToolCall
 from agent_observability.evaluate.inspector import changes, findings, same
 from agent_observability.evaluate.measure import waits
 from agent_observability.observe.record import Recorder, load
-from agent_observability.pizza import server, state
+from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import PROMPT
 from agent_observability.pizza.words import CHECKS
@@ -30,11 +30,6 @@ class ScriptedModel:
 
 async def snapshot():
     return get_operator_snapshot()
-
-
-def setup_function():
-    state.sessions.clear()
-    state.orders.clear()
 
 
 async def chat(path, replies, messages, catch=True):
@@ -172,7 +167,6 @@ async def test_the_same_request_is_grouped_across_chats(tmp_path, capsys):
         messages,
         catch=False,
     )
-    setup_function()
     coke = ToolCall("3", "add_extra", {"item_id": "coke"})
     await chat(
         tmp_path / "chat02.jsonl",

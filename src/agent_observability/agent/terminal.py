@@ -1,4 +1,4 @@
-"""Terminal input and display, separate from the agent's control flow."""
+"""The terminal display, separate from the agent's control flow. chat.py reads the input."""
 
 from agent_observability.agent.host import Turn
 from agent_observability.llm.metrics import Measurements

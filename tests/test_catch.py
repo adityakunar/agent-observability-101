@@ -27,7 +27,7 @@ from agent_observability.agent.host import Agent
 from agent_observability.agent.model import Reply, ToolCall
 from agent_observability.evaluate import measure
 from agent_observability.observe.record import Recorder, load
-from agent_observability.pizza import server, state
+from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import PROMPT
 from agent_observability.pizza.words import CHECKS, REQUEST, WORDS
@@ -56,11 +56,6 @@ class ScriptedModel:
 
 async def snapshot():
     return get_operator_snapshot()
-
-
-def setup_function():
-    state.sessions.clear()
-    state.orders.clear()
 
 
 async def swap_chat(path, replies, catch=True, shown=None, checks=CHECKS, **budgets):
@@ -150,7 +145,7 @@ async def test_without_a_record_the_host_cannot_catch():
     # No snapshot: the host does not know whether the record changed, so it believes nothing.
     model = ScriptedModel([Reply(CLAIM)])
     async with Client(server.mcp) as client:
-        agent = Agent(client, model, PROMPT)
+        agent = Agent(client, model, PROMPT, checks=CHECKS)
         await agent.prepare()
         turn = await agent.send("Swap it for a personal Margherita.")
     assert not turn.caught and turn.text == CLAIM
