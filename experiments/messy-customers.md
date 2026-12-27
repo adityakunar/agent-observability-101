@@ -54,8 +54,9 @@ run of each wording:
 
 **Real-world impact.** A team with one sentence for each promise sees 6 of 6
 and ships. Customers who type "garlic bread too" got a question back in all 6 of
-our chats. The shop loses the side and the drink and never
-learns why, because the test passed. No rule of thumb would have warned them:
+our chats. Our script does not answer, so we do not know how many would get
+their side and drink with one more message; a customer who answers would settle it. The team never learns that the bot asks first,
+because the test passed. No rule of thumb would have warned them:
 the wording that let a first order down was a polite, complete sentence. What a
 team would ship: several wordings for each promise, taken from real chat logs
 where they have them, and a count of wordings that work, not only of chats.
