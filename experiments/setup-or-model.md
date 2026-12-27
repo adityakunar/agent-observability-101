@@ -34,7 +34,9 @@ same 4-bit Bolt did the swap in <!--openings:bolt4-old.whole.after count-->46 of
 range the true gap likely lies in). The 8-bit went from
 <!--openings:bolt8-old.whole.before count-->18 of 48<!--/--> to <!--openings:bolt8-old.whole.after count-->48 of 48<!--/-->,
 <!--openings:bolt8-old.whole gap-->+62<!--/--> (<!--openings:bolt8-old.whole range-->+47 to +75<!--/-->). These are separate runs that
-took turns in one session.
+took turns in one session. The 4-bit's first reply to our opening was word for word
+the same in <!--openings:bolt4-as-text-old count-->46 of 48<!--/--> chats. Chats that repeat each other tell us less than
+48 different ones, so its range is probably too narrow.
 
 We saw the same twice. Two earlier sessions that day, which did not take turns, gave
 <!--openings:bolt4-ours-earlier count-->3 of 54<!--/--> and <!--openings:bolt4-others-earlier count-->48 of 48<!--/--> on the 4-bit, and
