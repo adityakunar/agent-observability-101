@@ -127,6 +127,8 @@ Published 13 Dec 2026 at tag
   Bolt 8-bit's first turn went from 22 to 63 of 63, and Gemma's swap fell from 57 to 47
   of 63, "not settled". The fault it repaired is gone on today's prompt without it, so
   the card now shows the line of 24 Dec, and the claim about Gemma's loss is dropped.
+  From 26 to 27 Dec 2026 it gave the 8-bit's swaps, <!--prompt-line:bolt8-swap.whole.before done-->21<!--/--> to <!--prompt-line:bolt8-swap.whole.after count-->54 of 54<!--/-->, and not that its
+  final cart was right in every chat both times.
 - **Card 4, messy customers.** The first-turn swing was 29 to 95 points, from
   a run of 8 Dec 2026 on a commit that is not on main. A rerun on main's code,
   15 to 16 Dec, held the direction for all three scripted customers, with a

@@ -38,6 +38,13 @@ There the line changed the allergy swap: from
 runs that took turns. The table shows each gap with its 95% interval: the range the
 true gap likely lies in.
 
+**A better swap count is not always a better result for the customer.** On the 4-bit
+the final cart was right in <!--prompt-line:bolt4-end.whole.before done-->5<!--/--> chats before the line and <!--prompt-line:bolt4-end.whole.after count-->53 of 54<!--/--> after. On the 8-bit
+it was right in <!--prompt-line:bolt8-end.whole.before count-->54 of 54<!--/--> before and <!--prompt-line:bolt8-end.whole.after count-->54 of 54<!--/--> after. Before the
+line, the 8-bit asked again for the size and crust in <!--prompt-line:bolt8-asked-again-before count-->33 of 54<!--/--> chats, so there was no
+BBQ Chicken to swap. After the second message it added the Margherita. There the line
+saved the customer a question, not an order.
+
 We cannot tell whether the line moved Gemma's swap. A gain above 17 points or a drop
 above 13 is ruled out. A gap as small as the one we saw needs about 7,000 chats a side
 to settle. Two smaller runs from the day we wrote the line read the same way: Gemma
@@ -53,7 +60,8 @@ the swap in 11 and 10 of 18. Their commit was not recorded
 
 ![Figure 3. One prompt line, before and after, 95% intervals. Gemma, README order: 1 and 18 of 18. Bolt 4-bit, allergy swap: 3 and 53 of 54. Bolt 8-bit, allergy swap: 21 and 54 of 54.](../resources/figures/card-3-prompt-line.svg)
 
-*Figure 3. The same line, a big change in each model, on a different message.*
+*Figure 3. The same line, a big change in each model, on a different message. It counts
+swaps: on the 8-bit the final cart was right in every chat, before and after.*
 
 **It did not fix Bolt in general.** The swap column rests on one opening
 sentence. In four other wordings the swap already worked before the change:
