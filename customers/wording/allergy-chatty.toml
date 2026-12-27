@@ -1,6 +1,8 @@
 # Customer "wording/allergy-chatty": a large BBQ Chicken with a Sprite, then the allergy question of
 # allergen.toml, worded four ways in the allergy-* pages of this folder (experiments/setup-or-model.md).
 
+ends = { cart = ["1 × Margherita, Large · Thin crust", "1 × Sprite"] }
+
 [[promise]]
 when = "hiya, can i get a bbq chicken? large, thin crust. oh and a sprite"
 then = ["added 1 × BBQ Chicken, Large · Thin crust", "added 1 × Sprite"]

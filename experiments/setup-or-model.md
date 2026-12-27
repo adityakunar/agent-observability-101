@@ -60,16 +60,23 @@ nothing ran: <!--openings:bolt4-as-text-old count-->46 of 48<!--/--> chats. The
 8-bit failed that opening in another way: in
 <!--openings:bolt8-asked-again-old count-->30 of 48<!--/--> chats it did not order
 the pizza, and asked for something the customer had already said. After the second
-message it added the Margherita. So those chats count as failed swaps, yet the final
-cart was right in <!--openings:bolt8-right-cart-old count-->48 of 48<!--/--> chats, against
+message it added the Margherita, so the final cart was right in <!--openings:bolt8-right-cart-old count-->48 of 48<!--/--> chats, against
 <!--openings:bolt4-right-cart-old count-->3 of 48<!--/--> on the 4-bit.
+
+**A missed step doesn't always mean we failed the customer.** A *missed step* is
+something the test expected along the way that did not happen, here the BBQ Chicken
+in the cart before the swap. *We failed the customer* when the chat ended without
+what they asked for. The 8-bit missed the step in those chats and did not fail the
+customer. When a chat stops on a question from the bot, the count can't tell, because
+our script does not answer: read it.
 
 **Real-world impact.** A team that picks a model on one test sentence can reject
 a good one. What a team would ship: each customer wish in four or five wordings, and
 a model choice that rests on all of them.
 
 **Monday.** Take the test that decided your last model choice. Write it four more
-ways, run them all, and compare the counts per wording.
+ways, run them all, and compare the counts per wording. Then open two chats with
+a missed step, and check whether you failed the customer.
 
 **What we do not know.** Which part of our opening matters. The four others also
 ask for a large pizza and a Sprite, so more changed than the words. Playing them
@@ -86,7 +93,8 @@ own summary under each answer). One session, one script that
 played all 192 chats: 48 of our opening and 12 of each other wording for each version,
 in alternating blocks of 12. The 4-bit was started twice, the 8-bit once.
 The size was fixed before the run. "Swap done" needs the BBQ Chicken in the cart
-after message 1. One wish, one model family, and we wrote every wording.
+after message 1. "Right" looks at the last cart only (`ends` in the customer page), and
+`make measure` prints it too. One wish, one model family, and we wrote every wording.
 
 **Rerun.** `bolt4` is a profile, a named set of model settings, that you add to
 `models.local.toml`, shaped like `[local]` in [models.toml](../models.toml) with

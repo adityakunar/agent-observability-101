@@ -21,8 +21,8 @@ often the agent did its job:
 | first run, 30 November | 6 of 30 | 13 of 30 |
 | both sides again, 5 and 6 December | 26 of 60 | 14 of 60 |
 
-At 30 chats a side it looked twice as good. Later we asked our own bench, and
-it calls that row "can't tell": +23 points. It calls the second row "worse":
+At 30 chats a side it looked twice as good. Our bench calls
+that row "can't tell": +23 points. It calls the second row "worse":
 -20 points (-35 to -3). The sides ran back to back, never mixed, and the second
 row ran on newer code.
 
@@ -70,29 +70,27 @@ then = ["added 1 × Margherita, Personal · Thin crust", "removed 1 × BBQ Chick
 The shape is Given/When/Then, from behaviour-driven development
 ([Dan North, 2006](https://dannorth.net/blog/introducing-bdd/)): the business
 can read it, and a program can check it. `then` reads the shop's record, never
-the reply, so a confident sentence scores nothing.
+the reply.
 
-**The trap, in our own table.** A promise whose `given` does not hold is left
-out of the count. In card 3, before the change, one model kept its second
-promise in 21 of 21 turns. It had missed the first in 33 of 54 chats, and those
-chats never counted for the second. **The check.** Every count prints done out
-of possible. Read the "out of", and read the first turn first.
+**The trap: a missed step doesn't always mean we failed the customer.**
+Card 3's 8-bit Bolt, before we changed the prompt, asked again for the size and crust in
+<!--prompt-line:bolt8-asked-again-before count-->33 of 54<!--/--> chats. So there was no pizza to swap, and the step counts as missed. Yet
+all 54 customers got the right pizza. **The check.** Each page also says how the chat should end (`ends`).
+Read that first, then the steps.
 
-**The limit.** A promise covers one wording. In card 4, an add-on worked in
-17 of 18 chats with the word "add" and in 0 of 24 without. Write each promise
-in two wordings or more.
+**The limit.** A promise covers one wording. Write each in two or more (card 4).
 
 ### Rule 2: change one thing, and stamp the rest
 
 A gap between two runs belongs to everything that differed between them.
 
-**Our miss.** In the first run for Chapter 4, the plain agent, with no fix on, did
+**Our miss.** In Chapter 4's first run, the agent with no fix did
 the swap above in 6 of 30 chats. The reruns of 5 and 6 December did it in 85 of
 180 (47%). One suspect was a fix to how the tool options are sent
 ([deep-dish](deep-dish/what-the-model-reads/#the-setting-the-template-dropped)).
 So we ran the November code again in December, in four separate runs ordered
 old, new, new, old. It scored 25 of 60 against 35 of 60 for the new code, +17
-points (-1 to +33), can't tell. The new code differs by more than that fix.
+points (-1 to +33), can't tell.
 The November run recorded neither its code nor its server, so the 6 of 30
 stays unexplained.
 
@@ -125,7 +123,7 @@ make measure SCENARIO=allergen CATCH=off
 ### Rule 4: enough chats for the gap you care about
 
 **Our miss.** The opening: 30 chats a side looked like a win, and 60 a side
-showed the opposite, -20 points (-35 to -3). At 30 chats a side, card 1's check
+showed the opposite. At 30 chats a side, card 1's check
 read +30 (+5 to +50), +37 (+12 to +56) and +7 (-15 to +28) on 6, 13 and 15
 December. At 102 a side, on 24 December, it reads +21 (+8 to +32),
 better. **The check.** Compare gives each gap a 95% interval. It says "better"
@@ -137,8 +135,7 @@ the same.
 <summary>How many chats is enough?</summary>
 
 Near a 50% rate, 30 chats a side can settle a gap of about 34 points, and 60 a
-side about 25. A gap of 10 points needs about 390 a side. For your own case,
-let p1 and p2 be the two rates you want to tell apart:
+side about 25. A gap of 10 points needs about 390 a side. Let p1 and p2 be the two rates you want to tell apart:
 
 ```text
 chats per side ≈ 7.84 × (p1 × (1 − p1) + p2 × (1 − p2)) / (p2 − p1)²
@@ -177,7 +174,7 @@ with its sample, limits and rerun, is in [experiments/](experiments/).
 | 1 | Does checking the answer get the swap done? | the host's check, off and on | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026<!--/--> (Figure 1) |
 | 2 | Is the new model broken, or our test? | the customer's order | 4-bit Bolt: <!--openings:bolt4-old.whole.before count-->2 of 48<!--/--> with our opening, <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> with four others, <!--openings:bolt4-old.whole gap-->+92<!--/--> points (<!--openings:bolt4-old.whole range-->+78 to +96<!--/-->), on the prompt before 24 December, separate runs (Figure 2) |
 | 3 | What does a prompt fix for one model do to the others? | one line of the prompt | Bolt 4-bit's swap <!--prompt-line:bolt4-swap.whole.before done-->3<!--/--> to <!--prompt-line:bolt4-swap.whole.after count-->53 of 54<!--/-->, <!--prompt-line:bolt4-swap.whole gap-->+93<!--/--> points (<!--prompt-line:bolt4-swap.whole range-->+80 to +97<!--/-->), separate runs (Figure 3) |
-| 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without, separate runs (Figure 4) |
+| 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without (all stopped on a question), separate runs (Figure 4) |
 | 5 | Is the new server version safe to ship? | rapid-mlx 1.1.0 to 1.1.8 | none shown worse, slower, likely Python (Figure 5) |
 
 ### Card 1: check the answer against the record
@@ -259,6 +256,8 @@ These are separate runs.
 ![Figure 3. One prompt line, before and after. Gemma, README order: 1 and 18 of 18. Bolt 4-bit, allergy swap: 3 and 53 of 54. Bolt 8-bit: 21 and 54 of 54.](resources/figures/card-3-prompt-line.svg)
 
 *Figure 3. The same line, a big change in each model, on a different message.*
+
+The 8-bit's final cart was right in <!--prompt-line:bolt8-end.whole.before count-->54 of 54<!--/--> chats before the line too.
 
 | before the change, first message | the reply | the cart after |
 |---|---|---|

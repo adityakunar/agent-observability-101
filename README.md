@@ -347,6 +347,7 @@ src/agent_observability/
 ├── evaluate/            judging runs: find, count, label, compare, test a change
 │   ├── inspector.py     reads a record and finds the step where layers disagree
 │   ├── measure.py       scripted chats in batches: done of possible (make measure)
+│   ├── ends.py          what the customer is left with at the end of a chat, by any route
 │   ├── failures.py      how a missed turn failed: six kinds, each with its severity
 │   ├── compare.py       two saved runs side by side: better, worse or can't tell (make compare)
 │   ├── experiment.py    one change, both sides interleaved in one job, then compared (make experiment)
@@ -375,7 +376,7 @@ only through tool results.
 
 The menu records, the desk styling and the screenshot are in [resources/](resources/).
 The scripted customers of `make measure` are pages in [customers/](customers/): each
-customer message, and what the record must and must not show after it; one wish
+customer message, what the record must and must not show after it, and how the chat should end; one wish
 in several wordings is in [customers/wording/](customers/wording/). An experiment is a
 page in [experiments/](experiments/): the one switch it changes, and the customers to run.
 The [experiment cards](experiments/README.md) say what each experiment on this bench found.

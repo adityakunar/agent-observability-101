@@ -101,6 +101,12 @@ never = ["order placed"]
 `then` is what must happen. `never` is what must not. That one line is a
 business rule that you can now test on every chat.
 
+A **missed step** is a promise that could be kept and was not. It doesn't always mean
+**we failed the customer**: that is a chat that ends without what they asked for. So each
+page also names its `ends`: what the record must hold after the last message. `make measure`
+prints both counts. The end says whether we failed the customer, the steps say where it went
+wrong. A chat that stops on a question from the bot needs reading: the script does not answer.
+
 A rate has a top and a bottom. The top is the turns whose promise held. The
 bottom needs a decision, written as `given`: what the record must hold when the
 turn starts. Here is the `order` customer:
@@ -204,9 +210,9 @@ All runs: Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature
 
 ### Temperature was to blame for the order customer
 
-![Figure 1. Two bars, each with a 95% interval: orders done start to finish at temperature 1.0 and at 0.2. The paragraph below gives the counts.](resources/figures/chapter-3-temperature.svg)
+![Figure 1. Two bars, each with a 95% interval: chats with all five turns done, at temperature 1.0 and at 0.2. The paragraph below gives the counts.](resources/figures/chapter-3-temperature.svg)
 
-*Figure 1. One setting, one job. Orders that went through as asked: <!--temperature:order.whole.before count-->7 of 30<!--/--> at
+*Figure 1. One setting, one job. Chats with all five turns done: <!--temperature:order.whole.before count-->7 of 30<!--/--> at
 1.0, <!--temperature:order.whole.after count-->28 of 30<!--/--> at 0.2.*
 
 When a request sends no temperature, rapid-mlx takes the value from its own
