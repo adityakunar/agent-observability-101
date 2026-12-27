@@ -13,7 +13,8 @@ one comes with an expectation: a business rule written as a check on the events 
 (events.py). A turn counts only when its action was possible: the meal deal needs a pizza, a
 side and a drink in the cart. The turns that were possible and missed are listed, for a
 person to read, with what the host's checks caught (catch.py) and how each one failed: the
-first step of the turn that went wrong (failures.py).
+first step of the turn that went wrong (failures.py). The chats that ended with what the
+customer wanted are counted on their own (ends.py): a step can be missed and the end be right.
 """
 
 import asyncio
@@ -34,7 +35,7 @@ from fastmcp import Client
 from agent_observability.agent.catch import Check, false_claim, host_options, open_request
 from agent_observability.agent.host import Agent, consent_option
 from agent_observability.agent.model import APIModel
-from agent_observability.evaluate import failures
+from agent_observability.evaluate import ends, failures
 from agent_observability.observe import conditions as stamp
 from agent_observability.observe.events import by_turn
 from agent_observability.observe.record import Recorder, Step, load
@@ -356,6 +357,21 @@ def print_requests(batches: list[Path]) -> None:
     print("caught: the host asked again; open: the turn ended with the request not done.")
 
 
+def print_ends(batches: list[Path], end: ends.End) -> None:
+    """Print, per batch, the chats that ended with what the customer wanted, by any route."""
+    chats = [[load(chat)[1] for chat in sorted(b.glob("chat*.jsonl"))] for b in batches]
+    found = [sum(ends.right(steps, end) for steps in batch) for batch in chats]
+    cells = "".join(f"{f'{k}/{len(b)}':>9}" for k, b in zip(found, chats, strict=True))
+    total = sum(map(len, chats))
+    print(f"\nended right, by any route\n      {cells}  {sum(found):>3}/{total}")
+    if other := [steps for batch in chats for steps in batch if not ends.right(steps, end)]:
+        asked = sum(map(ends.on_a_question, other))
+        print(
+            f"of the other {len(other)}, {asked} stopped on a question from the bot, which a script does"
+        )
+        print("not answer. Read them: one more message may do it, or the reply claims it is done.")
+
+
 def customer_of(conditions: dict[str, Any]) -> tuple[Expectation, ...]:
     """The customer page of a saved run, with a warning when the chats sent other messages
     than the page says today: the promises are judged against today's page."""
@@ -397,7 +413,8 @@ def tally(
 
 def report(folder: Path) -> None:
     """Count done turns out of possible turns, per batch, and list the misses."""
-    scenario = customer_of(read_conditions(folder))
+    conditions = read_conditions(folder)
+    scenario = customer_of(conditions)
     batches = sorted(folder.glob("batch*"))
     table = [[[0, 0] for _ in batches] for _ in scenario]  # [done, possible]
     failed: list[Counter[str]] = [Counter() for _ in scenario]  # labels of the missed turns
@@ -413,6 +430,7 @@ def report(folder: Path) -> None:
         done, possible = sum(c[0] for c in row), sum(c[1] for c in row)
         cells = "".join(f"{f'{c[0]}/{c[1]}':>9}" for c in row)
         print(f"{t + 1:>4}  {cells}  {done:>3}/{possible:<3} {scenario[t].says}")
+    print_ends(batches, ends.wanted(conditions.get("scenario", "order")))
     print_failures(failed)
     print_waits(waited)
     print_claims(batches)
@@ -432,6 +450,7 @@ def run(args: list[str]) -> Path:
     defaults = ["order", "10", "on", "off", "off", ""]
     name, chats, catch, receipt, consent, temperature = args + defaults[len(args) :]
     customer(name)  # an unknown customer or a key a page does not know stops here, before the model
+    ends.wanted(name)
     try:
         host = host_options(catch, receipt, CHECKS)
         locked = consent_option(consent)

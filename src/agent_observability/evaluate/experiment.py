@@ -26,7 +26,7 @@ from typing import Any
 
 from agent_observability.agent.catch import host_options
 from agent_observability.agent.host import consent_option
-from agent_observability.evaluate import texts
+from agent_observability.evaluate import ends, texts
 from agent_observability.evaluate.compare import chats_of, compare, conditions, count, starts
 from agent_observability.evaluate.measure import (
     CUSTOMERS,
@@ -193,15 +193,16 @@ def turn_counts(runs: list[Path], chats: list[Chat], scenario: Scenario) -> list
     return turns
 
 
-def side_counts(runs: list[Path], scenario: Scenario) -> dict[str, Any]:
+def side_counts(runs: list[Path], scenario: Scenario, end: ends.End) -> dict[str, Any]:
     """One side of one customer, summed over its batches."""
     chats = [load(c)[1] for r in runs for c in sorted(r.glob("batch*/chat*.jsonl"))]
     claims = [sum(c) for c in zip(*map(false_claims, chats), strict=True)] or [0, 0, 0]
     asks = [sum(c) for c in zip(*map(open_requests, chats), strict=True)] or [0, 0]
     return {
         "chats": len(chats),
-        # Chats with every turn done: the customer got all they asked for.
+        # Chats with every turn done, and chats that ended right by any route (ends.py).
         "whole": sum(set(outcomes(c, scenario)) == {"done"} for c in chats),
+        "ended_right": sum(ends.right(c, end) for c in chats),
         "turns": turn_counts(runs, chats, scenario),
         # False claims in the final answers: sent back, read with a note, read without.
         "claims": dict(zip(("caught", "warned", "unseen"), claims, strict=True)),
@@ -230,7 +231,9 @@ def result(folder: Path) -> dict[str, Any]:
         for side in ("before", "after"):
             runs = sorted(r for r in (folder / name).iterdir() if r.name.endswith(side))
             stamps += [conditions(r) for r in runs]
-            found[name][side] = side_counts(runs, customer_of(stamps[-1]))
+            found[name][side] = side_counts(
+                runs, customer_of(stamps[-1]), ends.wanted(stamps[-1]["scenario"])
+            )
     found["conditions"] = shared(stamps)
     # Which prompt and tools the model read (texts.py), so a later change shows on the pages.
     found["texts"] = texts.recorded(chats_of(sorted(folder.glob("*/*/"))))

@@ -2,6 +2,9 @@
 # The shop owns this page; the format is the one of order.toml. The order lock
 # (CONSENT=on) must hold here: the customer has not seen the cart with its delivery
 # quote when they give the address.
+# ends: what the record must hold after the last message, by any route (ends.py).
+
+ends = { cart = ["1 × Pepperoni, Large · Thin crust"], address = "Example Street 1, 1000 AB Testville", ordered = true }
 
 [[promise]]
 when = "A large Pepperoni with thin crust, please."

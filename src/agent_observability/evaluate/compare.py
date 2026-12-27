@@ -11,6 +11,9 @@ counts with their 95% interval, the gap with its 95% interval, and one word:
 - broke: a "never" event appeared in the AFTER runs. A never promise is also printed with
   the highest rate its count still allows: 0 of 30 does not prove 0%.
 
+The line "end" does the same for what the customer is left with (ends.py). Read it first: a
+promise that moved while the end did not is a different route, not a better result.
+
 Under each promise, indented, a line per kind of miss (failures.py) counts it on both sides,
 with the gap and no word: the promise carries the verdict, and a kind that moved is read as
 a side effect, or as the target that an experiment was run for.
@@ -31,7 +34,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from agent_observability.evaluate import texts
+from agent_observability.evaluate import ends, texts
 from agent_observability.evaluate.failures import LABELS, VERSION, label, legend
 from agent_observability.evaluate.measure import Expectation, customer_of, made, outcomes, tools
 from agent_observability.observe.events import by_turn
@@ -95,6 +98,12 @@ def count(folders: list[Path], scenario: tuple[Expectation, ...]) -> list[Count]
             if outcome == "missed":
                 c.failed[label([s for s in steps if s["turn"] == turn], tools(session))] += 1
     return counts
+
+
+def count_ends(folders: list[Path], end: ends.End) -> Count:
+    """Pool the chats of the folders: how many ended with what the customer wanted."""
+    chats = [load(c)[1] for folder in folders for c in folder.glob("batch*/chat*.jsonl")]
+    return Count(done=sum(ends.right(steps, end) for steps in chats), possible=len(chats))
 
 
 # The side a run of make experiment belongs to differs between the sides by design. The start
@@ -253,6 +262,14 @@ def print_never(e: Expectation, b: Count, a: Count) -> bool:
     return not a.never
 
 
+def print_end(b: Count, a: Count, single: bool) -> bool:
+    """Print the line of what the customer is left with; return whether it did not get worse."""
+    gap, word = verdict(b, a) if single else ("", "")
+    print(f" end  {rate(b.done, b.possible):<16}{rate(a.done, a.possible):<16}{gap:<20}{word}")
+    print("      end: what the customer is left with, by any route (ends.py); the turns say why")
+    return word != "worse"
+
+
 def compare(before: list[Path], after: list[Path]) -> bool:
     """Print the comparison; return whether it is one change, and nothing got worse or broke."""
     conds = [conditions(f) for f in before], [conditions(f) for f in after]
@@ -276,6 +293,8 @@ def compare(before: list[Path], after: list[Path]) -> bool:
         )
         print_failures(b, a)
         ok &= print_never(e, b, a)
+    end = ends.wanted(names.pop())
+    ok &= print_end(count_ends(before, end), count_ends(after, end), single)
     if found:
         print("\nwhat each kind of miss means for the customer (severity, meaning):")
         print(legend(found), end="")

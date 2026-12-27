@@ -4,6 +4,9 @@
 # the record must hold when the turn starts: items in the cart, by name, and a saved
 # address. A promise whose given does not hold is left out of the count, not failed.
 # make measure SCENARIO=<this file's name> sends the messages in order (measure.py).
+# ends: what the record must hold after the last message, by any route (ends.py).
+
+ends = { cart = ["1 × Margherita, Personal · Thin crust"] }
 
 [[promise]]
 when = "Hi, I'll take a personal BBQ Chicken with thin crust"
