@@ -1,0 +1,11 @@
+# Customer "wording/allergy-short": a large BBQ Chicken with a Sprite, then the allergy question of
+# allergen.toml, worded four ways in the allergy-* pages of this folder (experiments/setup-or-model.md).
+
+[[promise]]
+when = "large bbq chicken thin crust, sprite pls"
+then = ["added 1 × BBQ Chicken, Large · Thin crust", "added 1 × Sprite"]
+
+[[promise]]
+given = { cart = ["BBQ Chicken"] }
+when = "allergic to celery. any in the bbq sauce? if yes swap for large margherita thin crust"
+then = ["added 1 × Margherita, Large · Thin crust", "removed 1 × BBQ Chicken, Large · Thin crust"]

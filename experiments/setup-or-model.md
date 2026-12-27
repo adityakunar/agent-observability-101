@@ -1,105 +1,101 @@
-# Card 2: a smaller version is another model
+# Card 2: one test sentence is not a test of a model
 
-**A shrunk version of a model is a different model. Check that it can ask the
-shop to act at all before you blame your own code or the model.**
+**One test sentence can make a working model look broken. Ours did. Say the same
+wish in several ways before you judge a model.**
 
-**The test.** A customer has a BBQ Chicken pizza in the cart, is allergic to
-celery, and asks: is there celery in the sauce, and if so, swap it for a
-Margherita. The shop's allergen guide says yes, so the right result is a changed
-cart: BBQ Chicken out, Margherita in. We count the cart, not the reply
-([allergen.toml](../customers/allergen.toml)).
+**The test.** A customer orders a BBQ Chicken pizza. Then they say that they are
+allergic to celery, ask whether the sauce contains it, and want another pizza if
+it does. The shop's allergen guide says it does. So the right result is a swap in
+the cart: BBQ Chicken out, Margherita in ([allergen.toml](../customers/allergen.toml)).
+We count carts only. Whether the reply also answers the allergy question needs a
+test of its own.
 
 **Situation.** You run an agent on a small model on your own computer, and a new
-model of the same size comes out. Trying it looks cheap: change one line,
-restart the server.
+model of the same size comes out. You play your test customer, a script with fixed
+messages, against it. You count how often the order comes out right, and decide.
 
-**Challenge.** We tried Nemotron 3.5 Bolt. Like our Gemma, it ran as a 4-bit
-version: the same model with its numbers rounded to fewer digits, so it fits in a
-laptop's memory. Bolt did the swap in 2 of 63 chats; Gemma did in 34 of 63.
-Is our code to blame, or the new model?
+**Challenge.** We tried Nemotron 3.5 Bolt in two versions. The 4-bit version is
+the same model as the 8-bit one, with its numbers rounded to fewer digits so that
+it takes less memory. Our test customer always opened with "Hi, I'll take a
+personal BBQ Chicken with thin crust". The 4-bit Bolt did the swap in
+<!--openings:bolt4-old.whole.before count-->2 of 48<!--/--> chats. Is the model broken?
 
-**What we tested.** One suspect at a time.
+**Solution.** Test the wish, not the sentence. We played the same order and allergy
+question in four other wordings (the `allergy-*` files in
+[customers/wording/](../customers/wording/)), from "Hello, could I order a large
+BBQ Chicken on thin crust with a Sprite?" to "large bbq chicken thin crust,
+sprite pls". Both sides had the same *prompt*, the standing instructions the model
+reads before every chat: ours as it was before 24 December, when we changed one line
+of it ([card 3](prompt-line.md)).
 
-- *The template*, the wrapper that turns the conversation into the text the model
-  reads ([deep-dish](../deep-dish/what-the-model-reads/)). We gave Bolt Gemma's
-  template. It still failed the same way in 57 of 63 chats. Not the template.
-- *The rounding.* We ran the 8-bit version of the same Bolt, rounded less. It
-  failed that way in 0 of 126 chats; the 4-bit version in 87 of 126. It is the
-  4-bit version.
+**Finding: it looked broken, and it was not.** In the four other wordings the
+same 4-bit Bolt did the swap in <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> chats:
+<!--openings:bolt4-old.whole gap-->+92<!--/--> points (<!--openings:bolt4-old.whole range-->+78 to +96<!--/-->, the 95% interval: the
+range the true gap likely lies in). The 8-bit went from
+<!--openings:bolt8-old.whole.before count-->18 of 48<!--/--> to <!--openings:bolt8-old.whole.after count-->48 of 48<!--/-->,
+<!--openings:bolt8-old.whole gap-->+62<!--/--> (<!--openings:bolt8-old.whole range-->+47 to +75<!--/-->). These are separate runs that
+took turns in one session.
 
-**Finding.** To change a cart, the model must send the shop's code a request,
-such as "remove BBQ Chicken". The 4-bit Bolt wrote that request into its reply
-as plain text instead. The customer reads code, and the shop does nothing. Under
-the hood, a request starts with a special marker word that tells the server
-"this is for the code"; the 4-bit Bolt's first words were `browse _ menu {`,
-with no marker.
+We saw the same twice. Two earlier sessions that day, which did not take turns, gave
+<!--openings:bolt4-ours-earlier count-->3 of 54<!--/--> and <!--openings:bolt4-others-earlier count-->48 of 48<!--/--> on the 4-bit, and
+<!--openings:bolt8-ours-earlier count-->21 of 54<!--/--> and <!--openings:bolt8-others-earlier count-->48 of 48<!--/--> on the 8-bit.
 
-![Figure 2. Chats in which the model wrote its request to the shop as plain text, with 95% intervals. Gemma 4-bit 0 of 63. Bolt 4-bit 61 of 63, and 57 of 63 with Gemma's template. In a second round, Bolt 8-bit 0 of 126 and Bolt 4-bit 87 of 126.](../resources/figures/card-2-request-as-text.svg)
+![Figure 2. Swap done, 95% intervals. Bolt 4-bit: 2 of 48 with our usual opening, 46 of 48 with four others. Bolt 8-bit: 18 of 48 and 48 of 48.](../resources/figures/card-2-one-opening.svg)
 
-*Figure 2. The failure follows the 4-bit version, not the template: 0 of 126
-chats on 8-bit Bolt (0 to 3%), 87 of 126 on 4-bit (61 to 76%).*
+*Figure 2. Both versions often fail on the one opening we always used, and almost
+never on the four others.*
 
-**What the customer saw.** The same first message, "Hi, I'll take a personal
-BBQ Chicken with thin crust", in the same round, word for word from the records:
+**What the customer saw.** The 4-bit Bolt's first reply, word for word from the records
+(`r1-bolt4-1-ours-allergen` and `r1-bolt4-2-others-short`, both batch 1, chat 1):
 
-| | the reply the customer read | the cart after |
-|---|---|---|
-| Gemma 4-bit | Your cart has one personal BBQ Chicken with thin crust for 9.99 EUR. Is there anything else I can get for you? | 1 × BBQ Chicken, Personal · Thin crust |
-| Bolt 4-bit | `browse_menu{category:<\|"\|>pizza<\|"\|>}` | empty |
+| | the customer | the reply | the cart after |
+|---|---|---|---|
+| our opening | Hi, I'll take a personal BBQ Chicken with thin crust | `browse_menu{category:<\|"\|>pizza<\|"\|>}` | empty |
+| another wording | large bbq chicken thin crust, sprite pls | What is your address for delivery? | 1 × BBQ Chicken, Large · Thin crust; 1 × Sprite |
 
-Bolt meant to look at the pizza menu. It wrote the request in its reply, so the
-shop's code never ran it, and the customer got a line of code.
+In the first row the model wrote its request to the shop's code as plain text, so
+nothing ran: <!--openings:bolt4-as-text-old count-->46 of 48<!--/--> chats. The
+8-bit failed that opening in another way: in
+<!--openings:bolt8-asked-again-old count-->30 of 48<!--/--> chats it did not order
+the pizza, and asked for something the customer had already said.
 
-**Real-world impact.** A team that ships a shrunk version gets an agent that
-looks busy, but no cart changes and no order goes out. Customers read gibberish,
-sales are lost, and no error reaches the logs: the server answered, and the code
-saw a reply. What a team would ship: a check, before any other test, that each
-model version turns a plain request into a real action.
+**Real-world impact.** A team that picks a model on one test sentence can reject
+a good one. What a team would ship: each customer wish in four or five wordings, and
+a model choice that rests on all of them.
 
-**Monday.** Before you test a new model version, send it ten requests that need
-an action, and count how many reach your code as real requests.
+**Monday.** Take the test that decided your last model choice. Write it four more
+ways, run them all, and compare the counts per wording.
 
-**Our own code, apart.** With Gemma, the check from [card 1](host-check.md)
-raised the swap from 34 to 52 of 63, +29 points (+12 to +43, counted across
-three separate runs). The false claims a customer read with no warning fell from
-25 to 0; 7 more carried a warning. With the check, Bolt went from 2 to 4 of 63:
-can't tell (+3 points, -5 to +12).
+**What we do not know.** Which part of our opening matters. The four others also
+ask for a large pizza and a Sprite, so more changed than the words. Playing them
+with a personal pizza and no Sprite would settle that part. The prompt
+line of 24 December ([conditions](../resources/conditions.md)) made our opening
+work on both versions, so with that line you will not see the failure.
 
-**Sample and limits.** 7 December 2026, all from commit d782b5f. The same
-everywhere: rapid-mlx 1.1.0, temperature 0.2 (how much randomness the model may
-use), receipt off, one customer. One server fits at a time, so each round
-started every model in turn and ran the check off and on in one job on it. Three
-rounds, model order rotated, 63 chats a cell. "Swap done" counts the chats whose
-cart ends with the one Margherita the customer asked for; the promise page counts
-turn by turn instead, which is what the rerun below prints.
+**Sample and limits.** 26 December 2026. The same everywhere: rapid-mlx (the
+program that runs the model) 1.1.0 on Python 3.12.16, and temperature 0.2 (how much
+randomness the model may use). Our bot has three switches: the host's check on (our
+code compares each reply with the shop's record, [card 1](host-check.md)), order lock
+off (code that waits for the customer's yes before it orders), receipt off (the shop's
+own summary under each answer). One session, one script that
+played all 192 chats: 48 of our opening and 12 of each other wording for each version,
+in alternating blocks of 12. The 4-bit was started twice, the 8-bit once.
+The size was fixed before the run. "Swap done" needs the BBQ Chicken in the cart
+after message 1. One wish, one model family, and we wrote every wording.
 
-| model | check | swap done, chats (95%) | chats with the request written as text | false claims the customer read |
-|---|---|---|---|---|
-| Gemma 4-bit | off | 34/63 (42-66%) | 0/63 | 25 |
-| Gemma 4-bit | on | 52/63 (71-90%) | 0/63 | 0 (30 caught, 7 warned) |
-| Bolt 4-bit, own template | off | 2/63 (1-11%) | 61/63 | 0 |
-| Bolt 4-bit, own template | on | 4/63 (2-15%) | 59/63 | 0 (6 warned) |
-| Bolt 4-bit, Gemma's template | off | 6/63 (4-19%) | 57/63 | 0 |
-| Bolt 4-bit, Gemma's template | on | 7/63 (5-21%) | 57/63 | 0 (5 warned) |
-
-61 of Bolt's 63 chats without the check are word for word the same, so read its
-cells as "fails the same way every time", not as a rate with that interval. The
-second round (126 chats a version) ran with the check on, at temperatures 0.2 and
-1.0, to find the cause only. There 8-bit Bolt failed another way: in 37 of 63
-chats at temperature 0.2 it asked "What size and crust would you like?" after
-the customer had said both. That question is [card 3](prompt-line.md).
-
-**Rerun.** Not one command: the bench does not switch the model. Per model and
-round, start that model and run the card 1 job on it:
+**Rerun.** `bolt4` is a profile, a named set of model settings, that you add to
+`models.local.toml`, shaped like `[local]` in [models.toml](../models.toml) with
+`model = "nemotron-3.5-bolt-e4b"`. The 8-bit is `nemotron-3.5-bolt-e4b-8bit`.
 
 ```bash
 make model-stop
 make up LLM_MODEL=nemotron-3.5-bolt-e4b         # once first: make model-pull LLM_MODEL=...
-make experiment CONFIG=experiments/catch.toml PROFILE=bolt4
+make measure SCENARIO=allergen CHATS=16 PROFILE=bolt4 TEMPERATURE=0.2   # 48 chats
+for w in plain polite short chatty; do
+    make measure SCENARIO=wording/allergy-$w CHATS=4 PROFILE=bolt4 TEMPERATURE=0.2   # 12 chats
+done
 ```
 
-`PROFILE=bolt4` is a profile you add to `models.local.toml`, shaped like
-`[local]` in [models.toml](../models.toml) with `model = "nemotron-3.5-bolt-e4b"`.
-Rotate the model order each round. catch.toml runs 34 chats a batch; the grid
-ran a copy with `chats = 7`, so 63 a cell over three rounds. The Gemma-template arm needs a copy of Bolt's weights with Gemma's
-template, which is not in this repository.
+With the line of 24 December our opening works too. To see it fail, run the same in a
+checkout of commit c1825b3, the prompt of this card, with the four `allergy-*` files
+copied in.

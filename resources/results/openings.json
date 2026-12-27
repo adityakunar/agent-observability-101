@@ -1,0 +1,11 @@
+{
+ "job": "20261226-155517",
+ "date": "2026-12-26",
+ "stamp": "26 Dec 2026, one session, 48 chats a bar",
+ "note": "Counted from the records of one session of 26 Dec 2026, 15:55, on the prompt before 24 Dec (commit c1825b3 plus the four customer pages). Our usual opening (customers/allergen.toml) and the four other wordings (customers/wording/allergy-*.toml, 12 chats each) took turns in blocks of 12, over three starts of the model. before is our opening, after the four others. The swap: BBQ Chicken in the cart after message 1, and the swap done in message 2. earlier: the swap on the same prompt in two sessions that morning, 09:15 (our opening) and 10:20 (the four others), which did not take turns.",
+ "conditions": {"temperature": 0.2, "catch": "on", "receipt": false, "consent": false, "scenario": ["allergen", "wording/allergy-plain", "wording/allergy-polite", "wording/allergy-short", "wording/allergy-chatty"], "serving_path": "llm", "rapid_mlx": "1.1.0", "rapid_mlx_python": "3.12.16", "prefix_cache": true, "kv_cache_dtype": "bf16", "commit": "c1825b3", "uncommitted_changes": false, "weights": {"bolt4": "rapid-mlx/NVIDIA-Nemotron-3.5-Bolt-E4B-MLX-4bit@601cd937da1e168dfe0dcf184b95204344c683a9", "bolt8": "rapid-mlx/NVIDIA-Nemotron-3.5-Bolt-E4B-MLX-8bit@72263b814727693c874bf765c657dfb32102e870"}},
+ "texts": {"prompt": "a82ca533", "browse_menu": "0b5e2038", "customize_and_add": "227340bb", "add_extra": "946e366b", "change_pizza": "0e1716aa", "apply_deal": "ddd8bc6a", "view_cart": "25ef6799", "set_cart_item_quantity": "b2bcf2c3", "set_delivery_address": "29d30903", "confirm_order": "d94f9d26", "faq_read": "4abd4c31"},
+ "bolt4-old": {"before": {"whole": 2, "chats": 48}, "after": {"whole": 46, "chats": 48}},
+ "bolt8-old": {"before": {"whole": 18, "chats": 48}, "after": {"whole": 48, "chats": 48}},
+ "counts": {"bolt4-as-text-old": [46, 48], "bolt8-asked-again-old": [30, 48], "bolt4-ours-earlier": [3, 54], "bolt4-others-earlier": [48, 48], "bolt8-ours-earlier": [21, 54], "bolt8-others-earlier": [48, 48]}
+}
