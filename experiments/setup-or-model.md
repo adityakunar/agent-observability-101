@@ -59,7 +59,10 @@ In the first row the model wrote its request to the shop's code as plain text, s
 nothing ran: <!--openings:bolt4-as-text-old count-->46 of 48<!--/--> chats. The
 8-bit failed that opening in another way: in
 <!--openings:bolt8-asked-again-old count-->30 of 48<!--/--> chats it did not order
-the pizza, and asked for something the customer had already said.
+the pizza, and asked for something the customer had already said. After the second
+message it added the Margherita. So those chats count as failed swaps, yet the final
+cart was right in <!--openings:bolt8-right-cart-old count-->48 of 48<!--/--> chats, against
+<!--openings:bolt4-right-cart-old count-->3 of 48<!--/--> on the 4-bit.
 
 **Real-world impact.** A team that picks a model on one test sentence can reject
 a good one. What a team would ship: each customer wish in four or five wordings, and
