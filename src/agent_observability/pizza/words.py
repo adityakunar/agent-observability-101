@@ -46,8 +46,10 @@ def shop_says(events: list[str], record: dict[str, Any]) -> str:
     record after it. No word of the model goes in, so it cannot say more than happened."""
     cart = "; ".join(record["cart"])
     if not events:
-        still = f"Your cart is still: {cart}." if cart else "Your cart is still empty."
-        return f"I did not change anything. {still} Shall I try again?"
+        # The customer already asked, and the code cannot tell which change they meant. So it
+        # names what is still there and offers the change again: one word is enough to answer.
+        still = f"Your cart still has: {cart}." if cart else "Your cart is still empty."
+        return f"Sorry, I have not done what you asked yet. {still} Shall I do it now?"
     # Each event is a verb and its object: "added 1 × Coke".
     parts = [event.partition(" ") for event in events]
     added = [thing for verb, _, thing in parts if verb == "added"]

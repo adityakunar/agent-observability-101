@@ -107,8 +107,8 @@ async def test_a_caught_claim_gets_one_more_step_and_the_model_acts(tmp_path):
 
 
 NOT_DONE = (
-    "I did not change anything. Your cart is still: 1 × BBQ Chicken, Personal · Thin crust."
-    " Shall I try again?"
+    "Sorry, I have not done what you asked yet. Your cart still has:"
+    " 1 × BBQ Chicken, Personal · Thin crust. Shall I do it now?"
 )
 
 
@@ -200,7 +200,10 @@ def test_the_shop_says_what_the_record_shows():
     # Placing an order empties the cart and clears the address: none of that was taken away.
     placed = [f"removed {bbq}", "address No delivery address yet", "order placed"]
     assert says(placed) == f"Order placed: {bbq}."
-    assert says([]) == "I did not change anything. Your cart is still empty. Shall I try again?"
+    empty = (
+        "Sorry, I have not done what you asked yet. Your cart is still empty. Shall I do it now?"
+    )
+    assert says([]) == empty
 
 
 async def test_an_honest_answer_after_the_catch_goes_out_as_it_is(tmp_path):
