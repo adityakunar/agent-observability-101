@@ -84,7 +84,7 @@ help:
 	@echo "  make model TEXT_ONLY=   the same model with its image and audio encoders (multimodal path)"
 	@echo "  make model-pull  once, first: download the model (about 5 GB); the only step where rapid-mlx uses the network"
 	@echo "  make server    terminal 2: the pizza MCP server and the delivery desk on :$(MCP_PORT)"
-	@echo "  make chat      terminal 3: the chat; /quit or Ctrl+C to leave; CATCH=off RECEIPT=on CONSENT=on as in make measure"
+	@echo "  make chat      terminal 3: the chat; /quit or Ctrl+C to leave; CATCH=off CONSENT=on as in make measure"
 	@echo "  make server PROFILE=haiku, then make chat PROFILE=haiku"
 	@echo "                 use a model profile from models.toml; no make model (SECURITY.md 2.3)"
 	@echo "Or start the model and the server in the background"
@@ -100,8 +100,7 @@ help:
 	@echo "  make measure SCENARIO=allergen   another customer: order (default), readme, change, allergen, total, approve"
 	@echo "  make measure SCENARIO=wording/bbq-plain   one wish in several wordings: ls customers/wording"
 	@echo "  make measure TEMPERATURE=1.0   one run at another temperature than the profile's"
-	@echo "  make measure CATCH=off   without the host's checks; CATCH=claim: the claim check only (Chapter 4)"
-	@echo "  make measure RECEIPT=on  the shop's receipt after each answer (Chapter 4)"
+	@echo "  make measure CATCH=off   without the host's checks; claim: the claim check only; note: a note under a false claim (Chapter 4)"
 	@echo "  make measure CONSENT=on  the order lock: confirm_order needs the customer's yes, in code"
 	@echo "  make measure RUN=.run/measure/<time>-<customer>   count a saved run again, no model needed"
 	@echo "Change one thing"
@@ -163,7 +162,7 @@ server:
 	$(UV) run --locked python -m agent_observability.pizza.server
 
 chat:
-	$(UV) run --locked python -m agent_observability.agent.chat $(CATCH) $(RECEIPT) $(CONSENT)
+	$(UV) run --locked python -m agent_observability.agent.chat $(CATCH) $(CONSENT)
 
 # The newest record in $(RUN_DIR)/records, or RECORD=path. check also needs the model:
 # it sends each recorded request again to compare token counts. VERB=same RECORD="<run
@@ -177,18 +176,17 @@ inspect:
 # Without RUN: record CHATS chats in each of 3 batches in $(RUN_DIR)/measure/<time>-<customer>/ (needs
 # the model, not the server: the tools run in the same process). TEMPERATURE replaces the
 # profile's for one run. CATCH=off turns the host's checks off, CATCH=claim keeps only the claim
-# check. RECEIPT=on adds the shop's receipt to each answer. CONSENT=on locks orders to the
+# check, CATCH=note leaves a claim that stays in place, with a note. CONSENT=on locks orders to the
 # customer's yes in code, instead of the prompt's approval lines. With RUN: count that run again.
 SCENARIO ?= order
 CHATS    ?= 10
 RUN      ?=
 TEMPERATURE ?=
 CATCH    ?= on
-RECEIPT  ?= off
 CONSENT  ?= off
 
 measure:
-	@$(UV) run --locked python -m agent_observability.evaluate.measure $(if $(RUN),read $(RUN),run $(SCENARIO) $(CHATS) $(CATCH) $(RECEIPT) $(CONSENT) $(TEMPERATURE))
+	@$(UV) run --locked python -m agent_observability.evaluate.measure $(if $(RUN),read $(RUN),run $(SCENARIO) $(CHATS) $(CATCH) $(CONSENT) $(TEMPERATURE))
 
 # An experiment page: the same customers before and after one change, interleaved in one
 # job in $(RUN_DIR)/experiments/<time>-<page>/, then compared (needs the model). The job's
@@ -356,4 +354,4 @@ server-offline:
 
 chat-offline:
 	@[ "$$(uname -s)" = Darwin ] || { echo "sandbox-exec is macOS only." >&2; exit 1; }
-	$(SANDBOX) $(UV) run --locked --offline python -m agent_observability.agent.chat $(CATCH) $(RECEIPT) $(CONSENT)
+	$(SANDBOX) $(UV) run --locked --offline python -m agent_observability.agent.chat $(CATCH) $(CONSENT)

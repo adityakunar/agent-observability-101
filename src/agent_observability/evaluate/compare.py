@@ -144,8 +144,9 @@ def print_texts(before: list[Path], after: list[Path]) -> None:
 def not_compared(stamps: list[dict[str, Any]]) -> set[str]:
     """The conditions that are no change of their own. The model's files are one while any run
     is from before that stamp, or make promise-check could not judge older code: print_server
-    says that they are not known."""
-    return FREE if all(c.get("weights") for c in stamps) else FREE | {"weights"}
+    says that they are not known. So is a receipt that no run had on: older code stamped it."""
+    free = FREE if all(c.get("weights") for c in stamps) else FREE | {"weights"}
+    return free if any(c.get("receipt") for c in stamps) else free | {"receipt"}
 
 
 def differences(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> list[str]:

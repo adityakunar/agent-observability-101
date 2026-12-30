@@ -9,9 +9,8 @@ chats = 10  # per batch
 serving_path = "llm"
 rapid_mlx = "1.1.0"
 
-[before]  # Chapter 3's agent: the host's checks and the receipt off
+[before]  # Chapter 3's agent: the host's checks off
 catch = "off"
-receipt = "off"
 temperature = 1.0  # what rapid-mlx 1.1.0 uses for this model when a request sends none
 
 [after]  # exactly one switch changes

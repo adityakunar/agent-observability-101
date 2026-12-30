@@ -50,7 +50,7 @@ play() {  # play <round> <pages>: blocks A B B A of those pages, saved as A<roun
             echo "== $block $page $(date +%T)"
             before=$(ls -t "$code/.run/measure" 2>/dev/null | head -n 1)
             make --no-print-directory -C "$code" measure SCENARIO="$page" CHATS="${CHATS:-2}" CATCH=on \
-                RECEIPT=off CONSENT="${CONSENT:-off}" TEMPERATURE=0.2
+                CONSENT="${CONSENT:-off}" TEMPERATURE=0.2
             newest=$(ls -t "$code/.run/measure" | head -n 1)
             # A failed run leaves no new folder: stop rather than count an older run.
             [ "$newest" != "$before" ] || { echo "promise-check: no records for $block $page" >&2; exit 1; }

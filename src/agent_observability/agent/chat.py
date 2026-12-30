@@ -1,7 +1,7 @@
 """Wire the configured model, MCP client and terminal into one conversation.
 
-python -m agent_observability.agent.chat [CATCH] [RECEIPT] [CONSENT]
-    CATCH: the host's checks, on (default), claim or off; RECEIPT: on or off (default);
+python -m agent_observability.agent.chat [CATCH] [CONSENT]
+    CATCH: the host's checks, on (default), claim, note or off (catch.py);
     CONSENT: the order lock, on or off (default)
 """
 
@@ -20,7 +20,7 @@ from agent_observability.agent.model import APIModel
 from agent_observability.agent.terminal import Console
 from agent_observability.observe.record import Recorder
 from agent_observability.pizza.prompt import prompt
-from agent_observability.pizza.words import CHECKS, said_yes
+from agent_observability.pizza.words import CHECKS, said_yes, shop_says
 from agent_observability.settings.config import describe_model, llm_api_key, settings
 from agent_observability.settings.keys import KeyExpiredError, KeyMissingError
 from agent_observability.settings.netpolicy import EgressDeniedError
@@ -33,7 +33,7 @@ async def desk_snapshot() -> dict[str, Any]:
         return data
 
 
-async def run(checks: tuple[Check, ...], receipt: bool, consent: bool) -> None:
+async def run(checks: tuple[Check, ...], confirm: bool, consent: bool) -> None:
     # One record for each chat. .run/ is not in Git: a record holds the full conversation.
     record = Path(".run/records") / f"{datetime.now():%Y%m%d-%H%M%S}.jsonl"
     model = APIModel(
@@ -52,7 +52,7 @@ async def run(checks: tuple[Check, ...], receipt: bool, consent: bool) -> None:
                 max_tool_calls=settings.max_tool_calls,
                 recorder=Recorder(record, desk_snapshot),
                 checks=checks,
-                receipt=receipt,
+                confirm=shop_says if confirm else None,
                 consent=said_yes if consent else None,
             )
             await agent.prepare()
@@ -79,14 +79,14 @@ async def run(checks: tuple[Check, ...], receipt: bool, consent: bool) -> None:
 
 
 def main() -> None:
-    args = sys.argv[1:] + ["on", "off", "off"][len(sys.argv[1:]) :]
+    args = sys.argv[1:] + ["on", "off"][len(sys.argv[1:]) :]
     try:
-        checks, receipt = host_options(args[0], args[1], CHECKS)
-        consent = consent_option(args[2])
+        checks, confirm = host_options(args[0], CHECKS)
+        consent = consent_option(args[1])
     except (ValueError, TypeError) as exc:
         raise SystemExit(f"{exc}\n{__doc__}") from exc
     try:
-        asyncio.run(run(checks, receipt, consent))
+        asyncio.run(run(checks, confirm, consent))
     except KeyboardInterrupt:
         print("\nGoodbye.")
     except (KeyExpiredError, KeyMissingError, EgressDeniedError) as exc:

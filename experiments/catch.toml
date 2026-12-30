@@ -12,7 +12,6 @@ rapid_mlx = "1.1.0"
 
 [before]  # switches as make measure takes them; a switch left out keeps make measure's default
 catch = "off"
-receipt = "off"
 temperature = 0.2
 
 [after]  # exactly one switch changes

@@ -60,6 +60,7 @@ class Console:
                 (turn.duplicates, f"suppressed {turn.duplicates} repeated business action(s)"),
                 (turn.reasks, "the model said nothing; the host asked again"),
                 (turn.caught, f"the {turn.caught} check sent the answer back once"),
+                (turn.replaced, "the claim stayed, so the shop's words took its place"),
                 (turn.warned, "the claim stayed, so the customer read a note"),
                 (turn.still_open, "the request stayed open: no change in the record"),
                 (turn.fallback, "the reply above is from the host, not from the model"),

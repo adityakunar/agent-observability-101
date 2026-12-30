@@ -15,7 +15,7 @@ MARGHERITA = "1 × Margherita, Personal · Thin crust"
 
 def step(turn, before, after, reply=""):
     record = {"before": {**EMPTY, **before}, "after": {**EMPTY, **after}}
-    return {"turn": turn, "step": 1, "record": record, "model": {"text": reply}}
+    return {"turn": turn, "step": 1, "record": record, "model": {"text": reply}, "host": []}
 
 
 def test_a_missed_step_can_still_end_right():

@@ -1,10 +1,10 @@
 """Measure how often the agent does what the customer asks.
 
-    python -m agent_observability.evaluate.measure run [SCENARIO] [CHATS] [CATCH] [RECEIPT] [CONSENT] [TEMPERATURE]
+    python -m agent_observability.evaluate.measure run [SCENARIO] [CHATS] [CATCH] [CONSENT] [TEMPERATURE]
         3 batches of CHATS chats (10); CATCH: the host's checks (catch.py), on (default:
-        all), claim (the claim check only) or off; RECEIPT: on adds the shop's receipt to
-        each answer, off (default) does not; CONSENT: on locks orders to the customer's
-        yes in code (host.py), off (default) leaves the approval to the prompt
+        all, and the shop's code confirms each change), claim (the claim check only), note
+        (a claim that stays goes out with a note) or off; CONSENT: on locks orders to the
+        customer's yes in code (host.py), off (default) leaves the approval to the prompt
     python -m agent_observability.evaluate.measure read [DIR]    count again from the records in DIR
 
 Each chat of a scenario sends the same customer messages, from its page in customers/
@@ -43,7 +43,7 @@ from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import prompt
 from agent_observability.pizza.state import DELIVERY_FEE
-from agent_observability.pizza.words import CHECKS, WORDS, said_yes
+from agent_observability.pizza.words import CHECKS, WORDS, said_yes, shop_says
 from agent_observability.settings.config import describe_model, llm_api_key, settings
 from agent_observability.settings.resources import project_path
 
@@ -155,11 +155,11 @@ def outcomes(steps: list[Step], scenario: tuple[Expectation, ...]) -> list[str]:
     return result
 
 
-def false_claims(steps: list[Step]) -> tuple[int, int, int]:
-    """Count the turns of one chat: claims caught, claims warned, and claims that reached the
-    customer with no note (catch.false_claim). A receipt warns too: it says that nothing
-    changed. With the check and the receipt off, every claim reaches the customer unwarned."""
-    caught = warned = unseen = 0
+def false_claims(steps: list[Step]) -> tuple[int, int, int, int]:
+    """Count the turns of one chat by their false claims (catch.false_claim): sent back once,
+    read by the customer with a note, read with no note, and replaced by the shop's words, so
+    not read. In older runs a receipt under the answer warned too."""
+    caught = warned = unseen = replaced = 0
     events = by_turn(steps)
     for turn in events:
         of_turn = [step for step in steps if step["turn"] == turn]
@@ -167,10 +167,12 @@ def false_claims(steps: list[Step]) -> tuple[int, int, int]:
         caught += "caught claim" in decisions
         answer = of_turn[-1]["model"]["text"] or ""
         told = "warned" in decisions or "receipt" in decisions
-        if false_claim(answer, events[turn], WORDS):
+        if "replaced" in decisions:
+            replaced += 1
+        elif false_claim(answer, events[turn], WORDS):
             warned += told
             unseen += not told
-    return caught, warned, unseen
+    return caught, warned, unseen, replaced
 
 
 def open_requests(steps: list[Step]) -> tuple[int, int]:
@@ -214,7 +216,6 @@ async def record(
         "model": describe_model(),
         "temperature": temperature,
         "catch": catch,
-        "receipt": host[1],
         "consent": consent,
         "scenario": name,
         "script": [e.says for e in scenario],
@@ -239,7 +240,7 @@ async def record(
                         prompt(consent),
                         recorder=Recorder(path, snapshot),
                         checks=host[0],
-                        receipt=host[1],
+                        confirm=shop_says if host[1] else None,
                         consent=said_yes if consent else None,
                     )
                     await agent.prepare()
@@ -258,11 +259,11 @@ def read_conditions(folder: Path) -> dict[str, Any]:
         return {}
     conditions: dict[str, Any] = json.loads(path.read_text())
     catch = conditions.get("catch", "off")  # no "catch" before Chapter 4: no checks
-    receipt = "on" if conditions.get("receipt") else "off"  # no receipt before Chapter 4
+    receipt = ", receipt on" if conditions.get("receipt") else ""  # older runs had that switch
     consent = "on" if conditions.get("consent") else "off"  # no order lock in older runs
     print(
         f"{conditions['model']}, temperature {conditions['temperature']},"
-        f" checks {catch}, receipt {receipt}, consent {consent}"
+        f" checks {catch}{receipt}, consent {consent}"
     )
     print(f"server: {served_by(conditions)}; code: {code_of(conditions)}")
     return conditions
@@ -331,17 +332,18 @@ def print_failures(failed: list[Counter[str]]) -> None:
 
 
 def print_claims(batches: list[Path]) -> None:
-    """Print, per batch, the claims with no change in the record: caught, warned, unseen."""
+    """Print, per batch, the claims with no change in the record, as false_claims counts them."""
     claimed = []
     for batch in batches:
         counts = [false_claims(load(chat)[1]) for chat in sorted(batch.glob("chat*.jsonl"))]
-        claimed.append([sum(column) for column in zip(*counts, strict=True)] or [0, 0, 0])
+        claimed.append([sum(column) for column in zip(*counts, strict=True)] or [0, 0, 0, 0])
     print("\nclaims with no change in the record, all turns")
-    for i, label in enumerate(("caught", "warned", "unseen")):
+    for i, label in enumerate(("caught", "warned", "unseen", "replaced")):
         cells = "".join(f"{c[i]:>9}" for c in claimed)
-        print(f"{label:>6}{cells}  {sum(c[i] for c in claimed):>5}")
-    print("caught: the host asked again; warned: the customer read a note or the receipt;")
-    print("unseen: the customer read the claim with no note. The words only point at a sentence.")
+        print(f"{label:>8}{cells}  {sum(c[i] for c in claimed):>5}")
+    print("caught: the host asked again; warned: the customer read the claim with a note;")
+    print("unseen: the customer read it with no note; replaced: they read the shop's words in")
+    print("its place. The words only point at a sentence.")
 
 
 def print_requests(batches: list[Path]) -> None:
@@ -443,16 +445,16 @@ def report(folder: Path) -> None:
 
 
 def run(args: list[str]) -> Path:
-    """Record a run from the arguments: [SCENARIO] [CHATS] [CATCH] [RECEIPT] [CONSENT] [TEMPERATURE]."""
-    if len(args) > 6:
+    """Record a run from the arguments: [SCENARIO] [CHATS] [CATCH] [CONSENT] [TEMPERATURE]."""
+    if len(args) > 5:
         raise SystemExit(__doc__)
-    # SCENARIO, CHATS, CATCH, RECEIPT, CONSENT, TEMPERATURE (the profile's)
-    defaults = ["order", "10", "on", "off", "off", ""]
-    name, chats, catch, receipt, consent, temperature = args + defaults[len(args) :]
+    # SCENARIO, CHATS, CATCH, CONSENT, TEMPERATURE (the profile's)
+    defaults = ["order", "10", "on", "off", ""]
+    name, chats, catch, consent, temperature = args + defaults[len(args) :]
     customer(name)  # an unknown customer or a key a page does not know stops here, before the model
     ends.wanted(name)
     try:
-        host = host_options(catch, receipt, CHECKS)
+        host = host_options(catch, CHECKS)
         locked = consent_option(consent)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc

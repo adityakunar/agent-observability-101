@@ -47,7 +47,7 @@ from agent_observability.settings.config import llm_api_key, settings
 RUNS = Path(".run/experiments")
 ORDER = ("before", "after", "after", "before", "before", "after")  # 3 batches a side
 PAGE_KEYS = {"question", "customers", "chats", "expect", "before", "after"}
-SWITCHES = {"catch", "receipt", "consent", "temperature"}  # as make measure takes them
+SWITCHES = {"catch", "consent", "temperature"}  # as make measure takes them
 EXPECT_KEYS = {"serving_path", "rapid_mlx", "prefix_cache", "kv_cache_dtype"}
 
 
@@ -60,7 +60,6 @@ def page(path: Path) -> dict[str, Any]:
         raise SystemExit(f"{path}: {'; '.join(problems)}.")
     before = {
         "catch": "on",
-        "receipt": "off",
         "consent": "off",
         "temperature": settings.llm_temperature,
     }
@@ -111,7 +110,7 @@ def page_problems(p: dict[str, Any], before: dict[str, Any], after: dict[str, An
 def side_problem(switches: dict[str, Any]) -> str:
     """What make measure would refuse in one side's switches, or nothing."""
     try:
-        host_options(switches.get("catch", ""), switches.get("receipt", ""), CHECKS)
+        host_options(switches.get("catch", ""), CHECKS)
         consent_option(switches.get("consent", ""))
     except ValueError as exc:
         return str(exc).rstrip(".")
@@ -144,7 +143,7 @@ async def run_job(folder: Path, experiment: dict[str, Any]) -> None:
     for name in experiment["customers"]:
         for n, side in enumerate(ORDER, start=1):
             switches = experiment["sides"][side == "after"]
-            host = host_options(switches["catch"], switches["receipt"], CHECKS)
+            host = host_options(switches["catch"], CHECKS)
             print(f"{name}: batch {n} of {len(ORDER)}, {side}")
             await record(
                 folder / name.replace("/", "-") / f"{n}-{side}",
@@ -196,7 +195,7 @@ def turn_counts(runs: list[Path], chats: list[Chat], scenario: Scenario) -> list
 def side_counts(runs: list[Path], scenario: Scenario, end: ends.End) -> dict[str, Any]:
     """One side of one customer, summed over its batches."""
     chats = [load(c)[1] for r in runs for c in sorted(r.glob("batch*/chat*.jsonl"))]
-    claims = [sum(c) for c in zip(*map(false_claims, chats), strict=True)] or [0, 0, 0]
+    claims = [sum(c) for c in zip(*map(false_claims, chats), strict=True)] or [0, 0, 0, 0]
     asks = [sum(c) for c in zip(*map(open_requests, chats), strict=True)] or [0, 0]
     return {
         "chats": len(chats),
@@ -204,8 +203,8 @@ def side_counts(runs: list[Path], scenario: Scenario, end: ends.End) -> dict[str
         "whole": sum(set(outcomes(c, scenario)) == {"done"} for c in chats),
         "ended_right": sum(ends.right(c, end) for c in chats),
         "turns": turn_counts(runs, chats, scenario),
-        # False claims in the final answers: sent back, read with a note, read without.
-        "claims": dict(zip(("caught", "warned", "unseen"), claims, strict=True)),
+        # False claims: sent back, read with a note, read without, replaced by the shop's words.
+        "claims": dict(zip(("caught", "warned", "unseen", "replaced"), claims, strict=True)),
         # Open requests (asked, not done): sent back, still open at the turn's end.
         "asks": dict(zip(("caught", "open"), asks, strict=True)),
     }

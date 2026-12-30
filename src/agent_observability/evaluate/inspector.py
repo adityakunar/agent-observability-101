@@ -53,7 +53,7 @@ def findings(session: dict[str, Any], steps: list[Step]) -> list[str]:
                     found.append(
                         f"{where}  model/host   host repaired {tool}: {', '.join(repaired)}"
                     )
-            else:
+            elif decision != "confirmed":  # the shop's words after a real change: no disagreement
                 # Model and host disagree: the host did not do what the model asked.
                 # A decision with no tool is about a silent reply: asked again, or fallback.
                 what = f"{decision} {tool}: {act['result']}" if tool else decision

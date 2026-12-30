@@ -1,7 +1,8 @@
-"""The pizza shop's words for the host's checks (catch.py): what reports an action, what
-asks for one, and what each check says back to the model and the customer."""
+"""The pizza shop's words for the host (host.py): what reports an action, what asks for one,
+what each check (catch.py) says back, and how the shop itself tells the customer what changed."""
 
 import re
+from typing import Any
 
 from agent_observability.agent.catch import Check, Words, false_claim, open_request
 
@@ -38,6 +39,34 @@ REQUEST = Check(
 )
 
 CHECKS = (CLAIM, REQUEST)  # in order: the first check that fails is the one that acts
+
+
+def shop_says(events: list[str], record: dict[str, Any]) -> str:
+    """What the shop tells the customer about one turn, from its events (events.py) and the
+    record after it. No word of the model goes in, so it cannot say more than happened."""
+    cart = "; ".join(record["cart"])
+    if not events:
+        still = f"Your cart is still: {cart}." if cart else "Your cart is still empty."
+        return f"I did not change anything. {still} Shall I try again?"
+    # Each event is a verb and its object: "added 1 × Coke".
+    parts = [event.partition(" ") for event in events]
+    added = [thing for verb, _, thing in parts if verb == "added"]
+    removed = [thing for verb, _, thing in parts if verb == "removed"]
+    if "order placed" in events:  # placing it empties the cart: what left the cart is the order
+        return f"Order placed: {'; '.join(removed)}." if removed else "Order placed."
+    said = []
+    if len(added) == len(removed) == 1:
+        said.append(f"Swapped: {removed[0]} out; {added[0]} in.")
+    else:
+        said += [f"Added: {'; '.join(added)}."] if added else []
+        said += [f"Removed: {'; '.join(removed)}."] if removed else []
+    said += [
+        f"{verb.capitalize()}: {thing}." for verb, _, thing in parts if verb in ("deal", "address")
+    ]
+    if added or removed:
+        said.append(f"Your cart now: {cart}." if cart else "Your cart is now empty.")
+    return " ".join(said)
+
 
 # The order lock (CONSENT=on): the customer's yes, read from their own message by the host.
 # A word list is a stand-in that fits a chat demo, and it guesses: "Do it" is no yes here.

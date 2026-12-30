@@ -48,7 +48,7 @@ block() {  # block A1|B1|...: start the block's server, then one run of every pa
     for page in $pages; do
         before=$(ls -t .run/measure 2>/dev/null | head -n 1)
         echo "== $1 $page rapid-mlx $v $(date +%T)"
-        make --no-print-directory measure SCENARIO="$page" CHATS=7 CATCH=on RECEIPT=off \
+        make --no-print-directory measure SCENARIO="$page" CHATS=7 CATCH=on \
             CONSENT=on TEMPERATURE=0.2
         newest=$(ls -t .run/measure | head -n 1)
         # A failed run leaves no new folder: stop rather than count an older run.

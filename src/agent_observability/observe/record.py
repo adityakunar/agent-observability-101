@@ -46,6 +46,16 @@ def load(path: Path) -> tuple[dict[str, Any], list[Step]]:
     return lines[0], lines[1:]
 
 
+def read_by_customer(step: Step) -> str:
+    """The answer of a turn's last step as the customer read it: the model's text, with what
+    the host put before it, under it or in its place (host.py)."""
+    text = step["model"]["text"] or ""
+    by = {act["decision"]: act.get("result", "") for act in step["host"]}
+    if instead := by.get("replaced") or by.get("fallback"):
+        return str(instead)
+    return "\n\n".join(filter(None, (by.get("confirmed"), text, by.get("warned"))))
+
+
 class Recorder:
     """Write the steps of one chat to a file. With no path, it records nothing."""
 

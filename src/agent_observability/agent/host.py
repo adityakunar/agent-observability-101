@@ -21,7 +21,7 @@ from uuid import uuid4
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from agent_observability.agent.catch import Check, shop_receipt
+from agent_observability.agent.catch import Check
 from agent_observability.agent.model import Model, ModelError, Reply, TextCallback, ToolCall
 from agent_observability.observe.events import diff
 from agent_observability.observe.record import Recorder, Step
@@ -64,7 +64,8 @@ class Turn:
     fallback: bool = False  # the host wrote the answer, because the model gave none
     request: str = ""  # the customer's message
     caught: str = ""  # the check that sent the answer back once (catch.py), if any
-    warned: bool = False  # a check failed again and has a note; the customer reads it
+    replaced: bool = False  # the claim stayed, so the shop's words took the answer's place
+    warned: bool = False  # the claim stayed, and the customer read it with a note
     still_open: bool = False  # a check with no note failed again: the request stays open
     error: str | None = None  # the error text, if a model request failed
 
@@ -81,7 +82,7 @@ class Agent:
         max_tool_calls: int = 16,
         recorder: Recorder | None = None,
         checks: tuple[Check, ...] = (),
-        receipt: bool = False,
+        confirm: Callable[[list[str], dict[str, Any]], str] | None = None,
         consent: Callable[[str], bool] | None = None,
     ) -> None:
         if max_tool_iterations < 1 or max_tool_calls < 1:
@@ -94,7 +95,9 @@ class Agent:
         self.max_tool_iterations = max_tool_iterations  # model requests for each customer message
         self.max_tool_calls = max_tool_calls  # tool calls for each customer message
         self.checks = checks  # the hook: rules for each answer, before the customer reads it
-        self.receipt = receipt  # add the shop's receipt, the turn's true change, to each answer
+        # What the shop itself tells the customer about a turn (shop_says in pizza/words.py),
+        # from the turn's events and the record. With none, the model tells it alone.
+        self.confirm = confirm
         # The order lock: whether the customer's message approves the order (said_yes in
         # pizza/words.py). With none, the host vouches for every order, and the prompt
         # asks the model to get the approval.
@@ -190,7 +193,6 @@ class Agent:
                     step["host"].append({"decision": "fallback", "result": turn.text})
                     if on_text:
                         on_text(turn.text)
-                    self._receipt(turn, step, on_text, fallback=True)
                     await self.recorder.end_step(step)
                     return turn
                 prepared = self._record_reply(reply, turn)
@@ -244,7 +246,6 @@ class Agent:
         # a model copies what it finds there.
         turn.fallback = True
         step["host"].append({"decision": "fallback", "result": turn.text})
-        self._receipt(turn, step, on_text, fallback=True)
         await self.recorder.end_step(step)
         return turn
 
@@ -277,8 +278,21 @@ class Agent:
         return next((c for c in self.checks if c.fails(request, answer, events)), None)
 
     def _gated(self) -> bool:
-        """Whether the host checks each answer: the check is on and the record can be read."""
-        return bool(self.checks) and self.recorder.turn_records() is not None
+        """Whether the host holds each answer until its end: it has checks to run or the shop's
+        words to put first, and the record can be read."""
+        return bool(self.checks or self.confirm) and self.recorder.turn_records() is not None
+
+    def _shop_says(self) -> str:
+        """The shop's words about this turn, or nothing: no writer, or no record to read."""
+        records = self.recorder.turn_records()
+        if not self.confirm or records is None:
+            return ""
+        return self.confirm(diff(*records), records[1])
+
+    def _changed(self) -> bool:
+        """Whether the record changed in this turn."""
+        records = self.recorder.turn_records()
+        return records is not None and bool(diff(*records))
 
     async def _answer(
         self,
@@ -294,9 +308,10 @@ class Agent:
 
         The answer is the last message of the history. The first failed check of the turn,
         with a retry allowed: take the answer out of the history and return it with the
-        check's correction, the messages of the retry. Otherwise a failed check adds its
-        note, in the answer and in the history, so the next turn does not build on it.
-        With the checks on, the words reach the customer only here, after the checks.
+        check's correction, the messages of the retry. Otherwise _settle decides what the
+        customer reads. After a real change the shop's words come first, then the answer,
+        which holds the next question. The history keeps the answer without them: a model
+        copies what it finds there. Held words reach the customer only here.
         """
         turn.text = text
         failed = self._failed_check(turn.request, text)
@@ -309,45 +324,35 @@ class Agent:
             return [self.messages.pop(), {"role": "user", "content": failed.correction}]
         if failed:
             self._settle(failed, turn, step)
-        self._receipt(turn, step, on_text)
+        elif self._changed() and (says := self._shop_says()):
+            turn.text = f"{says}\n\n{text}"
+            step["host"].append({"decision": "confirmed", "result": says})
         if self._gated() and on_text:
             on_text(turn.text)
         return []
 
     def _settle(self, failed: Check, turn: Turn, step: Step) -> None:
-        """A check failed again, with no retry left. A check with a note warns, in the answer
-        and in the history; with the receipt on, the receipt tells instead. A check with no
-        note leaves the request open."""
+        """A check failed again, with no retry left. A claim does not go out: the shop's words
+        take its place, in the answer and in the history, so the next turn does not build on it
+        and the customer's "yes" has a question to answer. With no writer the claim goes out
+        with the check's note under it. A check with no note leaves the request open."""
         if not failed.note:
             turn.still_open = True
             step["host"].append({"decision": "left open"})
             return
-        turn.warned = True
-        note = "" if self.receipt else failed.note
-        turn.text = self.messages[-1]["content"] = turn.text + note
-        step["host"].append({"decision": "warned", "result": note.strip() or "the receipt"})
-
-    def _receipt(
-        self, turn: Turn, step: Step, on_text: TextCallback | None, fallback: bool = False
-    ) -> None:
-        """With the receipt on, end the answer with the shop's receipt: the true change of
-        the turn, from the record (catch.shop_receipt). The history keeps it, so the model
-        reads it in the next turn. With no record, no receipt: nothing is known."""
-        records = self.recorder.turn_records()
-        if not self.receipt or records is None:
-            return
-        line = shop_receipt(diff(*records))
-        turn.text += "\n\n" + line
-        if fallback:  # the host's answer is not in the history: the receipt goes in alone
-            self.messages.append({"role": "assistant", "content": line})
+        if says := self._shop_says():
+            turn.replaced, turn.text = True, says
+            step["host"].append({"decision": "replaced", "result": says})
         else:
-            self.messages[-1]["content"] = turn.text
-        step["host"].append({"decision": "receipt", "result": line})
-        if on_text and (fallback or not self._gated()):  # the answer is already shown
-            on_text("\n\n" + line)
+            turn.warned, turn.text = True, turn.text + failed.note
+            step["host"].append({"decision": "warned", "result": failed.note.strip()})
+        self.messages[-1]["content"] = turn.text
 
     def _fallback(self, calls: list[str], reason: str) -> str:
-        """The host's own answer when the model gives none. It lists only actions that ran."""
+        """The host's own answer when the model gives none: the shop's words about the turn. With
+        no writer it lists the actions that ran."""
+        if says := self._shop_says():
+            return f"{reason} {says}"
         # A name with a suffix, such as "apply_deal (rejected)", is a call that did not run.
         completed = [name for name in calls if " (" not in name and name in self.mutation_tools]
         return reason + (

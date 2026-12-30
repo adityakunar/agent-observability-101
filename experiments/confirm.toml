@@ -1,0 +1,17 @@
+# Chapter 4: who tells the customer "done", when the model claims a change that nobody made?
+# make experiment CONFIG=experiments/confirm.toml (see catch.toml for the format).
+
+question = "Does a customer get the swap more often when the shop's words replace a false claim?"
+customers = ["allergen"]
+chats = 34  # per batch: 102 a side, as catch.toml
+
+[expect]  # the job stops before the first chat if the server says otherwise
+serving_path = "llm"
+rapid_mlx = "1.1.0"
+
+[before]  # the claim goes out with a note under it
+catch = "note"
+temperature = 0.2
+
+[after]  # exactly one switch changes
+catch = "on"

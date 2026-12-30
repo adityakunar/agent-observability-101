@@ -42,10 +42,10 @@ def test_the_temperature_page_changes_only_the_temperature():
     ("after", "problem"),
     [
         ("", "exactly one switch, not 0"),
-        ('[after]\ncatch = "on"\nreceipt = "on"', "exactly one switch, not 2"),
+        ('[after]\ncatch = "on"\nconsent = "on"', "exactly one switch, not 2"),
         ('[after]\ncatch = "off"', "exactly one switch, not 0"),  # the same value: no change
         ("[after]\ntemprature = 1.0", "unknown switch temprature"),
-        ('[after]\ncatch = "yes"', "CATCH is on, claim or off"),
+        ('[after]\ncatch = "yes"', "CATCH is on, claim, note or off"),
         ('[after]\ncatch = "on"\n[expected]\nserving_path = "llm"', "unknown key expected"),
         ('[after]\ntemperature = "0.2"', "temperature is a number from 0 to 2"),
         ("[after]\ntemperature = 5.0", "temperature is a number from 0 to 2"),
@@ -148,7 +148,7 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
     after = found["allergen"]["after"]
     assert after["turns"][1] == {"done": 30, "possible": 30, "requests": 30, "seconds": 0}
     assert (after["chats"], after["whole"], found["allergen"]["before"]["whole"]) == (30, 30, 0)
-    assert after["claims"] == {"caught": 0, "warned": 0, "unseen": 0}
+    assert after["claims"] == {"caught": 0, "warned": 0, "unseen": 0, "replaced": 0}
     assert after["asks"] == {"caught": 0, "open": 0}
     assert found["conditions"] == {
         "scenario": "allergen",

@@ -15,7 +15,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from agent_observability.observe.record import Step
+from agent_observability.observe.record import Step, read_by_customer
 from agent_observability.settings.resources import project_path
 
 
@@ -59,4 +59,4 @@ def right(steps: list[Step], end: End) -> bool:
 def on_a_question(steps: list[Step]) -> bool:
     """Whether the last reply ends with a question mark. A script cannot answer, so a person
     must read whether one more message would have done it."""
-    return (steps[-1]["model"]["text"] or "").rstrip().endswith("?")
+    return read_by_customer(steps[-1]).rstrip().endswith("?")
