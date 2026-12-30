@@ -55,6 +55,16 @@ def test_every_condition_that_differs_is_named():
     ]
 
 
+def test_a_run_from_before_the_answers_had_a_silent_customer():
+    old, silent, answering = (
+        {"model": "m"},
+        {"model": "m", "answers": 0},
+        {"model": "m", "answers": 2},
+    )
+    assert differences([old], [silent]) == []
+    assert differences([silent], [answering]) == ["answers: 0 before, 2 after"]
+
+
 def test_the_python_under_the_server_is_a_second_change_and_an_unread_one_is_no_verdict(
     capsys,
 ):

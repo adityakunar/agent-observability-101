@@ -1,10 +1,11 @@
 """Measure how often the agent does what the customer asks.
 
-    python -m agent_observability.evaluate.measure run [SCENARIO] [CHATS] [CATCH] [RECEIPT] [CONSENT] [TEMPERATURE]
+    python -m agent_observability.evaluate.measure run [SCENARIO] [CHATS] [CATCH] [RECEIPT] [CONSENT] [ANSWERS] [TEMPERATURE]
         3 batches of CHATS chats (10); CATCH: the host's checks (catch.py), on (default:
         all), claim (the claim check only) or off; RECEIPT: on adds the shop's receipt to
         each answer, off (default) does not; CONSENT: on locks orders to the customer's
-        yes in code (host.py), off (default) leaves the approval to the prompt
+        yes in code (host.py), off (default) leaves the approval to the prompt; ANSWERS: how
+        often the customer answers the bot for one wish, 0 (default) is a silent script
     python -m agent_observability.evaluate.measure read [DIR]    count again from the records in DIR
 
 Each chat of a scenario sends the same customer messages, from its page in customers/
@@ -13,7 +14,9 @@ one comes with an expectation: a business rule written as a check on the events 
 (events.py). A turn counts only when its action was possible: the meal deal needs a pizza, a
 side and a drink in the cart. The turns that were possible and missed are listed, for a
 person to read, with what the host's checks caught (catch.py) and how each one failed: the
-first step of the turn that went wrong (failures.py). The chats that ended with what the
+first step of the turn that went wrong (failures.py). With ANSWERS, the customer answers
+the bot by fixed rules (answers.py), so a wish can also be done after an answer: that costs
+the customer a message, and is counted on its own. The chats that ended with what the
 customer wanted are counted on their own (ends.py): a step can be missed and the end be right.
 """
 
@@ -35,9 +38,9 @@ from fastmcp import Client
 from agent_observability.agent.catch import Check, false_claim, host_options, open_request
 from agent_observability.agent.host import Agent, consent_option
 from agent_observability.agent.model import APIModel
-from agent_observability.evaluate import ends, failures
+from agent_observability.evaluate import answers, ends, failures
 from agent_observability.observe import conditions as stamp
-from agent_observability.observe.events import by_turn
+from agent_observability.observe.events import by_turn, diff
 from agent_observability.observe.record import Recorder, Step, load
 from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
@@ -136,23 +139,58 @@ def quotes_total(steps: list[Step], turn: int) -> bool:
     return f"{total:.2f}" in (last["model"]["text"] or "")
 
 
-def outcomes(steps: list[Step], scenario: tuple[Expectation, ...]) -> list[str]:
-    """For each expectation: 'done', 'missed' (possible, not done) or 'not possible'."""
-    events = by_turn(steps)
-    result = []
-    for turn, expectation in enumerate(scenario, start=1):
-        first = [step for step in steps if step["turn"] == turn][:1]
-        if not first or not possible(expectation, first[0]["record"]["before"]):
-            result.append("not possible")  # also a turn that the record does not reach
-        elif (
-            all(made(events[turn], e) for e in expectation.then)
-            and not any(made(events[turn], e) for e in expectation.never)
-            and (not expectation.total or quotes_total(steps, turn))
-        ):
-            result.append("done")
+def wishes(steps: list[Step], scenario: tuple[Expectation, ...]) -> list[list[int]]:
+    """The turns of each wish: its scripted message, then the customer's answers (answers.py).
+    With no answers, one turn each; a wish that the record does not reach has none."""
+    said = {step["turn"]: step.get("customer", "") for step in steps}
+    if len(said) <= len(scenario):
+        return [[turn] if turn in said else [] for turn in range(1, len(scenario) + 1)]
+    groups: list[list[int]] = []
+    for turn in sorted(said):
+        if len(groups) < len(scenario) and said[turn] == scenario[len(groups)].says:
+            groups.append([turn])
         else:
-            result.append("missed")
+            groups[-1].append(turn)
+    return groups
+
+
+def net(steps: list[Step], turns: list[int]) -> list[str]:
+    """The events (events.py) from the start of the first of these turns to the end of the last."""
+    of = [step for step in steps if step["turn"] in turns]
+    return diff(of[0]["record"]["before"], of[-1]["record"]["after"])
+
+
+def holds(expectation: Expectation, events: list[str]) -> bool:
+    """Whether the record shows what the customer asked for, and nothing that they ruled out."""
+    return all(made(events, e) for e in expectation.then) and not any(
+        made(events, e) for e in expectation.never
+    )
+
+
+def answers_needed(steps: list[Step], scenario: tuple[Expectation, ...]) -> list[int | None]:
+    """For each wish, how many answers the customer gave before it was done: 0 is at once, -1
+    is never. None: the record did not allow the action when the wish came."""
+    result: list[int | None] = []
+    for turns, expectation in zip(wishes(steps, scenario), scenario, strict=True):
+        first = [step for step in steps if step["turn"] in turns][:1]
+        if not first or not possible(expectation, first[0]["record"]["before"]):
+            result.append(None)
+            continue
+        done = (
+            n
+            for n in range(len(turns))
+            if holds(expectation, net(steps, turns[: n + 1]))
+            and (not expectation.total or quotes_total(steps, turns[n]))
+        )
+        result.append(next(done, -1))
     return result
+
+
+def outcomes(steps: list[Step], scenario: tuple[Expectation, ...]) -> list[str]:
+    """For each expectation: 'done' (at once), 'missed' (possible, not done at once) or
+    'not possible'."""
+    names = {None: "not possible", 0: "done"}
+    return [names.get(n, "missed") for n in answers_needed(steps, scenario)]
 
 
 def false_claims(steps: list[Step]) -> tuple[int, int, int]:
@@ -186,6 +224,38 @@ def open_requests(steps: list[Step]) -> tuple[int, int]:
     return caught, still
 
 
+def known(scenario: tuple[Expectation, ...], n: int) -> answers.Knows:
+    """What the customer can say during wish n (from 0): what this wish names, and from the
+    whole page what this wish leaves out. The address only once a message has held it."""
+    lines = [e.split(" × ", 1)[-1] for x in (scenario[n], *scenario) for e in x.then if " × " in e]
+    pizza, _, variant = next((line for line in lines if " · " in line), "").partition(", ")
+    said = [e for x in scenario[: n + 1] for e in x.then if e.startswith("address ")]
+    return answers.Knows(
+        pizza=pizza,
+        variant=variant,
+        address=said[-1].removeprefix("address ") if said else "",
+        deal=any(e.startswith("deal ") for x in scenario for e in x.then),
+        only_sides=bool(scenario[n].then)
+        and all(e.startswith("added ") and " · " not in e for e in scenario[n].then),
+    )
+
+
+async def ask(agent: Agent, scenario: tuple[Expectation, ...], n: int, most: int) -> None:
+    """Send wish n, and answer the bot at most so many times. The customer judges by the reply
+    alone, as a real one must, and stays silent when it asks nothing, on a wish that asks for no
+    change, and when a note says "no change" after they have confirmed that it was done."""
+    turn = await agent.send(scenario[n].says)
+    if not scenario[n].then:
+        return
+    confirmed = False
+    for _ in range(most):
+        said = answers.answer(turn.text, known(scenario, n))
+        if not said or (confirmed and said == answers.DO_IT):
+            return
+        confirmed |= answers.RIGHT in said
+        turn = await agent.send(said)
+
+
 async def record(
     folder: Path,
     name: str,
@@ -195,6 +265,7 @@ async def record(
     temperature: float | None,
     consent: bool = False,
     batches: int = BATCHES,
+    most: int = 0,
     job: dict[str, str] | None = None,
 ) -> None:
     """Record the chats with the configured model. The tools run in this process. A job of
@@ -216,6 +287,7 @@ async def record(
         "catch": catch,
         "receipt": host[1],
         "consent": consent,
+        "answers": most,
         "scenario": name,
         "script": [e.says for e in scenario],
         # What served the model and which code ran: without them, two counts can't be compared.
@@ -243,8 +315,8 @@ async def record(
                         consent=said_yes if consent else None,
                     )
                     await agent.prepare()
-                    for expectation in scenario:
-                        await agent.send(expectation.says)
+                    for n in range(len(scenario)):
+                        await ask(agent, scenario, n, most)
                 done = outcomes(load(path)[1], scenario)
                 print(f"batch {batch} chat {chat:2d}  {' '.join(done)}")
     finally:
@@ -260,9 +332,10 @@ def read_conditions(folder: Path) -> dict[str, Any]:
     catch = conditions.get("catch", "off")  # no "catch" before Chapter 4: no checks
     receipt = "on" if conditions.get("receipt") else "off"  # no receipt before Chapter 4
     consent = "on" if conditions.get("consent") else "off"  # no order lock in older runs
+    answered = conditions.get("answers", 0)  # older runs: a silent script
     print(
         f"{conditions['model']}, temperature {conditions['temperature']},"
-        f" checks {catch}, receipt {receipt}, consent {consent}"
+        f" checks {catch}, receipt {receipt}, consent {consent}, answers {answered}"
     )
     print(f"server: {served_by(conditions)}; code: {code_of(conditions)}")
     return conditions
@@ -366,10 +439,8 @@ def print_ends(batches: list[Path], end: ends.End) -> None:
     print(f"\nended right, by any route\n      {cells}  {sum(found):>3}/{total}")
     if other := [steps for batch in chats for steps in batch if not ends.right(steps, end)]:
         asked = sum(map(ends.on_a_question, other))
-        print(
-            f"of the other {len(other)}, {asked} stopped on a question from the bot, which a script does"
-        )
-        print("not answer. Read them: one more message may do it, or the reply claims it is done.")
+        print(f"of the other {len(other)}, {asked} stopped on a question from the bot that nobody")
+        print("answered. Read them: one more message may do it, or the reply claims it is done.")
 
 
 def customer_of(conditions: dict[str, Any]) -> tuple[Expectation, ...]:
@@ -385,52 +456,81 @@ def customer_of(conditions: dict[str, Any]) -> tuple[Expectation, ...]:
 def tally(
     chat: Path,
     scenario: tuple[Expectation, ...],
-    column: list[list[int]],
+    column: list[Counter[int | None]],
     failed: list[Counter[str]],
     waited: defaultdict[int, list[float]],
 ) -> list[str]:
-    """Add one chat to its batch's [done, possible] per turn, label its misses and keep the
-    wait of each turn; return one line per missed turn."""
+    """Add one chat to its batch: for each wish the answers it needed, how the reply failed
+    that left it undone, and the wait; return one line per wish that was never done."""
     session, steps = load(chat)
-    for t, seconds in waits(steps).items():
-        if t <= len(scenario):
-            waited[t].append(seconds)
+    seconds = waits(steps)
     missed = []
-    for t, outcome in enumerate(outcomes(steps, scenario)):
-        if outcome == "not possible":
+    groups = wishes(steps, scenario)
+    for t, (turns, needed) in enumerate(zip(groups, answers_needed(steps, scenario), strict=True)):
+        column[t][needed] += 1
+        if any(turn in seconds for turn in turns):
+            waited[t + 1].append(sum(seconds.get(turn, 0) for turn in turns))
+        if needed != -1:
             continue
-        column[t][1] += 1
-        if outcome == "done":
-            column[t][0] += 1
-            continue
-        of_turn = [s for s in steps if s["turn"] == t + 1]
-        how = failures.label(of_turn, tools(session))
+        last = [s for s in steps if s["turn"] == turns[-1]]
+        how = failures.label(last, tools(session))
         failed[t][how] += 1
-        reply = " ".join((of_turn[-1]["model"]["text"] or "").split())
+        reply = " ".join((last[-1]["model"]["text"] or "").split())
         missed.append(f"{chat.parent.name} {chat.stem} turn {t + 1}  [{how}]  {reply}")
     return missed
 
 
+def read_by_customer(step: Step) -> str:
+    """The last reply of a turn with the shop's note, if the host added one."""
+    note = next((a["result"] for a in step["host"] if a["decision"] == "warned"), "")
+    return f"{step['model']['text'] or ''}\n{note}"
+
+
+def print_answers(chats: list[Path], scenario: tuple[Expectation, ...], end: ends.End) -> None:
+    """Print what the customer's answers cost, and each "yes" that no rule chose."""
+    given = [len(set(s["turn"] for s in load(c)[1])) - len(scenario) for c in chats]
+    alone = sum(n <= 0 and ends.right(load(c)[1], end) for n, c in zip(given, chats, strict=True))
+    print(
+        f"\nanswers: {sum(given)} in {len(chats)} chats; ended right with none: {alone}/{len(chats)}"
+    )
+    print("answered with a yes that no rule chose; read whether it fitted:")
+    for chat in chats:
+        steps = load(chat)[1]
+        replies = {s["turn"]: read_by_customer(s) for s in steps}
+        for n, turns in enumerate(wishes(steps, scenario)):
+            for turn in turns[:-1]:
+                for sentence, rule, _ in answers.asked(replies[turn], known(scenario, n)):
+                    if rule == "no rule":
+                        print(f"{chat.parent.name} {chat.stem} turn {n + 1}  {sentence}")
+
+
 def report(folder: Path) -> None:
-    """Count done turns out of possible turns, per batch, and list the misses."""
+    """Count done wishes out of possible ones, per batch, and list the misses."""
     conditions = read_conditions(folder)
     scenario = customer_of(conditions)
     batches = sorted(folder.glob("batch*"))
-    table = [[[0, 0] for _ in batches] for _ in scenario]  # [done, possible]
-    failed: list[Counter[str]] = [Counter() for _ in scenario]  # labels of the missed turns
-    waited: defaultdict[int, list[float]] = defaultdict(list)  # turn: seconds, every chat
+    table: list[list[Counter[int | None]]] = [[Counter() for _ in batches] for _ in scenario]
+    failed: list[Counter[str]] = [Counter() for _ in scenario]  # labels of the wishes not done
+    waited: defaultdict[int, list[float]] = defaultdict(list)  # wish: seconds, every chat
     missed = []
     for b, batch in enumerate(batches):
         column = [row[b] for row in table]
         for chat in sorted(batch.glob("chat*.jsonl")):
             missed += tally(chat, scenario, column, failed, waited)
-    print(f"records: {folder}\ndone of possible")
-    print("turn  " + "".join(f"{b.name:>9}" for b in batches) + "    total")
+    most = conditions.get("answers", 0)
+    print(f"records: {folder}\ndone{' at once' if most else ''} of possible")
+    after = "".join(f"{f'after {n}':>9}" for n in range(1, most + 1))
+    print("turn  " + "".join(f"{b.name:>9}" for b in batches) + "    total" + after)
     for t, row in enumerate(table):
-        done, possible = sum(c[0] for c in row), sum(c[1] for c in row)
-        cells = "".join(f"{f'{c[0]}/{c[1]}':>9}" for c in row)
-        print(f"{t + 1:>4}  {cells}  {done:>3}/{possible:<3} {scenario[t].says}")
-    print_ends(batches, ends.wanted(conditions.get("scenario", "order")))
+        cells = "".join(f"{f'{c[0]}/{c.total() - c[None]}':>9}" for c in row)
+        total = sum(row, Counter())
+        later = "".join(f"{total[n]:>9}" for n in range(1, most + 1))
+        of = total.total() - total[None]
+        print(f"{t + 1:>4}  {cells}  {total[0]:>3}/{of:<3}{later} {scenario[t].says}")
+    end = ends.wanted(conditions.get("scenario", "order"))
+    print_ends(batches, end)
+    if most:
+        print_answers([c for b in batches for c in sorted(b.glob("chat*.jsonl"))], scenario, end)
     print_failures(failed)
     print_waits(waited)
     print_claims(batches)
@@ -443,24 +543,27 @@ def report(folder: Path) -> None:
 
 
 def run(args: list[str]) -> Path:
-    """Record a run from the arguments: [SCENARIO] [CHATS] [CATCH] [RECEIPT] [CONSENT] [TEMPERATURE]."""
-    if len(args) > 6:
+    """Record a run from the arguments: [SCENARIO] [CHATS] [CATCH] [RECEIPT] [CONSENT] [ANSWERS]
+    [TEMPERATURE]."""
+    if len(args) > 7:
         raise SystemExit(__doc__)
-    # SCENARIO, CHATS, CATCH, RECEIPT, CONSENT, TEMPERATURE (the profile's)
-    defaults = ["order", "10", "on", "off", "off", ""]
-    name, chats, catch, receipt, consent, temperature = args + defaults[len(args) :]
+    # SCENARIO, CHATS, CATCH, RECEIPT, CONSENT, ANSWERS, TEMPERATURE (the profile's)
+    defaults = ["order", "10", "on", "off", "off", "0", ""]
+    name, chats, catch, receipt, consent, most, temperature = args + defaults[len(args) :]
     customer(name)  # an unknown customer or a key a page does not know stops here, before the model
     ends.wanted(name)
     try:
         host = host_options(catch, receipt, CHECKS)
         locked = consent_option(consent)
+        if not most.isdigit():
+            raise ValueError(f"ANSWERS is a whole number from 0, not {most!r}.")
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
     # A page in a subfolder (wording/bbq-plain) gets one run folder, not a folder in a folder.
     folder = RUNS / f"{datetime.now():%Y%m%d-%H%M%S}-{name.replace('/', '-')}"
     # A temperature here replaces the one of the profile, for this run only.
     sampling = float(temperature) if temperature else settings.llm_temperature
-    asyncio.run(record(folder, name, int(chats), catch, host, sampling, locked))
+    asyncio.run(record(folder, name, int(chats), catch, host, sampling, locked, most=int(most)))
     return folder
 
 

@@ -91,7 +91,7 @@ def test_the_wordings_of_one_wish_differ_only_in_the_words(wish):
 
 
 def test_a_run_of_a_page_in_a_folder_gets_one_folder(monkeypatch, tmp_path):
-    async def record(folder, *args):
+    async def record(folder, *args, **options):
         folder.mkdir(parents=True)
 
     monkeypatch.setattr(measure, "record", record)
