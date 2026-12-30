@@ -92,7 +92,9 @@ async def test_the_sides_interleave_in_one_job_and_are_compared(tmp_path, monkey
     async def no_stamp(expect):
         pass
 
-    async def fake_record(folder, name, chats, catch, host, temperature, consent, batches, job):
+    async def fake_record(
+        folder, name, chats, catch, host, temperature, consent, batches, most, job
+    ):
         calls.append((folder.name, catch, batches))
         # The record a run leaves: its conditions, and a chat that did the swap or did not.
         folder.mkdir(parents=True)

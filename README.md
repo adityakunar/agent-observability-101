@@ -346,6 +346,7 @@ src/agent_observability/
 ├── evaluate/            judging runs: find, count, label, compare, test a change
 │   ├── inspector.py     reads a record and finds the step where layers disagree
 │   ├── measure.py       scripted chats in batches: done of possible (make measure)
+│   ├── answers.py       what the scripted customer says when the bot asks something back
 │   ├── ends.py          what the customer is left with at the end of a chat, by any route
 │   ├── failures.py      how a missed turn failed: six kinds, each with its severity
 │   ├── compare.py       two saved runs side by side: better, worse or can't tell (make compare)

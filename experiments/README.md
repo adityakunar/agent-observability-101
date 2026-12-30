@@ -38,8 +38,9 @@ or a server version cannot share one job. A side can drift between runs, so
 their gaps carry that caveat.
 
 **What runs by one command.** Cards 1 and 5. The bench has four switches: the
-host's check, the receipt, the order lock and the temperature. An experiment page
-changes one of them in one job ([catch.toml](catch.toml); [consent.toml](consent.toml)
+host's check, the order lock, the temperature, and how often the scripted customer
+answers the bot ([answers.py](../src/agent_observability/evaluate/answers.py)). An
+experiment page changes one of them in one job ([catch.toml](catch.toml); [consent.toml](consent.toml)
 is the order lock's page, [temperature.toml](temperature.toml) Chapter 3's). A rapid-mlx upgrade has its own command,
 [release-check.sh](release-check.sh) behind `make release-check`, and so has a change
 to the prompt or a tool: [promise-check.sh](promise-check.sh) behind `make promise-check`

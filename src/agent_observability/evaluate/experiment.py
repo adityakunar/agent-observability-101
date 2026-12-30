@@ -20,6 +20,7 @@ import json
 import re
 import sys
 import tomllib
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,7 @@ from agent_observability.agent.host import consent_option
 from agent_observability.evaluate import ends, texts
 from agent_observability.evaluate.compare import chats_of, compare, conditions, count, starts
 from agent_observability.evaluate.measure import (
+    ANSWERS,
     CUSTOMERS,
     Expectation,
     customer,
@@ -38,6 +40,7 @@ from agent_observability.evaluate.measure import (
     outcomes,
     record,
     waits,
+    wishes,
 )
 from agent_observability.observe import conditions as stamp
 from agent_observability.observe.record import load
@@ -47,7 +50,7 @@ from agent_observability.settings.config import llm_api_key, settings
 RUNS = Path(".run/experiments")
 ORDER = ("before", "after", "after", "before", "before", "after")  # 3 batches a side
 PAGE_KEYS = {"question", "customers", "chats", "expect", "before", "after"}
-SWITCHES = {"catch", "consent", "temperature"}  # as make measure takes them
+SWITCHES = {"catch", "consent", "answers", "temperature"}  # as make measure takes them
 EXPECT_KEYS = {"serving_path", "rapid_mlx", "prefix_cache", "kv_cache_dtype"}
 
 
@@ -61,6 +64,7 @@ def page(path: Path) -> dict[str, Any]:
     before = {
         "catch": "on",
         "consent": "off",
+        "answers": ANSWERS,
         "temperature": settings.llm_temperature,
     }
     before |= p.get("before", {})
@@ -114,6 +118,9 @@ def side_problem(switches: dict[str, Any]) -> str:
         consent_option(switches.get("consent", ""))
     except ValueError as exc:
         return str(exc).rstrip(".")
+    most = switches.get("answers")
+    if not isinstance(most, int) or isinstance(most, bool) or most < 0:
+        return "answers is a whole number from 0"
     t = switches.get("temperature")
     # None: the model profile leaves temperature out (a hosted model may reject one).
     if t is not None and (isinstance(t, bool) or not isinstance(t, int | float) or not 0 <= t <= 2):
@@ -154,6 +161,7 @@ async def run_job(folder: Path, experiment: dict[str, Any]) -> None:
                 switches["temperature"],
                 consent_option(switches["consent"]),
                 batches=1,
+                most=switches["answers"],
                 job={"job": folder.name, "side": side},
             )
 
@@ -176,18 +184,24 @@ Scenario = tuple[Expectation, ...]  # what one customer's turns should change
 
 
 def turn_counts(runs: list[Path], chats: list[Chat], scenario: Scenario) -> list[dict[str, Any]]:
-    """Each turn of one side: done of possible, how the misses failed, and what it cost."""
+    """Each wish of one side: done at once of possible, done after 1, 2 ... answers, how the
+    rest failed, and what it cost."""
     turns = []
-    for t, c in enumerate(count(runs, scenario), start=1):
-        turn: dict[str, Any] = {"done": c.done, "possible": c.possible}
+    groups = [wishes(chat, scenario) for chat in chats]
+    for t, c in enumerate(count(runs, scenario)):
+        turn: dict[str, Any] = {"done": c.after[0], "possible": c.possible}
+        if later := max(c.after, default=0):
+            turn["after"] = [c.after[n] for n in range(1, later + 1)]
         if c.never:
             turn["never"] = c.never
         if c.failed:
             turn["missed"] = dict(c.failed)
-        # The cost, summed over the side's chats: model requests, and seconds from the
-        # customer's message to the end of the turn.
-        turn["requests"] = sum(s["turn"] == t for chat in chats for s in chat)
-        turn["seconds"] = round(sum(waits(chat).get(t, 0) for chat in chats), 1)
+        # The cost, summed over the side's chats: model requests, and seconds from each of the
+        # customer's messages to the end of its turn.
+        pairs = list(zip(chats, groups, strict=True))
+        turn["requests"] = sum(s["turn"] in g[t] for chat, g in pairs for s in chat)
+        seconds = [(waits(chat), g[t]) for chat, g in pairs]
+        turn["seconds"] = round(sum(w.get(n, 0) for w, turns in seconds for n in turns), 1)
         turns.append(turn)
     return turns
 
@@ -197,11 +211,15 @@ def side_counts(runs: list[Path], scenario: Scenario, end: ends.End) -> dict[str
     chats = [load(c)[1] for r in runs for c in sorted(r.glob("batch*/chat*.jsonl"))]
     claims = [sum(c) for c in zip(*map(false_claims, chats), strict=True)] or [0, 0, 0, 0]
     asks = [sum(c) for c in zip(*map(open_requests, chats), strict=True)] or [0, 0]
+    given = [max(0, len({s["turn"] for s in c}) - len(scenario)) for c in chats]
+    by_effort = Counter(n for n, c in zip(given, chats, strict=True) if ends.right(c, end))
     return {
         "chats": len(chats),
         # Chats with every turn done, and chats that ended right by any route (ends.py).
         "whole": sum(set(outcomes(c, scenario)) == {"done"} for c in chats),
         "ended_right": sum(ends.right(c, end) for c in chats),
+        # The same chats by the messages that the customer typed beyond the script.
+        "ended_right_by_answers": [by_effort[n] for n in range(max(by_effort, default=0) + 1)],
         "turns": turn_counts(runs, chats, scenario),
         # False claims: sent back, read with a note, read without, replaced by the shop's words.
         "claims": dict(zip(("caught", "warned", "unseen", "replaced"), claims, strict=True)),

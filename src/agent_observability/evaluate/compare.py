@@ -11,6 +11,10 @@ counts with their 95% interval, the gap with its 95% interval, and one word:
 - broke: a "never" event appeared in the AFTER runs. A never promise is also printed with
   the highest rate its count still allows: 0 of 30 does not prove 0%.
 
+When the customer answered the bot (ANSWERS, answers.py), a promise counts as done by the end
+of the answers, and the line under it says how often it was done at once: the difference is
+what it cost the customer to get it.
+
 The line "end" does the same for what the customer is left with (ends.py). Read it first: a
 promise that moved while the end did not is a different route, not a better result.
 
@@ -36,8 +40,15 @@ from typing import Any
 
 from agent_observability.evaluate import ends, texts
 from agent_observability.evaluate.failures import LABELS, VERSION, label, legend
-from agent_observability.evaluate.measure import Expectation, customer_of, made, outcomes, tools
-from agent_observability.observe.events import by_turn
+from agent_observability.evaluate.measure import (
+    Expectation,
+    answers_needed,
+    customer_of,
+    made,
+    net,
+    tools,
+    wishes,
+)
 from agent_observability.observe.record import load
 
 Z = 1.96  # 95%
@@ -72,12 +83,14 @@ def chats_needed(p1: float, p2: float) -> int:
 
 @dataclass
 class Count:
-    """One promise on one side: turns done and possible, and possible turns with a never event."""
+    """One promise on one side: done by the end of the customer's answers, possible, and
+    possible with a never event."""
 
     done: int = 0
     possible: int = 0
     never: int = 0
     failed: Counter[str] = field(default_factory=Counter)  # how the missed turns failed
+    after: Counter[int] = field(default_factory=Counter)  # done, by the answers it took: 0 at once
 
 
 def count(folders: list[Path], scenario: tuple[Expectation, ...]) -> list[Count]:
@@ -85,18 +98,23 @@ def count(folders: list[Path], scenario: tuple[Expectation, ...]) -> list[Count]
     counts = [Count() for _ in scenario]
     for chat in sorted(c for folder in folders for c in folder.glob("batch*/chat*.jsonl")):
         session, steps = load(chat)
-        events = by_turn(steps)
-        for turn, (expectation, outcome) in enumerate(
-            zip(scenario, outcomes(steps, scenario), strict=True), start=1
-        ):
-            if outcome == "not possible":
+        rows = zip(
+            counts,
+            scenario,
+            wishes(steps, scenario),
+            answers_needed(steps, scenario),
+            strict=True,
+        )
+        for c, expectation, turns, needed in rows:
+            if needed is None:
                 continue
-            c = counts[turn - 1]
             c.possible += 1
-            c.done += outcome == "done"
-            c.never += any(made(events[turn], e) for e in expectation.never)
-            if outcome == "missed":
-                c.failed[label([s for s in steps if s["turn"] == turn], tools(session))] += 1
+            c.never += any(made(net(steps, turns), e) for e in expectation.never)
+            if needed >= 0:
+                c.done += 1
+                c.after[needed] += 1
+            else:  # what the last reply did, after every answer
+                c.failed[label([s for s in steps if s["turn"] == turns[-1]], tools(session))] += 1
     return counts
 
 
@@ -144,9 +162,10 @@ def print_texts(before: list[Path], after: list[Path]) -> None:
 def not_compared(stamps: list[dict[str, Any]]) -> set[str]:
     """The conditions that are no change of their own. The model's files are one while any run
     is from before that stamp, or make promise-check could not judge older code: print_server
-    says that they are not known. So is a receipt that no run had on: older code stamped it."""
+    says that they are not known. So is a switch that was off in every run: older or newer
+    code may not stamp it at all."""
     free = FREE if all(c.get("weights") for c in stamps) else FREE | {"weights"}
-    return free if any(c.get("receipt") for c in stamps) else free | {"receipt"}
+    return free | {k for k in ("receipt", "answers") if not any(c.get(k) for c in stamps)}
 
 
 def differences(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> list[str]:
@@ -237,6 +256,17 @@ def one_change(conds: tuple[list[dict[str, Any]], list[dict[str, Any]]]) -> bool
     return single
 
 
+def print_at_once(b: Count, a: Count) -> None:
+    """Under a promise that sometimes took an answer: the count without any, and the gap."""
+    if b.possible and a.possible and (b.after[0], a.after[0]) != (b.done, a.done):
+        gap, low, high = newcombe(b.after[0], b.possible, a.after[0], a.possible)
+        print(
+            f"      at once, with no answer from the customer: {b.after[0]}/{b.possible} before,"
+            f" {a.after[0]}/{a.possible} after,"
+            f" gap {round(100 * gap):+d} ({round(100 * low):+d}..{round(100 * high):+d})"
+        )
+
+
 def print_failures(b: Count, a: Count) -> None:
     """Under a promise, one line per kind of miss: its count of the possible turns on each
     side, and the gap. A count with no word: the promise above carries the verdict."""
@@ -292,6 +322,7 @@ def compare(before: list[Path], after: list[Path]) -> bool:
         print(
             f"{turn:>4}  {rate(b.done, b.possible):<16}{rate(a.done, a.possible):<16}{gap:<20}{word}"
         )
+        print_at_once(b, a)
         print_failures(b, a)
         ok &= print_never(e, b, a)
     end = ends.wanted(names.pop())

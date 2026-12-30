@@ -19,6 +19,10 @@ a number is still true: a number can change the lesson, and a reader has to judg
 A count, <file>:<path>, is k of n. The side comes last: before, after, or any name the file uses.
 
     allergen.2.before               turn 2 done, of the turns where it was possible
+    order.2.kept.before             the same turn, done by the end of the customer's answers
+    order.2.after-1.before          done after exactly 1 answer (answers.py), of the same
+    order.ended.before              chats that ended with what the customer wanted (ends.py)
+    order.unasked.before            the same, and the customer never had to answer
     allergen.2.false-claim.before   missed turns of that kind (failures.py), of the same
     order.whole.after               chats with every turn done, of the side's chats
     allergen.unseen.before          false claims read with no note; also warned, caught (sent
@@ -76,6 +80,10 @@ def counts(key: str) -> tuple[int, int]:
     found = result(name)[customer][side]
     if what[0] == "whole":
         return found["whole"], found["chats"]
+    if what[0] == "ended":
+        return found["ended_right"], found["chats"]
+    if what[0] == "unasked":
+        return found["ended_right_by_answers"][0], found["chats"]
     if what[0] in OF_CHATS:
         kind = "caught" if what[0] == "asked" else what[0]
         return found[OF_CHATS[what[0]]][kind], found["chats"]
@@ -84,6 +92,12 @@ def counts(key: str) -> tuple[int, int]:
         every = found["chats"] * len(found["turns"])
         return (done, possible) if what[0] == "all" else (possible, every)
     turn = found["turns"][int(what[0]) - 1]
+    after = turn.get("after", [])
+    if what[1:] == ["kept"]:
+        return turn["done"] + sum(after), turn["possible"]
+    if what[1:] and what[1].startswith("after-"):
+        n = int(what[1].removeprefix("after-"))
+        return sum(after[n - 1 : n]), turn["possible"]
     if what[1:]:
         return turn.get("missed", {}).get(what[1].replace("-", " "), 0), turn["possible"]
     return turn["done"], turn["possible"]

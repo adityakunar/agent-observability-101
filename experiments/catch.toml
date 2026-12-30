@@ -13,6 +13,7 @@ rapid_mlx = "1.1.0"
 [before]  # switches as make measure takes them; a switch left out keeps make measure's default
 catch = "off"
 temperature = 0.2
+answers = 0  # a script that never answers: this job judges the first reply
 
 [after]  # exactly one switch changes
 catch = "on"

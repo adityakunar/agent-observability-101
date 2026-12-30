@@ -305,7 +305,7 @@ def test_measure_refuses_unknown_arguments():
     with pytest.raises(SystemExit, match="CONSENT is on or off"):
         measure.run(["allergen", "10", "on", "0.2"])  # a temperature where CONSENT belongs
     with pytest.raises(SystemExit):
-        measure.run(["allergen", "10", "on", "off", "0.2", "extra"])
+        measure.run(["allergen", "10", "on", "off", "2", "0.2", "extra"])
 
 
 def test_make_chat_and_make_measure_read_the_same_options():
