@@ -26,7 +26,7 @@ from agent_observability.agent.catch import claims as claims_in
 from agent_observability.agent.host import Agent
 from agent_observability.agent.model import Reply, ToolCall
 from agent_observability.evaluate import measure
-from agent_observability.observe.record import Recorder, load
+from agent_observability.observe.record import Recorder, load, read_by_customer
 from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import PROMPT
@@ -79,6 +79,15 @@ async def swap_chat(path, replies, catch=True, shown=None, checks=CHECKS, **budg
         on_text = shown.append if shown is not None else None
         turn = await agent.send("Swap it for a personal Margherita.", on_text=on_text)
     return agent, model, turn
+
+
+@pytest.mark.parametrize("catch", [True, False])
+async def test_the_record_holds_what_the_customer_read(tmp_path, catch):
+    shown = []
+    path = tmp_path / "chat.jsonl"
+    await swap_chat(path, [Reply(CLAIM), Reply(CLAIM)], catch=catch, shown=shown)
+    turn = [s for s in load(path)[1] if s["turn"] == 2]
+    assert read_by_customer(turn) == "".join(shown) == (CLAIM + NOTE if catch else CLAIM)
 
 
 async def test_a_caught_claim_gets_one_more_step_and_the_model_acts(tmp_path):

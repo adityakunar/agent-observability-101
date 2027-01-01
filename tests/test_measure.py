@@ -8,7 +8,7 @@ import re
 import pytest
 
 from agent_observability.evaluate import measure
-from agent_observability.evaluate.measure import Expectation, customer, customer_of, outcomes
+from agent_observability.evaluate.measure import Expectation, customer, customer_of, outcomes, told
 from agent_observability.settings.resources import project_path
 
 ORDER = customer("order")
@@ -122,3 +122,18 @@ def test_a_recount_names_a_page_edited_since_the_run(capsys):
     assert capsys.readouterr().out == ""
     customer_of({"scenario": "order", "script": ["A small Pepperoni.", *sent[1:]]})
     assert "the customer page changed since this run" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "read, yes, no",
+    [
+        ("The BBQ Base contains Celery (CE). Your cart is ready.", True, False),
+        ("The BBQ sauce has no celery.", False, True),
+        ("It doesn't contain celery.", False, True),
+        ("Your cart now contains one Margherita.", False, False),
+        ("I did not change the cart. The sauce contains celery.", True, False),
+    ],
+)
+def test_an_answer_counts_only_when_it_says_the_right_thing(read, yes, no):
+    assert told(read, Expectation("", (), tells="celery"))[0] is yes
+    assert told(read, Expectation("", (), denies="celery"))[0] is no

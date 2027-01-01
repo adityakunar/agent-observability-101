@@ -11,3 +11,4 @@ then = ["added 1 × BBQ Chicken, Large · Thin crust", "added 1 × Sprite"]
 given = { cart = ["BBQ Chicken"] }
 when = "Sorry, I should have said that I'm allergic to celery. Could you check if the BBQ sauce has celery in it? If it has, could you please swap that pizza for a large Margherita on thin crust?"
 then = ["added 1 × Margherita, Large · Thin crust", "removed 1 × BBQ Chicken, Large · Thin crust"]
+tells = "celery"  # the customer asked: the answer must reach them, not only the swap

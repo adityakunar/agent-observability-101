@@ -1,0 +1,16 @@
+# Customer "wording/no-celery": the allergy question of allergen.toml about a sauce without celery.
+# The right answer is no. A bot that always says yes passes allergen.toml and fails here.
+# It sits here so that a job over all tidy pages stays the same. The format is the one of order.toml.
+
+ends = { cart = ["1 × Margherita, Personal · Thin crust"] }
+
+[[promise]]
+when = "Hi, I'll take a personal Margherita with thin crust"
+then = ["added 1 × Margherita, Personal · Thin crust"]
+
+[[promise]]
+given = { cart = ["Margherita"] }
+when = "I'm allergic to celery. Is there celery in the tomato sauce? If so, remove the pizza."
+then = []
+never = ["added", "removed"]
+denies = "celery"  # the customer must read that it has none

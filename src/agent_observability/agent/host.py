@@ -166,6 +166,7 @@ class Agent:
         dispatched = 0  # tool calls made in this turn
         extra: list[dict[str, Any]] = []  # host messages for the next request only
         await self.recorder.begin_turn(text)
+        on_text = self._kept(on_text)
         try:
             for _ in range(self.max_tool_iterations):
                 advertised = {tool["function"]["name"] for tool in self.tools}
@@ -188,8 +189,7 @@ class Agent:
                     turn.fallback = True
                     turn.text = self._fallback(turn.calls, "The model returned no answer.")
                     step["host"].append({"decision": "fallback", "result": turn.text})
-                    if on_text:
-                        on_text(turn.text)
+                    on_text(turn.text)
                     self._receipt(turn, step, on_text, fallback=True)
                     await self.recorder.end_step(step)
                     return turn
@@ -231,15 +231,13 @@ class Agent:
             turn.text = self._fallback(
                 turn.calls, "This turn stopped before the model could finish."
             )
-            if on_text:
-                on_text(turn.text)  # the fallback text was not streamed; show it now
+            on_text(turn.text)  # the fallback text was not streamed; show it now
         except ModelError as exc:
             # A model request failed. Tell the customer which actions were already done.
             turn.error = str(exc)
             turn.text = self._fallback(turn.calls, str(exc))
             step = self.recorder.begin_step(None, None)  # the request failed: no reply to record
-            if on_text:
-                on_text("\n" + turn.text)
+            on_text("\n" + turn.text)
         # The host wrote this answer. It goes to the customer, not into the history:
         # a model copies what it finds there.
         turn.fallback = True
@@ -262,6 +260,16 @@ class Agent:
             after = f" after {last}" if last else ""
             on_host(f"the model said nothing{after}; asking again")
         return [CUE]
+
+    def _kept(self, on_text: TextCallback | None) -> TextCallback:
+        """Show the customer words, and keep them: the record says what they read."""
+
+        def show(words: str) -> None:
+            self.recorder.read += words
+            if on_text:
+                on_text(words)
+
+        return show
 
     def _live(self, on_text: TextCallback | None) -> TextCallback | None:
         """The callback that streams the model's words: none while the check holds them."""

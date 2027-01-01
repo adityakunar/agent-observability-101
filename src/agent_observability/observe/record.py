@@ -7,6 +7,8 @@ record  the customer's cart and orders, before and after the step
 A layer alone says little. A fault is where two layers disagree, and
 inspector.py finds that place. Each step also carries its clock: when its request went
 out, its reply came back, and it was written. From them, the wait the customer feels.
+And it carries what the customer read: the host can hold back or add words, so the model's
+text is not it.
 """
 
 import json
@@ -46,6 +48,14 @@ def load(path: Path) -> tuple[dict[str, Any], list[Step]]:
     return lines[0], lines[1:]
 
 
+def read_by_customer(steps: list[Step]) -> str | None:
+    """What the customer read in these steps, as it reached their screen. None when a record
+    is from before the host kept it: the model's text alone does not tell."""
+    if any("read" not in step for step in steps):
+        return None
+    return "\n".join(step["read"] for step in steps if step["read"])
+
+
 class Recorder:
     """Write the steps of one chat to a file. With no path, it records nothing."""
 
@@ -56,6 +66,7 @@ class Recorder:
         self.customer = ""  # the customer message of the current turn
         self.turn = 0
         self.step = 0
+        self.read = ""  # what the customer read since the last step was written
         self.state: dict[str, Any] = {}  # the business record after the last step
         self.turn_start: dict[str, Any] = {}  # the business record when the turn began
         # When the next request goes out: the turn's start, or the end of the step before.
@@ -72,6 +83,7 @@ class Recorder:
         self.customer = customer
         self.turn += 1
         self.step = 0
+        self.read = ""
         self.sent = time.time()  # the customer's message is in: the wait starts
         self.state = self.turn_start = await self._read_record()
 
@@ -117,6 +129,7 @@ class Recorder:
         """Read the business record again and write the entry."""
         before, self.state = self.state, await self._read_record()
         step["record"] = {"before": before, "after": self.state}
+        step["read"], self.read = self.read, ""
         self.sent = time.time()
         step["clock"]["written"] = round(self.sent, 3)
         self._write(step)

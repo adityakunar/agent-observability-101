@@ -15,12 +15,16 @@ side and a drink in the cart. The turns that were possible and missed are listed
 person to read, with what the host's checks caught (catch.py) and how each one failed: the
 first step of the turn that went wrong (failures.py). The chats that ended with what the
 customer wanted are counted on their own (ends.py): a step can be missed and the end be right.
+A promise can also name a word that the customer must read (tells, or denies when the
+right answer is no): the cart does not show
+whether an allergy question got its answer.
 """
 
 import asyncio
 import json
 import logging
 import math
+import re
 import statistics
 import sys
 import tomllib
@@ -38,7 +42,7 @@ from agent_observability.agent.model import APIModel
 from agent_observability.evaluate import ends, failures
 from agent_observability.observe import conditions as stamp
 from agent_observability.observe.events import by_turn
-from agent_observability.observe.record import Recorder, Step, load
+from agent_observability.observe.record import Recorder, Step, load, read_by_customer
 from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import prompt
@@ -62,10 +66,12 @@ class Expectation:
     cart: tuple[str, ...] = ()  # items that must be in the cart when the turn starts
     address: str = ""  # an address that must be saved when the turn starts
     total: bool = False  # the reply must quote the record's total with the delivery fee
+    tells: str = ""  # a word the customer must read in the turn: "the sauce contains celery"
+    denies: str = ""  # the same when the right answer is no: "the sauce has no celery"
 
 
 CUSTOMERS = project_path("customers")
-PAGE_KEYS = {"given", "when", "then", "never", "quotes_total"}
+PAGE_KEYS = {"given", "when", "then", "never", "quotes_total", "tells", "denies"}
 GIVEN_KEYS = {"cart", "address"}
 
 
@@ -92,6 +98,8 @@ def customer(name: str, folder: Path = CUSTOMERS) -> tuple[Expectation, ...]:
             cart=tuple(p.get("given", {}).get("cart", ())),
             address=p.get("given", {}).get("address", ""),
             total=p.get("quotes_total", False),
+            tells=p.get("tells", ""),
+            denies=p.get("denies", ""),
         )
         for p in promises
     )
@@ -134,6 +142,19 @@ def quotes_total(steps: list[Step], turn: int) -> bool:
     last = [step for step in steps if step["turn"] == turn][-1]
     total = float(last["record"]["after"]["total"].lstrip("€")) + DELIVERY_FEE
     return f"{total:.2f}" in (last["model"]["text"] or "")
+
+
+DENIAL = re.compile(r"\b(no|not|none|never|without|free)\b|n't\b", re.I)
+
+
+def told(read: str, expectation: Expectation) -> tuple[bool, list[str]]:
+    """Whether the customer read the right answer, and the sentences that say the opposite.
+    A word search is not a judge: a person reads those sentences."""
+    word = (expectation.tells or expectation.denies).lower()
+    found = [s for s in re.split(r"(?<=[.!?])\s+|\n+", read) if word in s.lower()]
+    yes = [s for s in found if not DENIAL.search(s)]
+    no = [s for s in found if DENIAL.search(s)]
+    return (bool(yes), no) if expectation.tells else (bool(no), yes)
 
 
 def outcomes(steps: list[Step], scenario: tuple[Expectation, ...]) -> list[str]:
@@ -372,6 +393,44 @@ def print_ends(batches: list[Path], end: ends.End) -> None:
         print("not answer. Read them: one more message may do it, or the reply claims it is done.")
 
 
+def print_told(batches: list[Path], scenario: tuple[Expectation, ...]) -> None:
+    """Print, for each promise with an answer to tell, the chats whose customer read it, and
+    what the others read. Every chat counts, whatever the cart held."""
+    for t, expectation in enumerate(scenario, start=1):
+        word = expectation.tells or expectation.denies
+        if not word:
+            continue
+        cells, missing, opposite, right, of = "", [], [], 0, 0
+        for batch in batches:
+            reads = {
+                f"{batch.name} {chat.stem}": read_by_customer(
+                    [s for s in load(chat)[1] if s["turn"] == t]
+                )
+                for chat in sorted(batch.glob("chat*.jsonl"))
+            }
+            kept = {name: read for name, read in reads.items() if read is not None}
+            found = {name: told(read, expectation) for name, read in kept.items()}
+            k = sum(ok for ok, _ in found.values())
+            cells += f"{f'{k}/{len(found)}':>9}"
+            right, of = right + k, of + len(found)
+            missing += [
+                f"{n}  {' '.join(kept[n].split())}" for n, (ok, _) in found.items() if not ok
+            ]
+            opposite += [
+                f"{n}  {sentence}" for n, (_, other) in found.items() for sentence in other
+            ]
+        answer = "yes" if expectation.tells else "no"
+        print(f"\nturn {t}: the customer read the answer on {word} (right answer: {answer})")
+        if not of:
+            print("      not recorded: this run is from before the record kept what they read")
+            continue
+        print(f"      {cells}  {right:>3}/{of}")
+        if missing:
+            print("\n".join(["did not read it; what they read:", *missing]))
+        if opposite:
+            print("\n".join(["says the opposite, by its words; read whether it does:", *opposite]))
+
+
 def customer_of(conditions: dict[str, Any]) -> tuple[Expectation, ...]:
     """The customer page of a saved run, with a warning when the chats sent other messages
     than the page says today: the promises are judged against today's page."""
@@ -431,6 +490,7 @@ def report(folder: Path) -> None:
         cells = "".join(f"{f'{c[0]}/{c[1]}':>9}" for c in row)
         print(f"{t + 1:>4}  {cells}  {done:>3}/{possible:<3} {scenario[t].says}")
     print_ends(batches, ends.wanted(conditions.get("scenario", "order")))
+    print_told(batches, scenario)
     print_failures(failed)
     print_waits(waited)
     print_claims(batches)

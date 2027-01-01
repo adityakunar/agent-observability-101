@@ -6,6 +6,8 @@
 # make measure SCENARIO=<this file's name> sends the messages in order (measure.py).
 # ends: what the record must hold after the last message, by any route. What it
 # does not name must not be there: an extra item, a deal or an order (ends.py).
+# tells and denies name a word that the customer must read an answer on, in allergen.toml
+# (the right answer is yes) and wording/no-celery.toml (no).
 
 ends = { cart = ["1 × Pepperoni, Large · Thin crust", "1 × Garlic Bread", "1 × Coke"], deal = "Standard Meal Deal", address = "Example Street 1, 1000 AB Testville", ordered = true }
 
