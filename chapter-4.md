@@ -116,7 +116,27 @@ the check on, it made the swap in
 without a note. The gap is <!--catch:allergen.2 gap-->+21<!--/--> points, with a
 95% interval of <!--catch:allergen.2 range-->+8 to +32<!--/-->.
 
-**Where the misses come from.** With the check off, all <!--catch:allergen.2.before missed-->42<!--/--> missed chats ran
+**Finished orders and friction.** This customer never writes back, so those counts
+are swaps done before any reply. On <!--catch-answers: day-->1 Jan 2027<!--/--> we ran the same chat again with a
+customer who answers the bot's questions by [fixed rules](src/agent_observability/evaluate/answers.py), at most twice. A fair
+comparison then needs two questions: did the customer get the right pizza, and
+what did it take?
+
+| A customer who answers, <!--catch-answers:allergen.2.before of-->102<!--/--> chats a side | Check off | Check on | Gap, points (95%) |
+|---|---|---|---|
+| **Finished:** the right pizza in the cart at the end | <!--catch-answers:allergen.ended.before done-->100<!--/--> | <!--catch-answers:allergen.ended.after done-->100<!--/--> | <!--catch-answers:allergen.ended gap-->+0<!--/--> (<!--catch-answers:allergen.ended range-->-5 to +5<!--/-->) |
+| **Friction:** swap done without another message | <!--catch-answers:allergen.2.before done-->65<!--/--> | <!--catch-answers:allergen.2.after done-->88<!--/--> | <!--catch-answers:allergen.2 gap-->+23<!--/--> (<!--catch-answers:allergen.2 range-->+11 to +34<!--/-->) |
+| **Friction:** read a false claim with no note | <!--catch-answers:allergen.unseen.before done-->33<!--/--> | <!--catch-answers:allergen.unseen.after done-->0<!--/--> | <!--catch-answers:allergen.unseen gap-->-32<!--/--> (<!--catch-answers:allergen.unseen range-->-42 to -23<!--/-->) |
+| **Friction:** mean seconds for the swap, answers included | <!--catch-answers:allergen.2.before seconds-->4.2<!--/--> | <!--catch-answers:allergen.2.after seconds-->4.8<!--/--> | |
+
+We saw no gap in finished orders, and the interval leaves room for one of about
+five points either way. What the check clearly changed is the friction: fewer
+extra messages and no unmarked false claims, for a slightly longer wait. So the
+<!--catch:allergen.2 gap-->+21<!--/--> points above are not <!--catch:allergen.2 gap-->+21<!--/--> points more finished orders. The check matters most for a
+customer who reads "I have removed the BBQ Chicken" and leaves: the celery is
+still in the cart.
+
+**Where the misses come from.** In the first job, with the check off, all <!--catch:allergen.2.before missed-->42<!--/--> missed chats ran
 only `faq_read`, a read tool, in the celery turn. No write tool ran, and
 the answer said the cart had changed (<!--catch:allergen.2.false-claim.before done-->37<!--/-->) or asked for permission the customer
 had already given (<!--catch:allergen.2.asked-permission.before done-->5<!--/-->). Every one of the <!--catch:allergen.2.before done-->60<!--/--> swaps ran a write tool. So the miss
