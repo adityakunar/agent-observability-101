@@ -76,7 +76,7 @@ DESK_URL    := http://localhost:$(MCP_PORT)
 PROBE       := curl --connect-timeout 1 --max-time 2 -sf
 
 .DEFAULT_GOAL := help
-.PHONY: help up status down check-model model model-pull model-stop server chat inspect measure experiment compare pages release-check promise-check verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
+.PHONY: help up status down check-model model model-pull model-stop server chat inspect paths measure experiment compare pages release-check promise-check verify check audit fmt key-status key-set rotate-key scan-secrets chat-offline server-offline
 
 help:
 	@echo "Run: one terminal for each command. Ctrl+C stops it."
@@ -104,6 +104,7 @@ help:
 	@echo "  make measure RECEIPT=on  the shop's receipt after each answer (Chapter 4)"
 	@echo "  make measure CONSENT=on  the order lock: confirm_order needs the customer's yes, in code"
 	@echo "  make measure RUN=.run/measure/<time>-<customer>   count a saved run again, no model needed"
+	@echo "  make paths RUN=<run> TURN=2   the paths that one turn took through the chats of a saved run"
 	@echo "Change one thing"
 	@echo "  make experiment CONFIG=experiments/catch.toml   both sides of one change in one job, then compared"
 	@echo "  make experiment RUN=.run/experiments/<job>   compare a saved job again, no model needed"
@@ -189,6 +190,13 @@ CONSENT  ?= off
 
 measure:
 	@$(UV) run --locked python -m agent_observability.evaluate.measure $(if $(RUN),read $(RUN),run $(SCENARIO) $(CHATS) $(CATCH) $(RECEIPT) $(CONSENT) $(TEMPERATURE))
+
+# The paths of one turn through the chats of a saved run, no model needed. Several runs of one
+# customer: join the folders with commas.
+TURN ?= 1
+
+paths:
+	@$(UV) run --locked python -m agent_observability.evaluate.paths "$(RUN)" $(TURN)
 
 # An experiment page: the same customers before and after one change, interleaved in one
 # job in $(RUN_DIR)/experiments/<time>-<page>/, then compared (needs the model). The job's

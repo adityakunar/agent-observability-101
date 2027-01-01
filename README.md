@@ -349,6 +349,7 @@ src/agent_observability/
 │   ├── measure.py       scripted chats in batches: done of possible (make measure)
 │   ├── ends.py          what the customer is left with at the end of a chat, by any route
 │   ├── failures.py      how a missed turn failed: six kinds, each with its severity
+│   ├── paths.py         the paths one turn took through many chats, and where they part (make paths)
 │   ├── compare.py       two saved runs side by side: better, worse or can't tell (make compare)
 │   ├── experiment.py    one change, both sides interleaved in one job, then compared (make experiment)
 │   ├── texts.py         which version of the prompt and of each tool's text a run used
