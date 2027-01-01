@@ -35,7 +35,8 @@ Run 3 decides the release. Q set the limit on 1 January 2027: at most 1% of cust
 miss the answer. With 0 of 390 the 95% interval ends just under 1%. One failure or more
 means not proven.
 
-**Prediction.** Q: not given yet.
+**Prediction.** Q, 1 January 2027, before any run: 102 of 102 in run 1. It is not blind. Q
+knew the number from earlier work, and adds: "I could be wrong".
 
 **What it can't show.** Facts are picked by their words, not checked: a wrong fact would be
 shown too, and run 2 is there to catch that. With 0 of 102 the rate can still be up to about
