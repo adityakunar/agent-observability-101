@@ -21,7 +21,7 @@ from uuid import uuid4
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from agent_observability.agent.card import CardDesk
+from agent_observability.agent.card import NOT_PLACED, CardDesk
 from agent_observability.agent.catch import Check, shop_receipt
 from agent_observability.agent.model import Model, ModelError, Reply, TextCallback, ToolCall
 from agent_observability.observe.events import diff
@@ -211,6 +211,10 @@ class Agent:
                 dispatched = await self._run_tools(
                     prepared, advertised, turn, completed, dispatched, on_tool, step
                 )
+                if self.card and self.card.refused:
+                    self._not_placed(turn, step, on_text)
+                    await self.recorder.end_step(step)
+                    return turn
                 await self.recorder.end_step(step)
                 # Stop when the tool-call budget is used, or when the model repeated a
                 # business action. The wrap-up below gives the answer.
@@ -351,6 +355,17 @@ class Agent:
         step["host"].append({"decision": "receipt", "result": line})
         if on_text and (fallback or not self._gated()):  # the answer is already shown
             on_text("\n\n" + line)
+
+    def _not_placed(self, turn: Turn, step: Step, on_text: TextCallback | None) -> None:
+        """The customer did not accept the order card: answer with the shop's own sentence.
+        The history keeps it, so the model knows what the customer was asked."""
+        turn.fallback = True
+        turn.text = NOT_PLACED
+        self.messages.append({"role": "assistant", "content": turn.text})
+        step["host"].append({"decision": "shop answered", "result": turn.text})
+        self._receipt(turn, step, None)
+        if on_text:
+            on_text(turn.text)
 
     def _fallback(self, calls: list[str], reason: str) -> str:
         """The host's own answer when the model gives none. It lists only actions that ran."""

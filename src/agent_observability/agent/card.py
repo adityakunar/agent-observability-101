@@ -2,7 +2,8 @@
 
 The shop draws the card from the real cart (pizza/tools/orders.py) and sends it to the
 host as an MCP elicitation. The host shows it and returns the answer. The model writes
-no word of the card, and learns only what the shop then says.
+no word of the card. When the customer does not accept it, the shop answers and the turn
+ends: the order is the customer's again, and the model has nothing to add.
 """
 
 from collections.abc import Awaitable, Callable
@@ -11,6 +12,7 @@ from typing import Any, Literal
 from fastmcp.client.elicitation import ElicitResult
 
 Answer = Literal["accept", "decline", "cancel"]
+NOT_PLACED = "Your order is not placed. What would you like to change?"
 
 
 class CardDesk:
