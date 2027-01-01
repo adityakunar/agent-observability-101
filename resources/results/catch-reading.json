@@ -78,6 +78,26 @@
   "request-sent-back-done": [
    1,
    2
+  ],
+  "on-model-told": [
+   102,
+   102
+  ],
+  "on-customer-told": [
+   9,
+   102
+  ],
+  "on-lost-held": [
+   37,
+   102
+  ],
+  "on-lost-beside-call": [
+   56,
+   102
+  ],
+  "on-lost-held-not-swapped": [
+   15,
+   102
   ]
  },
  "conditions": {

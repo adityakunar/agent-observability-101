@@ -237,6 +237,18 @@ Which tools ran in turn 2, from the host's decisions in each step:
   tool and missed. Of the answers sent back by the request check, <!--catch-reading:request-sent-back-done count-->1 of 2<!--/-->
   became a swap.
 
+What the customer could read of the celery answer in turn 2, check on. We searched each
+step's text for the word "celery". With the checks on, only the turn's last text reaches the
+customer:
+
+| Count | Chats |
+|---|---|
+| the assistant wrote it in some step | <!--catch-reading:on-model-told cell-->102/102, 100% (96% to 100%)<!--/--> |
+| it is in the last text, so the customer could read it | <!--catch-reading:on-customer-told cell-->9/102, 9% (5% to 16%)<!--/--> |
+| only in an answer that a check sent back | <!--catch-reading:on-lost-held cell-->37/102, 36% (28% to 46%)<!--/--> |
+| only beside a tool call, in a turn with nothing sent back | <!--catch-reading:on-lost-beside-call cell-->56/102, 55% (45% to 64%)<!--/--> |
+| sent back, not in the last text, and the swap not done | <!--catch-reading:on-lost-held-not-swapped cell-->15/102, 15% (9% to 23%)<!--/--> |
+
 The opening chat is chat 29 of the third batch (check on).
 
 To run it again: `make up`, then

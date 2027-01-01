@@ -29,7 +29,8 @@ it back:
 This time the assistant calls `change_pizza`, a tool that writes to the cart.
 The cart now holds the Margherita, and the customer reads only the final
 answer: "I have changed your order from the BBQ Chicken to a personal
-Margherita with a thin crust."
+Margherita with a thin crust." Something is missing from that answer. We come
+back to it in [What the gate hid](#what-the-gate-hid).
 
 **The key message:** what an agent says it did is a report. The record of what
 changed is a receipt. Compare the two before the person reads the report, and
@@ -135,6 +136,43 @@ undone. <!--catch-reading:request-sent-back-done count-->1 of 2<!--/--> became a
 celery turn took <!--catch:allergen.2.before requests-->3.2<!--/--> model requests with the check off and <!--catch:allergen.2.after requests-->4.1<!--/--> with it on. In
 time, that is <!--catch:allergen.2.before seconds-->2.2<!--/--> seconds against <!--catch:allergen.2.after seconds-->2.9<!--/--> on this Mac.
 
+### What the gate hid
+
+The customer asked two things: is there celery in the sauce, and if so, swap the
+pizza. Read the final answer in the opening again. The swap is there. The answer
+about celery is gone.
+
+We read the <!--catch-reading:on-model-told of-->102<!--/--> chats with the check on once more, this time for what reached the
+customer. The assistant wrote that the sauce contains celery in <!--catch-reading:on-model-told done-->102<!--/--> of them. The
+customer could read it in <!--catch-reading:on-customer-told done-->9<!--/-->. The other answers were lost in two places:
+
+| Where the celery answer was | Chats | Why the customer never read it |
+|---|---|---|
+| In an answer that a check sent back | <!--catch-reading:on-lost-held done-->37<!--/--> | The check held back the whole answer, the true sentence included. The retry did not repeat it. |
+| Beside a tool call | <!--catch-reading:on-lost-beside-call done-->56<!--/--> | No check failed. With the checks on, the host shows only the last answer of a turn, and this was an earlier one. |
+
+In <!--catch-reading:on-lost-held-not-swapped done-->15<!--/--> of the chats in the first row, the BBQ Chicken was still in the cart too. Our count
+of swaps could not show any of this, because it reads the cart.
+
+**The lesson: an alarm acts on more than the sentence that set it off.** The
+check judged one claim and held back a whole answer. So before you connect an
+alarm to an action, ask what the customer loses when the alarm is wrong, or
+right about only half of the answer:
+
+| The alarm | What the customer can lose |
+|---|---|
+| only writes a log line | nothing, but staff lose time |
+| adds the shop's own facts | nothing: they read one extra, true line |
+| holds the answer and asks again | time, and any true sentence in the answer |
+| hands over to a person | time in a queue |
+
+Choose the action that does the least harm when the alarm is wrong. Keep the
+strong ones for steps that are hard to undo, such as placing an order.
+
+Our host now puts the facts of a held answer before the final one
+([section 4](#4-build-the-gate-as-a-hook)). That is not yet the safest row of the
+table: these are still the assistant's words, not the shop's.
+
 ## 3. The receipt for the customer
 
 The receipt can also go to the customer, under every answer. It judges no
@@ -187,11 +225,12 @@ Five rules keep the gate honest:
   sauce contains celery"). The retry request carries the false answer and then
   the correction, on a copy of the history. The chat does not keep them,
   because a model copies what it finds there.
-- **Show the true half.** The retry often does the swap and says nothing more
-  about celery, so the host puts the facts of the held answer before the final
-  one. It takes the sentences at the start, up to the first that reports an
-  action or asks something. It picks them by their words and does not check
-  them: a wrong fact would reach the customer too.
+- **Show the true half.** The customer reads the facts of a held answer, or of
+  words beside a tool call, before the final answer
+  ([why](#what-the-gate-hid)). The host takes the sentences at the start, up
+  to the first that reports an action or asks something. It picks them by
+  their words and does not check them: a wrong fact would reach the customer
+  too.
 - **One retry a turn**, shared by both checks, so the cost stays bounded. When a
   turn stops early, the host asks for a wrap-up answer. That answer gets no
   retry.
