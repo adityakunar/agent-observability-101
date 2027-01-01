@@ -67,6 +67,9 @@ class Turn:
     warned: bool = False  # a check failed again and has a note; the customer reads it
     still_open: bool = False  # a check with no note failed again: the request stays open
     error: str | None = None  # the error text, if a model request failed
+    # Facts from words that the host held back: said beside a tool call or in an answer that
+    # a check sent back. The customer reads them before the final answer.
+    held: list[str] = field(default_factory=list)
 
 
 class Agent:
@@ -83,6 +86,7 @@ class Agent:
         checks: tuple[Check, ...] = (),
         receipt: bool = False,
         consent: Callable[[str], bool] | None = None,
+        facts: Callable[[str], list[str]] | None = None,
     ) -> None:
         if max_tool_iterations < 1 or max_tool_calls < 1:
             raise ValueError("Model-step and tool-call budgets must be positive.")
@@ -99,6 +103,9 @@ class Agent:
         # pizza/words.py). With none, the host vouches for every order, and the prompt
         # asks the model to get the approval.
         self.consent = consent
+        # With checks on: the sentences of a held reply that the customer may still read
+        # (facts in pizza/words.py). With none, held words stay hidden.
+        self.facts = facts
         self.messages: list[dict[str, Any]] = [{"role": "system", "content": prompt}]
         self.tools: list[dict[str, Any]] = []  # the catalog in the shape of the model API
         self.available: dict[str, dict[str, Any]] = {}  # the same catalog, by tool name
@@ -186,7 +193,9 @@ class Agent:
                     # Still silent. The host answers. The history keeps only the
                     # model's own words.
                     turn.fallback = True
-                    turn.text = self._fallback(turn.calls, "The model returned no answer.")
+                    turn.text = self._held_facts(turn) + self._fallback(
+                        turn.calls, "The model returned no answer."
+                    )
                     step["host"].append({"decision": "fallback", "result": turn.text})
                     if on_text:
                         on_text(turn.text)
@@ -202,6 +211,7 @@ class Agent:
                         continue
                     await self.recorder.end_step(step)
                     return turn
+                self._keep_facts(text, turn)  # said beside the tool calls
                 dispatched = await self._run_tools(
                     prepared, advertised, turn, completed, dispatched, on_tool, step
                 )
@@ -228,7 +238,7 @@ class Agent:
                 await self._answer(reply.text, turn, step, on_text, on_host, retry=False)
                 await self.recorder.end_step(step)
                 return turn
-            turn.text = self._fallback(
+            turn.text = self._held_facts(turn) + self._fallback(
                 turn.calls, "This turn stopped before the model could finish."
             )
             if on_text:
@@ -236,7 +246,7 @@ class Agent:
         except ModelError as exc:
             # A model request failed. Tell the customer which actions were already done.
             turn.error = str(exc)
-            turn.text = self._fallback(turn.calls, str(exc))
+            turn.text = self._held_facts(turn) + self._fallback(turn.calls, str(exc))
             step = self.recorder.begin_step(None, None)  # the request failed: no reply to record
             if on_text:
                 on_text("\n" + turn.text)
@@ -302,6 +312,7 @@ class Agent:
         failed = self._failed_check(turn.request, text)
         if failed and retry and not turn.caught:
             turn.caught = failed.name
+            self._keep_facts(text, turn)
             step["host"].append({"decision": f"caught {failed.name}"})
             await self.recorder.end_step(step)
             if on_host:
@@ -310,9 +321,24 @@ class Agent:
         if failed:
             self._settle(failed, turn, step)
         self._receipt(turn, step, on_text)
+        if facts := self._held_facts(turn):  # for the customer; the history stays as it was
+            turn.text = facts + turn.text
+            step["host"].append({"decision": "showed held facts", "result": facts.strip()})
         if self._gated() and on_text:
             on_text(turn.text)
         return []
+
+    def _keep_facts(self, text: str, turn: Turn) -> None:
+        """Save the facts of a reply that the customer will not read as it is. Only after a
+        read tool ran in this turn: before that, the model has looked nothing up."""
+        looked_up = any(c in self.available and c not in self.mutation_tools for c in turn.calls)
+        if self.facts and looked_up and self._gated():
+            turn.held += [fact for fact in self.facts(text) if fact not in turn.held]
+
+    def _held_facts(self, turn: Turn) -> str:
+        """The held facts that the answer does not repeat word for word, to put before it."""
+        facts = " ".join(fact for fact in turn.held if fact not in turn.text)
+        return facts and facts + "\n\n"
 
     def _settle(self, failed: Check, turn: Turn, step: Step) -> None:
         """A check failed again, with no retry left. A check with a note warns, in the answer

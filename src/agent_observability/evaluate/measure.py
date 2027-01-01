@@ -43,7 +43,7 @@ from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import prompt
 from agent_observability.pizza.state import DELIVERY_FEE
-from agent_observability.pizza.words import CHECKS, WORDS, said_yes
+from agent_observability.pizza.words import CHECKS, WORDS, facts, said_yes
 from agent_observability.settings.config import describe_model, llm_api_key, settings
 from agent_observability.settings.resources import project_path
 
@@ -241,6 +241,7 @@ async def record(
                         checks=host[0],
                         receipt=host[1],
                         consent=said_yes if consent else None,
+                        facts=facts,
                     )
                     await agent.prepare()
                     for expectation in scenario:

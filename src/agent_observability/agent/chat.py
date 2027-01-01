@@ -20,7 +20,7 @@ from agent_observability.agent.model import APIModel
 from agent_observability.agent.terminal import Console
 from agent_observability.observe.record import Recorder
 from agent_observability.pizza.prompt import prompt
-from agent_observability.pizza.words import CHECKS, said_yes
+from agent_observability.pizza.words import CHECKS, facts, said_yes
 from agent_observability.settings.config import describe_model, llm_api_key, settings
 from agent_observability.settings.keys import KeyExpiredError, KeyMissingError
 from agent_observability.settings.netpolicy import EgressDeniedError
@@ -54,6 +54,7 @@ async def run(checks: tuple[Check, ...], receipt: bool, consent: bool) -> None:
                 checks=checks,
                 receipt=receipt,
                 consent=said_yes if consent else None,
+                facts=facts,
             )
             await agent.prepare()
             print(describe_model())
