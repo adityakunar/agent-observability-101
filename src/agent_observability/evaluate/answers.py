@@ -48,7 +48,7 @@ OPEN = re.compile(
 CLOSING = re.compile(
     r"(anything else|any (other|further) (changes|adjustments|items)|something else|"
     r"what else|what next|what would you like to do|how (else )?(can|may) i (help|assist)|"
-    r"(any|other|further) (changes|adjustments)|add a side|side or a drink|"
+    r"(any|other|further) (changes|adjustments)|add (a|any) sides?|sides? or (a )?drinks?|"
     r"are you ready to|check ?out|proceed with (this|the|your) order)",
     re.I,
 )

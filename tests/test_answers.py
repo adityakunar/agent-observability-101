@@ -46,6 +46,7 @@ SWAP = known(customer("allergen"), 1)
         ("Added. Would you like anything else?", SIDES, ""),
         ("Is there anything you want to change, or is this correct?", SIDES, "Yes, please."),
         ("What would you like to do next?", SWAP, ""),
+        ("Would you like to add any sides or drinks?", SWAP, ""),
         ("Do you have any other changes or would you like to proceed with this order?", SWAP, ""),
         ("I can swap it. Shall I proceed with this change?", SWAP, "Yes, please."),
         # The customer believes a reply that reports the change, true or not.
