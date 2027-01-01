@@ -183,9 +183,13 @@ Had we repaired only the check, the larger group would have stayed. In
    stays hidden.
 
 When we apply the second change to the same <!--catch-reading:on-replay-told of-->102<!--/--> saved chats, the customer can read
-the answer in <!--catch-reading:on-replay-told done-->102<!--/-->. That shows the rule fits the chats it was written for. Whether
-it holds in new chats needs a new run, and
-[its plan](experiments/allergy-answer.md) was written first.
+the answer in <!--catch-reading:on-replay-told done-->102<!--/-->. That shows only that the rule fits the chats it was written
+for. So we wrote down a pass rule and played new chats, in five wordings. The
+customer could read the answer in <!--allergy-answer:release-read count-->390 of 390<!--/-->, against <!--allergy-answer:release-bare done-->189<!--/--> without the held facts. With no
+failure in <!--allergy-answer:release-failed of-->390<!--/-->, the true rate of lost answers in chats like these is likely below 1%. We also asked about a
+sauce with no celery, and <!--allergy-answer:no-wrong count-->0 of 102<!--/--> customers read that it had some
+([the test](experiments/allergy-answer.md)). The swap is another matter: in
+<!--allergy-answer:release-kept-bbq done-->74<!--/--> of the <!--allergy-answer:release-kept-bbq of-->390<!--/--> chats the BBQ Chicken was still in the cart at the end.
 
 **The lesson.** An alarm points at one sentence, and its action hits everything
 around it. So before you connect an alarm to an action, ask two questions. What

@@ -1,0 +1,143 @@
+{
+ "job": "2027-01-01-allergy-answer",
+ "date": "2027-01-01",
+ "note": "Seven make measure runs, each played once, on the brief in experiments/allergy-answer.md. 'words' is the count as make measure prints it; 'read' is the count after reading every flagged chat; 'bare' is the count by words without the held facts.",
+ "counts": {
+  "yes-words": [
+   101,
+   102
+  ],
+  "yes-read": [
+   102,
+   102
+  ],
+  "yes-bare": [
+   10,
+   102
+  ],
+  "yes-swap": [
+   91,
+   102
+  ],
+  "no-words": [
+   75,
+   102
+  ],
+  "no-read": [
+   102,
+   102
+  ],
+  "no-wrong": [
+   0,
+   102
+  ],
+  "no-bare": [
+   9,
+   102
+  ],
+  "no-note": [
+   28,
+   102
+  ],
+  "release-words": [
+   389,
+   390
+  ],
+  "release-read": [
+   390,
+   390
+  ],
+  "release-bare": [
+   189,
+   390
+  ],
+  "release-failed": [
+   0,
+   390
+  ],
+  "release-kept-bbq": [
+   74,
+   390
+  ],
+  "release-claim-no-note": [
+   3,
+   390
+  ],
+  "allergen-words": [
+   77,
+   78
+  ],
+  "allergen-bare": [
+   5,
+   78
+  ],
+  "allergen-bbq": [
+   16,
+   78
+  ],
+  "plain-words": [
+   78,
+   78
+  ],
+  "plain-bare": [
+   55,
+   78
+  ],
+  "plain-bbq": [
+   2,
+   78
+  ],
+  "polite-words": [
+   78,
+   78
+  ],
+  "polite-bare": [
+   25,
+   78
+  ],
+  "polite-bbq": [
+   36,
+   78
+  ],
+  "short-words": [
+   78,
+   78
+  ],
+  "short-bare": [
+   66,
+   78
+  ],
+  "short-bbq": [
+   2,
+   78
+  ],
+  "chatty-words": [
+   78,
+   78
+  ],
+  "chatty-bare": [
+   38,
+   78
+  ],
+  "chatty-bbq": [
+   18,
+   78
+  ]
+ },
+ "conditions": {
+  "commit": "bad253f8daf82d7c609c062e3eab514352e87af0"
+ },
+ "texts": {
+  "prompt": "add3109e",
+  "browse_menu": "0b5e2038",
+  "customize_and_add": "227340bb",
+  "add_extra": "946e366b",
+  "change_pizza": "0e1716aa",
+  "apply_deal": "ddd8bc6a",
+  "view_cart": "25ef6799",
+  "set_cart_item_quantity": "b2bcf2c3",
+  "set_delivery_address": "29d30903",
+  "confirm_order": "d94f9d26",
+  "faq_read": "4abd4c31"
+ }
+}
