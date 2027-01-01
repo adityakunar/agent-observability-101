@@ -62,8 +62,9 @@ for w in plain polite short chatty; do make measure SCENARIO=wording/allergy-$w 
 
 Q's prediction for run 1, 102 of 102, was right.
 
-**What the reading moved.** Claude read the flagged sentences, and no person has checked
-them yet. In runs 1 and 3 one chat each was flagged for a true sentence: "The Margherita pizza
+**What the reading moved.** Claude read the flagged sentences of all three runs. Q read
+the one flagged chat of run 3 and judged it a right answer. No person has checked the flagged
+chats of runs 1 and 2 yet. In runs 1 and 3 one chat each was flagged for a true sentence: "The Margherita pizza
 does not contain celery" and "the current pizza does not contain celery". Both carts held only
 the Margherita, and both customers had also read that the BBQ Base contains celery. In run 2
 the <!--allergy-answer:no-words missed-->27<!--/--> flagged chats held sentences such as "However, the BBQ Base sauce does contain
