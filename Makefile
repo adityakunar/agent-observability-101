@@ -85,6 +85,7 @@ help:
 	@echo "  make model-pull  once, first: download the model (about 5 GB); the only step where rapid-mlx uses the network"
 	@echo "  make server    terminal 2: the pizza MCP server and the delivery desk on :$(MCP_PORT)"
 	@echo "  make chat      terminal 3: the chat; /quit or Ctrl+C to leave; CATCH=off RECEIPT=on CONSENT=on as in make measure"
+	@echo "  make chat CONSENT=card   the shop shows an order card with the cart and total; only your yes on it places the order"
 	@echo "  make server PROFILE=haiku, then make chat PROFILE=haiku"
 	@echo "                 use a model profile from models.toml; no make model (SECURITY.md 2.3)"
 	@echo "Or start the model and the server in the background"

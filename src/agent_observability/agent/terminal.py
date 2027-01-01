@@ -1,7 +1,22 @@
-"""The terminal display, separate from the agent's control flow. chat.py reads the input."""
+"""The terminal display, separate from the agent's control flow. chat.py reads the customer's
+messages; only the answer to an order card is read here."""
 
+import asyncio
+
+from agent_observability.agent.card import Answer
 from agent_observability.agent.host import Turn
 from agent_observability.llm.metrics import Measurements
+
+
+async def ask_card(text: str) -> Answer:
+    """Show the shop's order card and wait for the customer. Only a plain y places the
+    order; the end of the input closes the card with no answer."""
+    print(f"shop> {text}", flush=True)
+    try:
+        key = await asyncio.to_thread(input, "  [y] Place order   [n] Not yet > ")
+    except EOFError:
+        return "cancel"
+    return "accept" if key.strip().lower() in ("y", "yes") else "decline"
 
 
 class Console:

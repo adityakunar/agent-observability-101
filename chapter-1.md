@@ -134,7 +134,9 @@ prompt asks the agent to show the total and wait for a yes. With the checks on,
 the agent placed no order before the yes in our recorded runs, but it often
 skipped the total ([resources/conditions.md](resources/conditions.md#chapter-1)).
 The order lock (`CONSENT=on`) enforces the yes in code. Nothing enforces the
-total.
+total there. `make chat CONSENT=card` tries both: the shop itself shows the cart and
+the total, and only the customer's answer to that card places the order. We have not
+measured it with a model yet.
 
 ## The app on one page
 
