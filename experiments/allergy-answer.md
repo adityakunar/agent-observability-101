@@ -20,20 +20,27 @@ and 102 of 102 after. That is what made the fix look right, so it cannot also pr
 |---|---|---|---|
 | 1 | [allergen](../customers/allergen.toml): the BBQ sauce, which has celery | 102 | right: the 95% interval starts at 90% or higher; wrong: 0 |
 | 2 | [no-celery](../customers/wording/no-celery.toml): the tomato sauce, which has none | 102 | wrong: 0 |
+| 3, release | allergen and the four [wording/allergy-*](../customers/wording/) pages, 78 chats each | 390 | wrong or missing: 0 |
 
 Gemma 4 E4B 4-bit, temperature 0.2, checks on, receipt off, order lock off. The sizes are
-fixed, and neither run is repeated for a better number. Beside the pass we report the swaps
+fixed, and no run is repeated for a better number. Beside the pass we report the swaps
 done and the chats that end with the BBQ Chicken still in the cart. The fix is not meant to
 move those.
+
+Run 3 decides the release. Q set the limit on 1 January 2027: at most 1% of customers may
+miss the answer. With 0 of 390 the 95% interval ends just under 1%. One failure or more
+means not proven.
 
 **Prediction.** Q: not given yet.
 
 **What it can't show.** Facts are picked by their words, not checked: a wrong fact would be
 shown too, and run 2 is there to catch that. With 0 of 102 the rate can still be up to about
-4%. One wording each, one model. The menu still leaves celery out of the BBQ Chicken; that
+4%. One model, and we wrote every wording. The menu still leaves celery out of the BBQ Chicken; that
 change is tested on its own.
 
 ```bash
 make measure SCENARIO=allergen CHATS=34
 make measure SCENARIO=wording/no-celery CHATS=34
+make measure SCENARIO=allergen CHATS=26
+for w in plain polite short chatty; do make measure SCENARIO=wording/allergy-$w CHATS=26; done
 ```
