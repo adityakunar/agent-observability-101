@@ -21,6 +21,7 @@ from uuid import uuid4
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
+from agent_observability.agent.card import CardDesk
 from agent_observability.agent.catch import Check, shop_receipt
 from agent_observability.agent.model import Model, ModelError, Reply, TextCallback, ToolCall
 from agent_observability.observe.events import diff
@@ -83,6 +84,7 @@ class Agent:
         checks: tuple[Check, ...] = (),
         receipt: bool = False,
         consent: Callable[[str], bool] | None = None,
+        card: CardDesk | None = None,
     ) -> None:
         if max_tool_iterations < 1 or max_tool_calls < 1:
             raise ValueError("Model-step and tool-call budgets must be positive.")
@@ -99,6 +101,8 @@ class Agent:
         # pizza/words.py). With none, the host vouches for every order, and the prompt
         # asks the model to get the approval.
         self.consent = consent
+        # The order card (card.py): the host gives no yes, so the shop asks the customer.
+        self.card = card
         self.messages: list[dict[str, Any]] = [{"role": "system", "content": prompt}]
         self.tools: list[dict[str, Any]] = []  # the catalog in the shape of the model API
         self.available: dict[str, dict[str, Any]] = {}  # the same catalog, by tool name
@@ -165,6 +169,8 @@ class Agent:
         completed: dict[str, str] = {}  # business actions done in this turn, with their results
         dispatched = 0  # tool calls made in this turn
         extra: list[dict[str, Any]] = []  # host messages for the next request only
+        if self.card:
+            self.card.refused = False
         await self.recorder.begin_turn(text)
         try:
             for _ in range(self.max_tool_iterations):
@@ -447,6 +453,12 @@ class Agent:
                     raise ToolError(
                         "Tool-call budget reached; no further tools will execute this turn."
                     )
+                if self.card and self.card.refused and call.name in self.yes_tools:
+                    # One card for each customer message: they said nothing new since.
+                    raise ToolError(
+                        "The customer already saw the order card and did not place the order."
+                        " Ask what to change."
+                    )
                 dispatched += 1
                 if call.name in self.mutation_tools and fingerprint in completed:
                     # The model asked for the same business action twice in one turn.
@@ -472,6 +484,7 @@ class Agent:
                     "tool": call.name,
                     "arguments": arguments,
                     **host,
+                    **(self.card.take() if self.card else {}),
                     "decision": decision,
                     "result": output,
                 }
@@ -488,7 +501,10 @@ class Agent:
     def _yes(self, request: str, completed: dict[str, str]) -> bool:
         """The customer's yes, for a tool that needs it. A yes approves what the customer saw
         before their message: after a business action of this turn, the order is not that
-        one any more, so the yes does not hold. Without a consent reader the host vouches."""
+        one any more, so the yes does not hold. With the card the host never gives the yes.
+        Without a consent reader the host vouches."""
+        if self.card:
+            return False
         if not self.consent:
             return True
         return not completed and self.consent(request)

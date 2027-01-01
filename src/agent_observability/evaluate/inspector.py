@@ -96,6 +96,9 @@ def show(steps: list[Step]) -> None:
             print(f"    model   said  {' '.join(step['model']['text'].split())}")  # one line
         for act in step["host"]:
             print(f"    host    {act['decision']} {act.get('tool', '')}".rstrip())
+            if card := act.get("card"):  # what the shop showed the customer, and their answer
+                print(f"    card    {' | '.join(s.strip() for s in card['text'].splitlines())}")
+                print(f"    card    answer: {card['answer']}")
         for change in changes(step) or ["no change"]:
             print(f"    record  {change}")
 
