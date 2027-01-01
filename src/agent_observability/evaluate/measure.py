@@ -47,7 +47,7 @@ from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import prompt
 from agent_observability.pizza.state import DELIVERY_FEE
-from agent_observability.pizza.words import CHECKS, WORDS, said_yes
+from agent_observability.pizza.words import CHECKS, WORDS, facts, said_yes
 from agent_observability.settings.config import describe_model, llm_api_key, settings
 from agent_observability.settings.resources import project_path
 
@@ -262,6 +262,7 @@ async def record(
                         checks=host[0],
                         receipt=host[1],
                         consent=said_yes if consent else None,
+                        facts=facts,
                     )
                     await agent.prepare()
                     for expectation in scenario:
@@ -393,6 +394,16 @@ def print_ends(batches: list[Path], end: ends.End) -> None:
         print("not answer. Read them: one more message may do it, or the reply claims it is done.")
 
 
+def without_held(steps: list[Step]) -> str:
+    """What the customer would have read had the host not shown the facts of held words
+    (Agent.facts). The model never reads those, so the rest of the turn is the same."""
+    read = read_by_customer(steps) or ""
+    for act in (act for step in steps for act in step["host"]):
+        if act["decision"] == "showed held facts":
+            read = read.replace(act["result"], "", 1)
+    return read
+
+
 def print_told(batches: list[Path], scenario: tuple[Expectation, ...]) -> None:
     """Print, for each promise with an answer to tell, the chats whose customer read it, and
     what the others read. Every chat counts, whatever the cart held."""
@@ -400,17 +411,19 @@ def print_told(batches: list[Path], scenario: tuple[Expectation, ...]) -> None:
         word = expectation.tells or expectation.denies
         if not word:
             continue
-        cells, missing, opposite, right, of = "", [], [], 0, 0
+        cells, missing, opposite, right, of, bare = "", [], [], 0, 0, 0
         for batch in batches:
-            reads = {
-                f"{batch.name} {chat.stem}": read_by_customer(
-                    [s for s in load(chat)[1] if s["turn"] == t]
-                )
+            turns = {
+                f"{batch.name} {chat.stem}": [s for s in load(chat)[1] if s["turn"] == t]
                 for chat in sorted(batch.glob("chat*.jsonl"))
             }
-            kept = {name: read for name, read in reads.items() if read is not None}
+            turns = {
+                name: steps for name, steps in turns.items() if read_by_customer(steps) is not None
+            }
+            kept = {name: read_by_customer(steps) or "" for name, steps in turns.items()}
             found = {name: told(read, expectation) for name, read in kept.items()}
             k = sum(ok for ok, _ in found.values())
+            bare += sum(told(without_held(s), expectation)[0] for s in turns.values())
             cells += f"{f'{k}/{len(found)}':>9}"
             right, of = right + k, of + len(found)
             missing += [
@@ -425,6 +438,7 @@ def print_told(batches: list[Path], scenario: tuple[Expectation, ...]) -> None:
             print("      not recorded: this run is from before the record kept what they read")
             continue
         print(f"      {cells}  {right:>3}/{of}")
+        print(f"      without the facts that the host kept from held words: {bare}/{of}")
         if missing:
             print("\n".join(["did not read it; what they read:", *missing]))
         if opposite:

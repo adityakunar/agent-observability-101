@@ -181,12 +181,17 @@ does not change:
 CHECKS = (CLAIM, REQUEST)  # in order: the first check that fails is the one that acts
 ```
 
-Four rules keep the gate honest:
+Five rules keep the gate honest:
 
 - **Send back, do not block.** Blocking would throw away the true half ("the
   sauce contains celery"). The retry request carries the false answer and then
   the correction, on a copy of the history. The chat does not keep them,
   because a model copies what it finds there.
+- **Show the true half.** The retry often does the swap and says nothing more
+  about celery, so the host puts the facts of the held answer before the final
+  one. It takes the sentences at the start, up to the first that reports an
+  action or asks something. It picks them by their words and does not check
+  them: a wrong fact would reach the customer too.
 - **One retry a turn**, shared by both checks, so the cost stays bounded. When a
   turn stops early, the host asks for a wrap-up answer. That answer gets no
   retry.

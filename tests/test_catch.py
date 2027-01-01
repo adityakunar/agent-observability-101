@@ -30,7 +30,7 @@ from agent_observability.observe.record import Recorder, load, read_by_customer
 from agent_observability.pizza import server
 from agent_observability.pizza.operator.snapshot import get_operator_snapshot
 from agent_observability.pizza.prompt import PROMPT
-from agent_observability.pizza.words import CHECKS, REQUEST, WORDS
+from agent_observability.pizza.words import CHECKS, REQUEST, WORDS, facts
 from agent_observability.pizza.words import CLAIM as CLAIM_CHECK
 
 CORRECTION = {"role": "user", "content": CLAIM_CHECK.correction}
@@ -72,6 +72,7 @@ async def swap_chat(path, replies, catch=True, shown=None, checks=CHECKS, **budg
             PROMPT,
             recorder=Recorder(path, snapshot),
             checks=checks if catch else (),
+            facts=facts,
             **budgets,
         )
         await agent.prepare()
@@ -219,6 +220,78 @@ async def test_a_new_check_plugs_into_the_hook(tmp_path):
         checks=(polite,),
     )
     assert turn.caught == "tone" and turn.text == "Which crust?"
+
+
+# The Chapter 4 chat: an allergy question and a swap in one message. The model answers the
+# question, then acts; the answer must reach the customer on every path of the turn.
+CELERY = "The BBQ Base contains Celery (CE)."
+READ = Reply(tool_calls=[ToolCall("r", "faq_read", {"filename": "allergen_info.md"})])
+SWAP = ToolCall("2", "customize_and_add", MARGHERITA)
+
+
+@pytest.mark.parametrize(
+    "replies, rest",
+    [
+        # Said beside the tool call that makes the swap.
+        ([READ, Reply(f"{CELERY}\n\n{CLAIM}", [SWAP]), Reply("All done.")], "All done."),
+        # Said in an answer that the claim check sent back; the retry swaps.
+        ([READ, Reply(f"{CELERY} {CLAIM}"), Reply("", [SWAP]), Reply("All done.")], "All done."),
+        # The same, and the claim stays false: the false half stays out, the note stays in.
+        ([READ, Reply(f"{CELERY} {CLAIM}"), Reply(CLAIM)], CLAIM + NOTE),
+        # Sent back by the request check.
+        ([READ, Reply(f"{CELERY} {ASK}"), Reply(ASK)], ASK),
+        # The model goes silent after the swap: the host writes the answer.
+        (
+            [READ, Reply(f"{CELERY} {CLAIM}", [SWAP]), Reply(), Reply()],
+            "The model returned no answer. Completed actions: customize_and_add. Changes"
+            " already made were kept; review the cart or orders before continuing.",
+        ),
+    ],
+)
+async def test_a_fact_in_held_words_reaches_the_customer(tmp_path, replies, rest):
+    shown = []
+    agent, _, turn = await swap_chat(tmp_path / "chat.jsonl", replies, shown=shown)
+    assert turn.text == f"{CELERY}\n\n{rest}" and shown == [turn.text]
+    # The record tells the two readings apart: with the facts, and as it was without them.
+    steps = [step for step in load(tmp_path / "chat.jsonl")[1] if step["turn"] == 2]
+    assert read_by_customer(steps) == turn.text
+    assert measure.without_held(steps).strip() == rest
+    # The history does not change, so the model reads what it read before.
+    assert turn.text not in [m.get("content") for m in agent.messages]
+
+
+async def test_a_fact_that_the_answer_repeats_is_shown_once(tmp_path):
+    answer = f"{CELERY} All done."
+    _, _, turn = await swap_chat(
+        tmp_path / "chat.jsonl", [READ, Reply(CELERY, [SWAP]), Reply(answer)]
+    )
+    assert turn.text == answer
+
+
+@pytest.mark.parametrize(
+    "held",
+    [
+        CLAIM,  # an action
+        "I need the `line_id` from your cart. Please check your cart first.",  # a note to itself
+        "The user has sent an empty message. The cart is ready.",  # a note about the customer
+        "Your cart still contains the BBQ Chicken pizza.",  # true only until the swap
+        'faq_read{filename:<|"|>allergen_info.md<|"|>}',  # a broken tool call
+        "Is that correct?",  # a question that the customer cannot answer any more
+    ],
+)
+async def test_other_held_words_stay_hidden(tmp_path, held):
+    _, _, turn = await swap_chat(
+        tmp_path / "chat.jsonl", [READ, Reply(held, [SWAP]), Reply("All done.")]
+    )
+    assert turn.text == "All done."
+
+
+async def test_a_fact_with_no_lookup_stays_hidden(tmp_path):
+    # Before a read tool runs, the model has looked nothing up: its "fact" is a guess.
+    _, _, turn = await swap_chat(
+        tmp_path / "chat.jsonl", [Reply(CELERY, [SWAP]), Reply("All done.")]
+    )
+    assert turn.text == "All done."
 
 
 def test_a_request_is_open_when_the_customer_asked_and_nothing_changed():
