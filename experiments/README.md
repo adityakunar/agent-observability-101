@@ -66,6 +66,13 @@ cards 2 to 5. It does not see a change to what a tool returns, to the FAQ files 
 to the messages that the host itself sends the model, such as a correction
 ([texts.py](../src/agent_observability/evaluate/texts.py)).
 
+**What an update of a package changes.** A new version can change a tool's result or the
+words of a refusal, and the model reads those too. So a test plays one scripted chat and
+compares everything the model would read with a saved copy
+([test_model_input.py](../tests/test_model_input.py)). It runs on every pull request,
+Dependabot's included, and needs no model. It covers only what that chat reaches. When it
+fails on an update, run `make promise-check OLD=main` on that branch before you merge.
+
 **Disk cache.** From 13 December 2026, `make model` and `make up` start rapid-mlx
 with no prompt cache loaded from disk (`--disable-disk-caches`). Most recorded starts
 loaded one (8 to 14 entries). The exceptions: card 1's job kept no model log, cards
