@@ -98,6 +98,10 @@
   "on-lost-held-not-swapped": [
    15,
    102
+  ],
+  "on-replay-told": [
+   102,
+   102
   ]
  },
  "conditions": {

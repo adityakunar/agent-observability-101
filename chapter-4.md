@@ -138,26 +138,59 @@ time, that is <!--catch:allergen.2.before seconds-->2.2<!--/--> seconds against 
 
 ### What the gate hid
 
-The customer asked two things: is there celery in the sauce, and if so, swap the
-pizza. Read the final answer in the opening again. The swap is there. The answer
-about celery is gone.
+While we read these chats again, we found a fault that we had not planned and
+had no name for. We call it a **lost answer**: the assistant says something true
+that the customer needs, and our own code keeps it from them. A false claim is
+the assistant's fault. A lost answer is ours.
 
-We read the <!--catch-reading:on-model-told of-->102<!--/--> chats with the check on once more, this time for what reached the
-customer. The assistant wrote that the sauce contains celery in <!--catch-reading:on-model-told done-->102<!--/--> of them. The
-customer could read it in <!--catch-reading:on-customer-told done-->9<!--/-->. The other answers were lost in two places:
+**One reply, two sentences.** Take a short version of the held answer in the
+opening:
+
+> The BBQ sauce contains celery. I have swapped it.
+
+| Sentence | True? | What the check did | What the customer lost |
+|---|---|---|---|
+| "The BBQ sauce contains celery." | yes | held it back with the rest | the answer to an allergy question |
+| "I have swapped it." | no, the cart is the same | held it back, as it should | nothing |
+
+The check was right about the second sentence. But it judges one sentence and
+holds back the whole reply, so the first sentence went too. The assistant then
+made the swap and wrote a new answer, about the swap alone.
+
+**How we found it.** The cart could not show it: in most of these chats the swap
+was done, so they counted as a success. We had to ask another question of each chat: not "what did
+the assistant say?" or "what changed?", but "what did the customer read?" We put
+the two side by side for the <!--catch-reading:on-model-told of-->102<!--/--> chats with the check on. The assistant wrote that
+the sauce contains celery in <!--catch-reading:on-model-told done-->102<!--/-->. The customer could read it in <!--catch-reading:on-customer-told done-->9<!--/-->.
+
+**Two causes, one symptom.** Following each lost answer back to the step that
+held it gave two places in our code:
 
 | Where the celery answer was | Chats | Why the customer never read it |
 |---|---|---|
 | In an answer that a check sent back | <!--catch-reading:on-lost-held done-->37<!--/--> | The check held back the whole answer, the true sentence included. The retry did not repeat it. |
 | Beside a tool call | <!--catch-reading:on-lost-beside-call done-->56<!--/--> | No check failed. With the checks on, the host shows only the last answer of a turn, and this was an earlier one. |
 
-In <!--catch-reading:on-lost-held-not-swapped done-->15<!--/--> of the chats in the first row, the BBQ Chicken was still in the cart too. Our count
-of swaps could not show any of this, because it reads the cart.
+Had we repaired only the check, the larger group would have stayed. In
+<!--catch-reading:on-lost-held-not-swapped done-->15<!--/--> of the chats in the first row, the BBQ Chicken was still in the cart too.
 
-**The lesson: an alarm acts on more than the sentence that set it off.** The
-check judged one claim and held back a whole answer. So before you connect an
-alarm to an action, ask what the customer loses when the alarm is wrong, or
-right about only half of the answer:
+**What we changed.** Two things:
+
+1. Each step of a chat now records the words that reached the customer's screen,
+   so a count can find a lost answer.
+2. The host keeps the facts of the words it holds back and shows them before the
+   final answer ([section 4](#4-build-the-gate-as-a-hook)). The false claim
+   stays hidden.
+
+When we apply the second change to the same <!--catch-reading:on-replay-told of-->102<!--/--> saved chats, the customer can read
+the answer in <!--catch-reading:on-replay-told done-->102<!--/-->. That shows the rule fits the chats it was written for. Whether
+it holds in new chats needs a new run, and
+[its plan](experiments/allergy-answer.md) was written first.
+
+**The lesson.** An alarm points at one sentence, and its action hits everything
+around it. So before you connect an alarm to an action, ask two questions. What
+does the customer lose when the alarm is wrong? And what do they lose when it is
+right, but only about half of the reply?
 
 | The alarm | What the customer can lose |
 |---|---|
@@ -166,12 +199,10 @@ right about only half of the answer:
 | holds the answer and asks again | time, and any true sentence in the answer |
 | hands over to a person | time in a queue |
 
-Choose the action that does the least harm when the alarm is wrong. Keep the
-strong ones for steps that are hard to undo, such as placing an order.
-
-Our host now puts the facts of a held answer before the final one
-([section 4](#4-build-the-gate-as-a-hook)). That is not yet the safest row of the
-table: these are still the assistant's words, not the shop's.
+Choose the action that does the least harm in both cases. Keep the strong ones
+for steps that are hard to undo, such as placing an order. Our fix is not yet
+the safest row of the table: the facts it shows are still the assistant's words,
+not the shop's.
 
 ## 3. The receipt for the customer
 
