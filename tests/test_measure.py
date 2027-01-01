@@ -8,7 +8,13 @@ import re
 import pytest
 
 from agent_observability.evaluate import measure
-from agent_observability.evaluate.measure import Expectation, customer, customer_of, outcomes, told
+from agent_observability.evaluate.measure import (
+    Expectation,
+    answered,
+    customer,
+    customer_of,
+    outcomes,
+)
 from agent_observability.settings.resources import project_path
 
 ORDER = customer("order")
@@ -132,8 +138,9 @@ def test_a_recount_names_a_page_edited_since_the_run(capsys):
         ("It doesn't contain celery.", False, True),
         ("Your cart now contains one Margherita.", False, False),
         ("I did not change the cart. The sauce contains celery.", True, False),
+        ("The sauce contains celery. It has no celery.", False, False),
     ],
 )
 def test_an_answer_counts_only_when_it_says_the_right_thing(read, yes, no):
-    assert told(read, Expectation("", (), tells="celery"))[0] is yes
-    assert told(read, Expectation("", (), denies="celery"))[0] is no
+    assert answered(read, Expectation("", (), tells="celery")) is yes
+    assert answered(read, Expectation("", (), denies="celery")) is no

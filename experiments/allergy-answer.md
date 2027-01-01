@@ -8,8 +8,12 @@ facts before the final answer. Does the customer read the right answer?
 
 **What counts.** Each step records the words that reached the customer's screen. In the
 allergy turn, a chat is *right* when a sentence there gives the right answer, and *wrong*
-when one gives the opposite. The rest are *missing*. The count looks for words, so a person
-reads every chat that it marks wrong or missing (`make measure` lists them).
+when one gives the opposite. A chat with both counts as wrong. The rest are *missing*. The
+count looks for words, so a person reads what it lists: every chat marked wrong or missing,
+and every distinct sentence behind a right one, with its count. A sentence that misleads
+moves its chats to wrong. A sentence marked as the opposite that is true, such as "the
+Margherita has no celery", moves its chat back. The results give the count before and after
+that reading, with each sentence that moved.
 
 **Before and after, from the same chats.** The model never reads the facts that the host
 shows, so the rest of the turn is the same with and without them. Each chat gives both

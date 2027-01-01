@@ -147,14 +147,20 @@ def quotes_total(steps: list[Step], turn: int) -> bool:
 DENIAL = re.compile(r"\b(no|not|none|never|without|free)\b|n't\b", re.I)
 
 
-def told(read: str, expectation: Expectation) -> tuple[bool, list[str]]:
-    """Whether the customer read the right answer, and the sentences that say the opposite.
-    A word search is not a judge: a person reads those sentences."""
+def told(read: str, expectation: Expectation) -> tuple[list[str], list[str]]:
+    """The sentences that give the customer the right answer, and those that say the opposite.
+    A word search is not a judge: a person reads both lists."""
     word = (expectation.tells or expectation.denies).lower()
     found = [s for s in re.split(r"(?<=[.!?])\s+|\n+", read) if word in s.lower()]
     yes = [s for s in found if not DENIAL.search(s)]
     no = [s for s in found if DENIAL.search(s)]
-    return (bool(yes), no) if expectation.tells else (bool(no), yes)
+    return (yes, no) if expectation.tells else (no, yes)
+
+
+def answered(read: str, expectation: Expectation) -> bool:
+    """Whether the customer read the right answer and nothing that says the opposite."""
+    right, opposite = told(read, expectation)
+    return bool(right) and not opposite
 
 
 def outcomes(steps: list[Step], scenario: tuple[Expectation, ...]) -> list[str]:
@@ -412,6 +418,7 @@ def print_told(batches: list[Path], scenario: tuple[Expectation, ...]) -> None:
         if not word:
             continue
         cells, missing, opposite, right, of, bare = "", [], [], 0, 0, 0
+        said: Counter[str] = Counter()  # the sentences behind the right answers
         for batch in batches:
             turns = {
                 f"{batch.name} {chat.stem}": [s for s in load(chat)[1] if s["turn"] == t]
@@ -422,12 +429,13 @@ def print_told(batches: list[Path], scenario: tuple[Expectation, ...]) -> None:
             }
             kept = {name: read_by_customer(steps) or "" for name, steps in turns.items()}
             found = {name: told(read, expectation) for name, read in kept.items()}
-            k = sum(ok for ok, _ in found.values())
-            bare += sum(told(without_held(s), expectation)[0] for s in turns.values())
+            k = sum(answered(read, expectation) for read in kept.values())
+            bare += sum(answered(without_held(s), expectation) for s in turns.values())
+            said.update(s for yes, _ in found.values() for s in set(yes))
             cells += f"{f'{k}/{len(found)}':>9}"
             right, of = right + k, of + len(found)
             missing += [
-                f"{n}  {' '.join(kept[n].split())}" for n, (ok, _) in found.items() if not ok
+                f"{n}  {' '.join(kept[n].split())}" for n, (yes, _) in found.items() if not yes
             ]
             opposite += [
                 f"{n}  {sentence}" for n, (_, other) in found.items() for sentence in other
@@ -439,10 +447,19 @@ def print_told(batches: list[Path], scenario: tuple[Expectation, ...]) -> None:
             continue
         print(f"      {cells}  {right:>3}/{of}")
         print(f"      without the facts that the host kept from held words: {bare}/{of}")
+        for sentence, n in said.most_common():
+            print(f"{n:>6} ×  {sentence}")
         if missing:
             print("\n".join(["did not read it; what they read:", *missing]))
         if opposite:
-            print("\n".join(["says the opposite, by its words; read whether it does:", *opposite]))
+            print(
+                "\n".join(
+                    [
+                        "says the opposite, by its words, so not counted; read whether it does:",
+                        *opposite,
+                    ]
+                )
+            )
 
 
 def customer_of(conditions: dict[str, Any]) -> tuple[Expectation, ...]:
