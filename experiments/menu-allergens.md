@@ -52,6 +52,8 @@ moves. Only the first round counts, also if the script plays a second.
 read the right answer on celery-pizza. Q reasoned from the 10 of 102 on the sauce question, "slightly
 higher than 10, like 15". That 10 was counted without the facts that the host now shows; with them it
 was 102.
+Claude's guess, also before any run: 85 of 102, because the prompt tells the bot to read
+`allergen_info.md` for allergen claims.
 
 **What it can't show.** One model, and we wrote both wordings. Ham, bacon, sausage, sweetcorn and
 basil have no row on the allergen page, so no test can say whether the menu is right about them.
