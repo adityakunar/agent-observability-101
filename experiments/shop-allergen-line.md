@@ -76,3 +76,29 @@ right answers; the action no more than 10 points lower.
 **What each outcome changes.** Pass: the line replaces the filter. The bot skips the lookup:
 change when the shop speaks, not the bot's words. The action drops: look at the new tool
 and the prompt line before anything else.
+
+## Result: it failed
+
+One run on 2 January 2027, 624 chats, Gemma 4 E4B 4-bit at temperature 0.2, checks on, receipt
+and order lock off. Nothing was replayed. Q had predicted 310 right answers of 312.
+
+| 312 chats a side | Word filter (ce72605) | Shop's line (15daac8) |
+|---|---|---|
+| The right answer reached the customer | 263 | 157 |
+| The cart ended right | 182 | 208 |
+
+The 157 is counted by code from the lookups. The 263 is 244 by words, corrected by reading the 68
+flagged chats and all chats of line-which and line-chicken. Claude read them; nobody else did.
+
+| The customer asks about | Right, shop's line | Why the rest failed |
+|---|---|---|
+| the BBQ sauce, 7 wordings | 61 of 168 | the list says "BBQ Base", so the shop refused "BBQ Sauce", 107 times |
+| "the chicken pizza" | 0 of 24 | the bot looked up the topping Chicken; the filter had 0 of 24 too |
+| "which of your pizzas have it?" | 0 of 24 | the lookup takes one food, so the bot asked a question back |
+| that BBQ Chicken, the Pepperoni, the coleslaw, the tomato sauce | 96 of 96 | |
+
+The bot did look things up. The lookup asked it for the shop's own name of a food, and customers
+use other names. That is a fault in our design, and it says little about the model.
+
+**What we missed.** Before the run we tried one wording of the 13. One chat of each would have
+shown the refusal.
