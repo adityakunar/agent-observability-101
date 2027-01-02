@@ -25,6 +25,10 @@ celery get better?
 bot. So a missed swap means that the bot did not act on a complete request. It does not say how
 the order ends with a customer who replies.
 
+The 408 chats are not 408 different customers. They are 2 wordings, each played 102 times on each
+menu. Repeats show how much the bot varies on the same words. They say nothing about other words,
+so the result holds for these two wordings only.
+
 Before is the menu with the wrong pizzas, after is the right one. Nothing else that the bot reads
 differs. Gemma 4 E4B 4-bit,
 temperature 0.2, checks on, receipt off, order lock off. The sides take turns (A B B A) on one
