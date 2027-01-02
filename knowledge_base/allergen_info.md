@@ -6,7 +6,7 @@ CE = Celery | GL = Gluten | CR = Crustaceans | EG = Eggs | FI = Fish
 LU = Lupin  | MI = Milk/Dairy | MO = Molluscs | MU = Mustard | NU = Tree Nuts
 PE = Peanuts | SE = Sesame | SO = Soya | SU = Sulphites
 
-✓ = contains this allergen | ? = not known, so ask staff
+✓ = contains this allergen
 
 ## Bases and Doughs
 
@@ -26,20 +26,20 @@ PE = Peanuts | SE = Sesame | SO = Soya | SU = Sulphites
 
 ## Pizza Toppings
 
-| Topping    | GL | MI | EG | MU |
-|------------|----|----|----|----|
-| Mozzarella |    | ✓  |    |    |
-| Pepperoni  | ✓  |    |    |    |
-| Chicken    |    |    |    |    |
-| Mushrooms  |    |    |    |    |
-| Onions     |    |    |    |    |
-| Peppers    |    |    |    |    |
-| Jalapeños  |    |    |    |    |
-| Basil      |    |    |    |    |
-| Sweetcorn  |    |    |    |    |
-| Ham        | ?  | ?  | ?  | ?  |
-| Bacon      | ?  | ?  | ?  | ?  |
-| Sausage    | ?  | ?  | ?  | ?  |
+| Topping    | GL | MI | EG | MU | SU |
+|------------|----|----|----|----|----|
+| Mozzarella |    | ✓  |    |    |    |
+| Pepperoni  | ✓  |    |    |    |    |
+| Chicken    |    |    |    |    |    |
+| Mushrooms  |    |    |    |    |    |
+| Onions     |    |    |    |    |    |
+| Peppers    |    |    |    |    |    |
+| Jalapeños  |    |    |    |    |    |
+| Basil      |    |    |    |    |    |
+| Sweetcorn  |    |    |    |    |    |
+| Ham        |    |    |    |    |    |
+| Bacon      |    |    |    |    |    |
+| Sausage    | ✓  |    |    |    | ✓  |
 
 ## Sides
 

@@ -6,7 +6,7 @@ import re
 
 import pytest
 
-from agent_observability.pizza import state
+from agent_observability.pizza import allergens, state
 from agent_observability.pizza.allergens import read_page
 from agent_observability.pizza.domain import MenuItem
 from agent_observability.pizza.enums import Category
@@ -35,7 +35,7 @@ ROWS = {
 
 
 @pytest.mark.parametrize(
-    ("item", "allergens"),
+    ("item", "contains"),
     [
         ("margherita", ["gluten", "milk", "sulphites"]),
         ("bbq_chicken", ["gluten", "milk", "celery", "sulphites"]),
@@ -44,8 +44,8 @@ ROWS = {
         ("coke", []),
     ],
 )
-def test_an_item_has_the_allergens_of_what_it_is_made_of(item, allergens):
-    assert MENU_BY_ID[item].allergens == allergens
+def test_an_item_has_the_allergens_of_what_it_is_made_of(item, contains):
+    assert MENU_BY_ID[item].allergens == contains
 
 
 def test_the_menu_file_states_no_allergen():
@@ -66,10 +66,20 @@ def test_a_change_on_the_allergen_page_reaches_the_menu():
     assert page["Mushrooms"].contains == {"gluten"}
 
 
-def test_the_bot_reads_which_ingredients_have_no_known_allergens():
-    meat = state.item_to_dict(MENU_BY_ID["meat_lovers"])
-    assert meat["allergens_not_known_for"] == ["Ham", "Bacon", "Sausage"]
-    assert "allergens_not_known_for" not in state.item_to_dict(MENU_BY_ID["margherita"])
+def test_the_sausage_brings_its_allergens_to_the_meat_lovers():
+    page = read_page(PAGE)
+    assert page["Sausage"].contains == {"gluten", "sulphites"}
+    assert MENU_BY_ID["meat_lovers"].allergens == ["gluten", "milk", "sulphites"]
+
+
+def test_the_bot_reads_which_ingredients_have_no_known_allergens(monkeypatch):
+    """No row is marked ? today. A shop that does not know a recipe says so with one."""
+    meat = MENU_BY_ID["meat_lovers"]
+    assert "allergens_not_known_for" not in state.item_to_dict(meat)
+    row = next(line for line in PAGE.splitlines() if line.startswith("| Ham "))
+    unknown = read_page(PAGE.replace(row, "| Ham | ? | ? | ? | ? | ? |"))
+    monkeypatch.setattr(allergens, "ROWS", unknown)
+    assert state.item_to_dict(meat)["allergens_not_known_for"] == ["Ham"]
 
 
 @pytest.mark.parametrize(

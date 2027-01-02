@@ -325,7 +325,8 @@ It needs the model, not the server. [Chapter 3](chapter-3.md) explains the
 count and the conditions that it prints.
 
 Nothing is charged or delivered: this is a demo. The records are in memory and
-are gone when the server stops. A real model can take a different path from the
+are gone when the server stops. The recipes and their allergens are made up too. A real
+shop gets them from its suppliers. A real model can take a different path from the
 one above. That is why you look at the records.
 
 Settings are in [.env.example](.env.example). Run `make verify` to check the code.
