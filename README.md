@@ -357,6 +357,7 @@ src/agent_observability/
 ├── pizza/
 │   ├── domain.py        the records: menu items, carts, orders
 │   ├── state.py         carts and orders, in memory
+│   ├── allergens.py     the shop's one allergen list: reads the allergen page, for the menu
 │   ├── words.py         the shop's words for the checks in agent/catch.py, and what they say back
 │   ├── tools/           business actions: menu, items, deals, cart, delivery, orders
 │   ├── faq/             server.py reads an FAQ document; activity.py observes its calls

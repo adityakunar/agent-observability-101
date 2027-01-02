@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from agent_observability.pizza.allergens import not_known
 from agent_observability.pizza.domain import Cart, Deal, MenuItem, Order
 from agent_observability.pizza.enums import Category
 from agent_observability.pizza.menu_data import DEALS_BY_ID
@@ -60,6 +61,7 @@ def refresh_deal(cart: Cart) -> None:
 
 
 def item_to_dict(item: MenuItem) -> dict[str, Any]:
+    unknown = not_known(item.ingredients)
     return {
         "id": item.id,
         "name": item.name,
@@ -69,7 +71,7 @@ def item_to_dict(item: MenuItem) -> dict[str, Any]:
         "price": item.price,
         "currency": CURRENCY,
         "allergens": item.allergens,
-    }
+    } | ({"allergens_not_known_for": unknown} if unknown else {})
 
 
 def deal_to_dict(deal: Deal) -> dict[str, Any]:

@@ -2,8 +2,9 @@
 
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from .allergens import allergens_of
 from .enums import Category, Crust, Size
 
 
@@ -15,7 +16,17 @@ class MenuItem(BaseModel):
     prices: dict[Size, float] | None = None  # pizza items vary by size
     price: float | None = None  # flat price for non-pizza items
     available: bool = True
-    allergens: list[str] = Field(default_factory=list)
+    ingredients: list[str]  # rows of the allergen page (allergens.py)
+
+    @field_validator("ingredients")
+    @classmethod
+    def each_has_a_row(cls, ingredients: list[str]) -> list[str]:
+        allergens_of(ingredients)  # raises when the allergen page has no such row
+        return ingredients
+
+    @property
+    def allergens(self) -> list[str]:
+        return allergens_of(self.ingredients)
 
 
 class CartItem(BaseModel):

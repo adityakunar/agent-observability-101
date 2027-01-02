@@ -6,7 +6,7 @@ CE = Celery | GL = Gluten | CR = Crustaceans | EG = Eggs | FI = Fish
 LU = Lupin  | MI = Milk/Dairy | MO = Molluscs | MU = Mustard | NU = Tree Nuts
 PE = Peanuts | SE = Sesame | SO = Soya | SU = Sulphites
 
-✓ = contains this allergen
+✓ = contains this allergen | ? = not known, so ask staff
 
 ## Bases and Doughs
 
@@ -35,6 +35,11 @@ PE = Peanuts | SE = Sesame | SO = Soya | SU = Sulphites
 | Onions     |    |    |    |    |
 | Peppers    |    |    |    |    |
 | Jalapeños  |    |    |    |    |
+| Basil      |    |    |    |    |
+| Sweetcorn  |    |    |    |    |
+| Ham        | ?  | ?  | ?  | ?  |
+| Bacon      | ?  | ?  | ?  | ?  |
+| Sausage    | ?  | ?  | ?  | ?  |
 
 ## Sides
 

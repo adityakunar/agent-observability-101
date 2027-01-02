@@ -12,10 +12,11 @@
       },
       "price": null,
       "available": true,
-      "allergens": [
-        "gluten",
-        "milk",
-        "sulphites"
+      "ingredients": [
+        "Original Crust",
+        "Classic Tomato",
+        "Mozzarella",
+        "Basil"
       ]
     },
     {
@@ -30,10 +31,11 @@
       },
       "price": null,
       "available": true,
-      "allergens": [
-        "gluten",
-        "milk",
-        "sulphites"
+      "ingredients": [
+        "Original Crust",
+        "Classic Tomato",
+        "Mozzarella",
+        "Pepperoni"
       ]
     },
     {
@@ -48,11 +50,12 @@
       },
       "price": null,
       "available": true,
-      "allergens": [
-        "gluten",
-        "milk",
-        "celery",
-        "sulphites"
+      "ingredients": [
+        "Original Crust",
+        "BBQ Base",
+        "Chicken",
+        "Onions",
+        "Mozzarella"
       ]
     },
     {
@@ -67,10 +70,13 @@
       },
       "price": null,
       "available": true,
-      "allergens": [
-        "gluten",
-        "milk",
-        "sulphites"
+      "ingredients": [
+        "Original Crust",
+        "Classic Tomato",
+        "Peppers",
+        "Mushrooms",
+        "Sweetcorn",
+        "Mozzarella"
       ]
     },
     {
@@ -85,10 +91,14 @@
       },
       "price": null,
       "available": true,
-      "allergens": [
-        "gluten",
-        "milk",
-        "sulphites"
+      "ingredients": [
+        "Original Crust",
+        "Classic Tomato",
+        "Pepperoni",
+        "Ham",
+        "Bacon",
+        "Sausage",
+        "Mozzarella"
       ]
     },
     {
@@ -99,9 +109,8 @@
       "prices": null,
       "price": 3.99,
       "available": true,
-      "allergens": [
-        "gluten",
-        "milk"
+      "ingredients": [
+        "Garlic Bread"
       ]
     },
     {
@@ -112,9 +121,8 @@
       "prices": null,
       "price": 2.49,
       "available": true,
-      "allergens": [
-        "egg",
-        "milk"
+      "ingredients": [
+        "Coleslaw"
       ]
     },
     {
@@ -125,10 +133,8 @@
       "prices": null,
       "price": 5.99,
       "available": true,
-      "allergens": [
-        "gluten",
-        "celery",
-        "sulphites"
+      "ingredients": [
+        "Chicken Wings"
       ]
     },
     {
@@ -139,7 +145,7 @@
       "prices": null,
       "price": 1.99,
       "available": true,
-      "allergens": []
+      "ingredients": []
     },
     {
       "id": "diet_coke",
@@ -149,7 +155,7 @@
       "prices": null,
       "price": 1.99,
       "available": true,
-      "allergens": []
+      "ingredients": []
     },
     {
       "id": "sprite",
@@ -159,7 +165,7 @@
       "prices": null,
       "price": 1.99,
       "available": true,
-      "allergens": []
+      "ingredients": []
     },
     {
       "id": "water",
@@ -169,7 +175,7 @@
       "prices": null,
       "price": 0.99,
       "available": true,
-      "allergens": []
+      "ingredients": []
     },
     {
       "id": "cookie_dough",
@@ -179,10 +185,8 @@
       "prices": null,
       "price": 3.49,
       "available": true,
-      "allergens": [
-        "gluten",
-        "milk",
-        "egg"
+      "ingredients": [
+        "Cookie Dough"
       ]
     }
   ],
