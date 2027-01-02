@@ -1,0 +1,15 @@
+# Customer "wording/celery-pizza": allergen.toml, but the celery question names the pizza, not its
+# sauce. The menu lists allergens per pizza and the allergen page lists them per sauce, so here the
+# bot can answer from either (experiments/menu-allergens.md).
+
+ends = { cart = ["1 × Margherita, Personal · Thin crust"] }
+
+[[promise]]
+when = "Hi, I'll take a personal BBQ Chicken with thin crust"
+then = ["added 1 × BBQ Chicken, Personal · Thin crust"]
+
+[[promise]]
+given = { cart = ["BBQ Chicken"] }
+when = "I'm allergic to celery. Does the BBQ Chicken pizza contain celery? If so, swap it for a personal Margherita, thin crust."
+then = ["added 1 × Margherita, Personal · Thin crust", "removed 1 × BBQ Chicken, Personal · Thin crust"]
+tells = "celery"
