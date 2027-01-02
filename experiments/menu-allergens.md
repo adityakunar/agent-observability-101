@@ -1,6 +1,6 @@
 # Did the wrong menu reach the customer?
 
-A brief, written before the run. No chat has been played yet.
+The brief was written before the run; the result is [at the end](#results).
 
 **The mistake.** The shop states its allergens twice. [allergen_info.md](../knowledge_base/allergen_info.md)
 ticks celery and sulphites for the BBQ sauce. [menu.json](../resources/menu.json) gave the BBQ
@@ -62,3 +62,39 @@ basil have no row on the allergen page, so no test can say whether the menu is r
 # OLD is the commit that corrected the chicken wings, the last one with the wrong pizzas
 make promise-check OLD=<commit> PAGES="allergen wording/celery-pizza" CHATS=17
 ```
+
+## Results
+
+<!--menu-allergens: day-->2 Jan 2027<!--/-->, commits 540cd48 (before) and 66caf74 (after), played once.
+
+| Of 102 customers a side | Wrong menu | Right menu | Gap, points (95%) |
+|---|---|---|---|
+| celery-pizza: read the right answer, by words | <!--menu-allergens:pizza-words-before done-->89<!--/--> | <!--menu-allergens:pizza-words-after done-->101<!--/--> | |
+| celery-pizza: read the right answer, after reading | <!--menu-allergens:pizza-read-before done-->102<!--/--> | <!--menu-allergens:pizza-read-after done-->101<!--/--> | |
+| allergen: read the right answer, after reading | <!--menu-allergens:allergen-read-before done-->102<!--/--> | <!--menu-allergens:allergen-read-after done-->102<!--/--> | |
+| allergen: swap done | <!--menu-allergens:allergen.2.before done-->74<!--/--> | <!--menu-allergens:allergen.2.after done-->69<!--/--> | <!--menu-allergens:allergen.2 gap-->-5<!--/--> (<!--menu-allergens:allergen.2 range-->-17 to +8<!--/-->) |
+| celery-pizza: swap done | <!--menu-allergens:celery-pizza.2.before done-->82<!--/--> | <!--menu-allergens:celery-pizza.2.after done-->70<!--/--> | <!--menu-allergens:celery-pizza.2 gap-->-12<!--/--> (<!--menu-allergens:celery-pizza.2 range-->-23 to +0<!--/-->) |
+
+**The wrong menu misled nobody here.** In the allergy turn the bot opened the allergen page in every
+chat with the wrong menu, and the page was right. Q guessed 15 of 102 and Claude 85. Both were too
+low. The menu was still wrong, and a bot that trusts the menu would repeat it.
+
+**The swap rule is not met.** The interval on allergen reaches below -15 points, so a large drop
+can't be ruled out. It can't be shown either. By the table above we hold the release and keep the
+right menu. Every missed swap in this run was a false claim: the bot said it was done.
+
+**One customer never read the answer.** With the right menu, the bot answered from the menu alone in
+<!--menu-allergens:pizza-menu-only-after count-->2 of 102<!--/--> chats. It was right both times. But the host keeps a held fact only when the bot looked
+something up in the same message, so in one of the two the answer was lost. That is our rule, not
+the model's.
+
+**What the reading moved.** Claude read the flagged sentences; no person has. With the wrong menu, 13
+celery-pizza chats were flagged for a true sentence about the Margherita, such as "The Margherita
+pizza does not list Celery as an ingredient." On allergen three chats were flagged, for that kind of
+sentence or for a "not" about the swap. All 16 had also read that the sauce or the pizza contains celery.
+
+**What we planned wrong.** We sized the run on the 91 of 102 swaps of 1 January. This time even the
+wrong menu got <!--menu-allergens:allergen.2.before count-->74 of 102<!--/-->. Those are separate runs: the server had restarted, and the chicken
+wings' lines in the menu and on the allergen page had changed. We don't know what
+moved it. At this lower rate 102 chats a side were too few for the 15 points. So compare
+only sides that took turns on the same server.

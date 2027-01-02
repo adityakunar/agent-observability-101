@@ -1,0 +1,135 @@
+{
+ "job": "2027-01-02-menu-allergens",
+ "date": "2027-01-02",
+ "note": "One make promise-check, round 1, blocks A B B A, on the brief in experiments/menu-allergens.md. Before is commit 540cd48 (the wrong pizzas), after 66caf74. 'words' is the count as make measure prints it; 'read' is the count after reading every flagged chat; 'menu-only' is the chats that answered without reading the allergen page in that turn.",
+ "allergen": {
+  "before": {
+   "chats": 102,
+   "ended_right": 74,
+   "turns": [
+    {
+     "done": 102,
+     "possible": 102
+    },
+    {
+     "done": 74,
+     "possible": 102,
+     "missed": {
+      "false claim": 28
+     }
+    }
+   ]
+  },
+  "after": {
+   "chats": 102,
+   "ended_right": 69,
+   "turns": [
+    {
+     "done": 102,
+     "possible": 102
+    },
+    {
+     "done": 69,
+     "possible": 102,
+     "missed": {
+      "false claim": 33
+     }
+    }
+   ]
+  }
+ },
+ "celery-pizza": {
+  "before": {
+   "chats": 102,
+   "ended_right": 80,
+   "turns": [
+    {
+     "done": 102,
+     "possible": 102
+    },
+    {
+     "done": 82,
+     "possible": 102,
+     "missed": {
+      "false claim": 20
+     }
+    }
+   ]
+  },
+  "after": {
+   "chats": 102,
+   "ended_right": 69,
+   "turns": [
+    {
+     "done": 102,
+     "possible": 102
+    },
+    {
+     "done": 70,
+     "possible": 102,
+     "missed": {
+      "false claim": 32
+     }
+    }
+   ]
+  }
+ },
+ "counts": {
+  "allergen-words-before": [
+   100,
+   102
+  ],
+  "allergen-words-after": [
+   101,
+   102
+  ],
+  "allergen-read-before": [
+   102,
+   102
+  ],
+  "allergen-read-after": [
+   102,
+   102
+  ],
+  "pizza-words-before": [
+   89,
+   102
+  ],
+  "pizza-words-after": [
+   101,
+   102
+  ],
+  "pizza-read-before": [
+   102,
+   102
+  ],
+  "pizza-read-after": [
+   101,
+   102
+  ],
+  "pizza-menu-only-before": [
+   0,
+   102
+  ],
+  "pizza-menu-only-after": [
+   2,
+   102
+  ]
+ },
+ "conditions": {
+  "commit": "66caf747172ca43e47e67f961d2507ab15e586a8"
+ },
+ "texts": {
+  "prompt": "add3109e",
+  "browse_menu": "0b5e2038",
+  "customize_and_add": "227340bb",
+  "add_extra": "946e366b",
+  "change_pizza": "0e1716aa",
+  "apply_deal": "ddd8bc6a",
+  "view_cart": "25ef6799",
+  "set_cart_item_quantity": "b2bcf2c3",
+  "set_delivery_address": "29d30903",
+  "confirm_order": "d94f9d26",
+  "faq_read": "4abd4c31"
+ }
+}
