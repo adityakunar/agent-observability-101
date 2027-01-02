@@ -103,6 +103,7 @@ help:
 	@echo "  make measure CATCH=off   without the host's checks; CATCH=claim: the claim check only (Chapter 4)"
 	@echo "  make measure RECEIPT=on  the shop's receipt after each answer (Chapter 4)"
 	@echo "  make measure CONSENT=on  the order lock: confirm_order needs the customer's yes, in code"
+	@echo "  make measure ANSWERS=2   the customer answers the bot's questions, at most twice for one wish"
 	@echo "  make measure RUN=.run/measure/<time>-<customer>   count a saved run again, no model needed"
 	@echo "Change one thing"
 	@echo "  make experiment CONFIG=experiments/catch.toml   both sides of one change in one job, then compared"
@@ -178,7 +179,8 @@ inspect:
 # the model, not the server: the tools run in the same process). TEMPERATURE replaces the
 # profile's for one run. CATCH=off turns the host's checks off, CATCH=claim keeps only the claim
 # check. RECEIPT=on adds the shop's receipt to each answer. CONSENT=on locks orders to the
-# customer's yes in code, instead of the prompt's approval lines. With RUN: count that run again.
+# customer's yes in code, instead of the prompt's approval lines. ANSWERS=2 lets the customer
+# answer the bot, at most twice for one wish (answers.py). With RUN: count that run again.
 SCENARIO ?= order
 CHATS    ?= 10
 RUN      ?=
@@ -186,9 +188,10 @@ TEMPERATURE ?=
 CATCH    ?= on
 RECEIPT  ?= off
 CONSENT  ?= off
+ANSWERS  ?= 0
 
 measure:
-	@$(UV) run --locked python -m agent_observability.evaluate.measure $(if $(RUN),read $(RUN),run $(SCENARIO) $(CHATS) $(CATCH) $(RECEIPT) $(CONSENT) $(TEMPERATURE))
+	@$(UV) run --locked python -m agent_observability.evaluate.measure $(if $(RUN),read $(RUN),run $(SCENARIO) $(CHATS) $(CATCH) $(RECEIPT) $(CONSENT) $(ANSWERS) $(TEMPERATURE))
 
 # An experiment page: the same customers before and after one change, interleaved in one
 # job in $(RUN_DIR)/experiments/<time>-<page>/, then compared (needs the model). The job's

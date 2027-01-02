@@ -1,0 +1,31 @@
+# Card 1 again (catch.toml), with a customer who answers the bot (answers.py) on both sides.
+# make experiment CONFIG=experiments/catch-answers.toml
+#
+# Written before the run, 1 January 2027:
+# Main count: the "end" line, chats that end with one Margherita and no BBQ Chicken.
+# Prediction: both sides end right in 95% or more, so the gap is under 5 points and the
+#   verdict is "can't tell". Done at once, the check still leads by 15 to 25 points.
+# Reading: if the end does not differ, the check saves the customer a message and a false
+#   "done"; it does not save the order. If the end is better with the check, card 1 stands.
+#   If it is worse, the check's note or retry does harm: read those chats.
+# Also counted: the customer's answers, and the chats that ended wrong after a false claim
+#   with no note. A person reads every chat that ended wrong.
+# One job, no second run for a nicer number. 102 chats a side cannot show a gap under about
+#   6 points when both sides end near 100%.
+
+question = "Does the host's check still help when the customer can answer the bot?"
+customers = ["allergen"]
+chats = 34  # per batch: 102 a side, as catch.toml
+
+[expect]
+serving_path = "llm"
+rapid_mlx = "1.1.0"
+
+[before]
+catch = "off"
+receipt = "off"
+answers = 2
+temperature = 0.2
+
+[after]
+catch = "on"

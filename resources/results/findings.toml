@@ -72,3 +72,15 @@ says = "We can't tell whether the receipt adds to the check."
 rests_on = "receipt-on-check:allergen.2"
 verdict = "can't tell"
 reach = "one customer message, one model, 30 chats a side"
+
+[[finding]]
+says = "We saw no gap in finished orders from the check when the customer can answer."
+rests_on = "catch-answers:allergen.ended"
+verdict = "no gap seen"
+reach = "one customer message, one model, one job; a gap of about 5 points would not show"
+
+[[finding]]
+says = "When the customer can answer, the check gets more swaps done without another message."
+rests_on = "catch-answers:allergen.2"
+verdict = "better"
+reach = "one customer message, one model, one job"

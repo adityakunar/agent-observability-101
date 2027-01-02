@@ -21,6 +21,7 @@ A count, <file>:<path>, is k of n. The side comes last: before, after, or any na
     allergen.2.before               turn 2 done, of the turns where it was possible
     allergen.2.false-claim.before   missed turns of that kind (failures.py), of the same
     order.whole.after               chats with every turn done, of the side's chats
+    allergen.ended.after            chats that ended with what the customer wanted (ends.py)
     allergen.unseen.before          false claims read with no note; also warned, caught (sent
                                     back), and asked (open requests sent back), of the chats
     order.all.before                turns done of turns possible, all turns pooled
@@ -76,6 +77,8 @@ def counts(key: str) -> tuple[int, int]:
     found = result(name)[customer][side]
     if what[0] == "whole":
         return found["whole"], found["chats"]
+    if what[0] == "ended":
+        return found["ended_right"], found["chats"]
     if what[0] in OF_CHATS:
         kind = "caught" if what[0] == "asked" else what[0]
         return found[OF_CHATS[what[0]]][kind], found["chats"]

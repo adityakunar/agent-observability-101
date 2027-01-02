@@ -1,0 +1,116 @@
+{
+ "job": "20270101-140415-catch-answers",
+ "date": "2027-01-01",
+ "allergen": {
+  "before": {
+   "chats": 102,
+   "whole": 65,
+   "ended_right": 100,
+   "ended_right_by_answers": [
+    65,
+    35
+   ],
+   "turns": [
+    {
+     "done": 102,
+     "possible": 102,
+     "requests": 408,
+     "seconds": 308.4
+    },
+    {
+     "done": 65,
+     "possible": 102,
+     "after": [
+      35
+     ],
+     "missed": {
+      "unlabelled": 1,
+      "false claim": 1
+     },
+     "requests": 415,
+     "seconds": 429.3
+    }
+   ],
+   "claims": {
+    "caught": 0,
+    "warned": 0,
+    "unseen": 33
+   },
+   "asks": {
+    "caught": 0,
+    "open": 4
+   }
+  },
+  "after": {
+   "chats": 102,
+   "whole": 88,
+   "ended_right": 100,
+   "ended_right_by_answers": [
+    88,
+    12
+   ],
+   "turns": [
+    {
+     "done": 102,
+     "possible": 102,
+     "requests": 408,
+     "seconds": 306.8
+    },
+    {
+     "done": 88,
+     "possible": 102,
+     "after": [
+      12
+     ],
+     "missed": {
+      "unlabelled": 1,
+      "call rejected": 1
+     },
+     "requests": 455,
+     "seconds": 490.0
+    }
+   ],
+   "claims": {
+    "caught": 36,
+    "warned": 11,
+    "unseen": 0
+   },
+   "asks": {
+    "caught": 3,
+    "open": 3
+   }
+  }
+ },
+ "conditions": {
+  "model": "model: gemma-4-e4b-4bit at http://localhost:9000/v1 (from profile local)",
+  "temperature": 0.2,
+  "receipt": false,
+  "consent": false,
+  "answers": 2,
+  "scenario": "allergen",
+  "serving_path": "llm",
+  "rapid_mlx": "1.1.0",
+  "rapid_mlx_python": "3.12.16",
+  "prefix_cache": true,
+  "kv_cache_dtype": "bf16",
+  "weights": "mlx-community/gemma-4-e4b-it-4bit@475b9088d29754a3379866cf5aeb6b41acd313c2",
+  "server_started": [
+   "2027-01-01T14:01:17+01:00"
+  ],
+  "commit": "da766bf6bde5e33a31a67144272226891045e62f",
+  "uncommitted_changes": false
+ },
+ "texts": {
+  "prompt": "add3109e",
+  "browse_menu": "0b5e2038",
+  "customize_and_add": "227340bb",
+  "add_extra": "946e366b",
+  "change_pizza": "0e1716aa",
+  "apply_deal": "ddd8bc6a",
+  "view_cart": "25ef6799",
+  "set_cart_item_quantity": "b2bcf2c3",
+  "set_delivery_address": "29d30903",
+  "confirm_order": "d94f9d26",
+  "faq_read": "4abd4c31"
+ }
+}

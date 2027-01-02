@@ -257,6 +257,28 @@ To run it again: `make up`, then
 different count: with the check off, this job's three batches of 34 gave 19, 26
 and 15 swaps.
 
+### The same turn with a customer who answers
+
+| | |
+|---|---|
+| Customer, host, model, server | as above, but the customer answers the bot at most twice for one wish ([answers.py](../src/agent_observability/evaluate/answers.py)). They judge by the reply alone, and never say no |
+| Code | commit <!--catch-answers: commit-->da766bf<!--/-->, no uncommitted changes |
+| Sample | one `make experiment` job, <!--catch-answers: day-->1 Jan 2027<!--/-->: six batches of 34 in the order off, on, on, off, off, on |
+| Prediction | on the [experiment page](../experiments/catch-answers.toml), written before the run |
+
+| | Check off | Check on | Gap, points (95%) |
+|---|---|---|---|
+| ended right ([ends.py](../src/agent_observability/evaluate/ends.py)) | <!--catch-answers:allergen.ended.before cell-->100/102, 98% (93% to 99%)<!--/--> | <!--catch-answers:allergen.ended.after cell-->100/102, 98% (93% to 99%)<!--/--> | <!--catch-answers:allergen.ended gap-->+0<!--/--> (<!--catch-answers:allergen.ended range-->-5 to +5<!--/-->) |
+| swap done at once | <!--catch-answers:allergen.2.before cell-->65/102, 64% (54% to 72%)<!--/--> | <!--catch-answers:allergen.2.after cell-->88/102, 86% (78% to 92%)<!--/--> | <!--catch-answers:allergen.2 gap-->+23<!--/--> (<!--catch-answers:allergen.2 range-->+11 to +34<!--/-->) |
+| chats with a false claim read with no note | <!--catch-answers:allergen.unseen.before cell-->33/102, 32% (24% to 42%)<!--/--> | <!--catch-answers:allergen.unseen.after cell-->0/102, 0% (0% to 4%)<!--/--> | <!--catch-answers:allergen.unseen gap-->-32<!--/--> (<!--catch-answers:allergen.unseen range-->-42 to -23<!--/-->) |
+| model requests for the swap, answers included, mean | <!--catch-answers:allergen.2.before requests-->4.1<!--/--> | <!--catch-answers:allergen.2.after requests-->4.5<!--/--> | |
+| seconds for the swap, answers included, mean | <!--catch-answers:allergen.2.before seconds-->4.2<!--/--> | <!--catch-answers:allergen.2.after seconds-->4.8<!--/--> | |
+
+One of the two chats that ended wrong with the check off is partly the test's fault: the
+customer said "Yes, please." to an either/or question, and then had no answers left.
+
+To run it again: `make up`, then `make experiment CONFIG=experiments/catch-answers.toml`.
+
 ### The receipt: two jobs of 30 chats a side
 
 | | |
