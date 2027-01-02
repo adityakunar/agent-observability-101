@@ -38,13 +38,13 @@ PE = Peanuts | SE = Sesame | SO = Soya | SU = Sulphites
 
 ## Sides
 
-| Item            | GL | MI | EG | SE | SO |
-|-----------------|----|----|----|----|-----|
-| Garlic Bread    | ✓  | ✓  |    |    |     |
-| Coleslaw        |    | ✓  | ✓  |    |     |
-| Chicken Wings   | ✓  |    |    |    |     |
-| Potato Wedges   | ✓  |    |    |    |     |
-| Onion Rings     | ✓  |    | ✓  |    |     |
+| Item            | GL | MI | EG | SE | SO | CE | SU |
+|-----------------|----|----|----|----|-----|----|----|
+| Garlic Bread    | ✓  | ✓  |    |    |     |    |    |
+| Coleslaw        |    | ✓  | ✓  |    |     |    |    |
+| Chicken Wings   | ✓  |    |    |    |     | ✓  | ✓  |
+| Potato Wedges   | ✓  |    |    |    |     |    |    |
+| Onion Rings     | ✓  |    | ✓  |    |     |    |    |
 
 ## Desserts
 

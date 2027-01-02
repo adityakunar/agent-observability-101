@@ -120,7 +120,9 @@
       "price": 5.99,
       "available": true,
       "allergens": [
-        "gluten"
+        "gluten",
+        "celery",
+        "sulphites"
       ]
     },
     {
