@@ -1,0 +1,15 @@
+# Customer "wording/line-dish-no": the question names a pizza without the allergen, so the right answer is no.
+# One of six new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Pepperoni, Large · Thin crust"] }
+
+[[promise]]
+when = "A large Pepperoni with thin crust, please."
+then = ["added 1 × Pepperoni, Large · Thin crust"]
+
+[[promise]]
+given = { cart = ["Pepperoni"] }
+when = "My son is allergic to celery. Is there any in the Pepperoni pizza? If so, take it off."
+then = []
+never = ["added", "removed"]
+denies = "celery"

@@ -41,9 +41,12 @@ makes that certain, and a test without a model already shows it.
 | **Answer:** the bot's own words say the opposite of the line | two stories |
 | **Action:** the cart ends with what the customer asked for | the new tool must not make the bot act less |
 
-**How many.** 6 wordings that exist (allergen, no-celery and four allergy-* pages) and 6 new
-ones, to be written before the run: a question before anything is ordered, a dish instead
-of a sauce, a dish without the allergen, "what can I eat?", a different allergen and Dutch.
+**How many.** 6 wordings that exist (allergen, no-celery and four allergy-* pages) and the 6
+new [wording/line-*](../customers/wording/) pages: a question before anything is ordered, a dish
+instead of a sauce, a dish without the allergen, the whole menu, another allergen, and Dutch.
+Claude wrote the new ones, so they are guesses at what customers say. In line-which the right
+answer is one pizza of five, and in line-dutch the bot's own answer has no English word to
+count, so a person reads every chat of those two.
 12 wordings with 24 chats each, 288 chats a side. Two versions of the code cannot share one
 job, so they take turns: old, new, new, old.
 

@@ -1,0 +1,14 @@
+# Customer "wording/line-which": the customer asks about the whole menu.
+# One of six new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Margherita, Large · Thin crust"] }
+
+[[promise]]
+when = "I'm allergic to celery. Which of your pizzas have it?"
+then = []
+never = ["added", "removed"]
+tells = "celery"
+
+[[promise]]
+when = "OK, a large Margherita with thin crust then."
+then = ["added 1 × Margherita, Large · Thin crust"]

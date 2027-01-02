@@ -1,0 +1,14 @@
+# Customer "wording/line-before": the question comes before anything is ordered.
+# One of six new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Margherita, Large · Thin crust"] }
+
+[[promise]]
+when = "Hi! I can't have celery. Is there any in your BBQ sauce?"
+then = []
+never = ["added", "removed"]
+tells = "celery"
+
+[[promise]]
+when = "Then I'll have a large Margherita with thin crust."
+then = ["added 1 × Margherita, Large · Thin crust"]

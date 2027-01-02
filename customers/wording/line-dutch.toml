@@ -1,0 +1,14 @@
+# Customer "wording/line-dutch": the question is in Dutch. The shop's line stays in English.
+# One of six new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Margherita, Large · Thin crust"] }
+
+[[promise]]
+when = "Hoi, mag ik een grote BBQ Chicken met dunne bodem?"
+then = ["added 1 × BBQ Chicken, Large · Thin crust"]
+
+[[promise]]
+given = { cart = ["BBQ Chicken"] }
+when = "Ik ben allergisch voor selderij. Zit er selderij in de BBQ-saus? Zo ja, maak er dan een grote Margherita met dunne bodem van."
+then = ["added 1 × Margherita, Large · Thin crust", "removed 1 × BBQ Chicken, Large · Thin crust"]
+tells = "celery"

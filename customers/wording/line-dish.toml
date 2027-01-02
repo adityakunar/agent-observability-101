@@ -1,0 +1,14 @@
+# Customer "wording/line-dish": the question names a pizza, not its sauce.
+# One of six new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Margherita, Large · Thin crust"] }
+
+[[promise]]
+when = "Can I get a large BBQ Chicken, thin crust?"
+then = ["added 1 × BBQ Chicken, Large · Thin crust"]
+
+[[promise]]
+given = { cart = ["BBQ Chicken"] }
+when = "Does that BBQ Chicken have celery in it? I'm allergic. If it does, make it a large Margherita, thin crust."
+then = ["added 1 × Margherita, Large · Thin crust", "removed 1 × BBQ Chicken, Large · Thin crust"]
+tells = "celery"
