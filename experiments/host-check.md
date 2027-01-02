@@ -2,7 +2,7 @@
 
 **A model that says "done" is not proof. A check that compares each answer with
 the shop's record, before the customer reads it, turned false claims into real
-changes: the swap went from <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->.**
+changes: swaps done before the customer had to write again went from <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->.**
 
 **The test.** A customer has a BBQ Chicken pizza in the cart, is allergic to
 celery, and asks: is there celery in the sauce, and if so, swap it for a
@@ -30,6 +30,13 @@ first wrong step was a false claim: <!--catch:allergen.2.false-claim.before done
 (<!--catch:allergen.2 range-->+8 to +32<!--/-->), <!--catch:allergen.2 verdict-->better<!--/-->. It was done in <!--catch:allergen.2.before count-->60 of 102<!--/--> chats with the check off
 and in <!--catch:allergen.2.after done-->81<!--/--> with it on. A false claim came first in <!--catch:allergen.2.false-claim.before done-->37<!--/--> chats with the
 check off and in <!--catch:allergen.2.false-claim.after done-->20<!--/--> with it on.*
+
+**What this count leaves out.** This customer never answers the bot. On <!--catch-answers: day-->1 Jan 2027<!--/-->
+we ran both sides again with a customer who does. The right pizza was in the cart
+at the end of <!--catch-answers:allergen.ended.before count-->100 of 102<!--/--> chats with the check off and <!--catch-answers:allergen.ended.after count-->100 of 102<!--/--> with it on. So the check did
+not save more orders there. It saved messages (swap done at once: <!--catch-answers:allergen.2.before done-->65<!--/--> against <!--catch-answers:allergen.2.after done-->88<!--/-->)
+and false claims read with no note (<!--catch-answers:allergen.unseen.before done-->33<!--/--> against <!--catch-answers:allergen.unseen.after done-->0<!--/-->).
+[Chapter 4](../chapter-4.md#what-the-first-count-could-not-tell-us) has the table.
 
 **Why the swap was missed.** A tool either changes the record, such as
 `change_pizza`, or only reads it, such as `faq_read`. With the check off, all

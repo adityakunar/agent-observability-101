@@ -296,6 +296,37 @@ word list in [pizza/words.py](../src/agent_observability/pizza/words.py) at
 50cfbc6 and gave the same counts. The request row comes from 12 runs of 27 Nov
 2026 with the same request words as today.
 
+## Chapter 5: the customer who answers
+
+Rule 7 and cards 3 and 4 quote three jobs of <!--answers: day-->30 Dec 2026<!--/-->; the celery job with a
+customer who answers is [under Chapter 4](#the-same-turn-with-a-customer-who-answers).
+
+| | |
+|---|---|
+| Model, server | as above, one server start |
+| Code | commit <!--answers: commit-->ca3aab8<!--/-->, no uncommitted changes; order lock and receipt off |
+| Customer | answers by fixed rules, at most twice for each request (README order: six times, because one message asks for four things). They stop answering once the record shows the request, which a real customer cannot see, so the counts are generous to the bot. They never say no and never leave |
+| Order | the sides took turns chat by chat |
+| Reading | one reader, Claude, read every chat with a request never done; no person has checked them |
+
+| Job | Right at the end | With no extra message |
+|---|---|---|
+| order customer, check off, temperature 1.0 | <!--answers:order.ended.before cell-->29/30, 97% (83% to 99%)<!--/--> | <!--answers:order.whole.before cell-->4/30, 13% (5% to 30%)<!--/--> |
+| the same, temperature 0.2 | <!--answers:order.ended.after cell-->30/30, 100% (89% to 100%)<!--/--> | <!--answers:order.whole.after cell-->30/30, 100% (89% to 100%)<!--/--> |
+| add-on, four wordings without "add", check on | <!--answers:addon.ended.before cell-->39/40, 98% (87% to 100%)<!--/--> | <!--answers:addon.whole.before cell-->4/40, 10% (4% to 23%)<!--/--> |
+| add-on, "Add a garlic bread and a Coke.", check on | <!--answers:addon.ended.after cell-->19/20, 95% (76% to 99%)<!--/--> | <!--answers:addon.whole.after cell-->17/20, 85% (64% to 95%)<!--/--> |
+| README's first message, prompt before 24 December, check on | <!--answers-readme:readme.ended.before cell-->25/30, 83% (66% to 93%)<!--/--> | <!--answers-readme:readme.whole.before cell-->2/30, 7% (2% to 21%)<!--/--> |
+| the same, prompt of 24 December | <!--answers-readme:readme.ended.after cell-->30/30, 100% (89% to 100%)<!--/--> | <!--answers-readme:readme.whole.after cell-->30/30, 100% (89% to 100%)<!--/--> |
+
+The script that ran these jobs is not in the repository. `make measure ANSWERS=2` plays
+the closest customer: the same rules, but they judge by the reply and never by the record.
+Expect different counts.
+
+**The resize with a yes.** Also on 30 December: the two-step tools, a prompt without the
+two lines that steer edits, temperature 0.2, checks off, and one "Yes, please." after the
+resize message, in 30 chats. At the end 11 carts were right, 9 held both pizzas, 6 still
+held the medium, and in 4 the first order was never placed. There was no control side.
+
 ## Deep-dish: the new tool that broke an old order
 
 For [the first-order deep-dish](../deep-dish/first-order/). The records are kept outside the

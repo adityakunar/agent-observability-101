@@ -42,6 +42,13 @@ whether to add them or how many.
 *Figure 4. The same request, seven ways. Only the wordings with "add" got the
 garlic bread.*
 
+**With a customer who answers.** Our script does not reply to that question. On
+<!--answers: day-->30 Dec 2026<!--/--> we played the add-ons again with a customer who does, at most twice. The cart
+was right at the end in <!--answers:addon.ended.before count-->39 of 40<!--/--> chats without "add" and <!--answers:addon.ended.after count-->19 of 20<!--/--> with it. With no
+extra message it was right in <!--answers:addon.whole.before count-->4 of 40<!--/--> and <!--answers:addon.whole.after count-->17 of 20<!--/-->. So the wording costs the
+customer a message, not the order. This customer stops answering once the cart is
+right, which a real one cannot see ([conditions](../resources/conditions.md#chapter-5-the-customer-who-answers)).
+
 **What the customer saw.** Word for word from the records, chat 1 of the first
 run of each wording:
 
@@ -54,8 +61,8 @@ run of each wording:
 
 **Real-world impact.** A team with one sentence for each promise sees 6 of 6
 and ships. Customers who type "garlic bread too" got a question back in all 6 of
-our chats. Our script does not answer, so we do not know how many would get
-their side and drink with one more message; a customer who answers would settle it. The team never learns that the bot asks first,
+our chats, and a count that says "failed" does not tell the team that one more
+message would do. The team never learns that the bot asks first,
 because the test passed. No rule of thumb would have warned them:
 the wording that let a first order down was a polite, complete sentence. What a
 team would ship: several wordings for each promise, taken from real chat logs

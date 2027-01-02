@@ -11,6 +11,11 @@ worked" means before the run. Change one thing. Run the old and the new side by
 side, on enough chats. **If you want your LLM to behave reliably, you had
 better test reliably too.**
 
+We wrote that sentence, and then our own test misled us. It
+counted the bot's questions as failures, because our test customer never answers.
+[Rule 7](#rule-7-clear-the-test-before-you-blame-the-bot) says how that happened,
+which of our findings it changed, and how to read them now.
+
 Here is what happens when you do not. The example is from our own pizza-shop
 agent. In a first version of [Chapter 4](chapter-4.md) we tried a fix: we
 showed the shop's receipt to the customer under each answer. We counted how
@@ -38,7 +43,7 @@ works.
 What you take away:
 
 - **One idea:** a count is worth as much as the test that made it.
-- **Six rules** of a fair test, most with our own mistake.
+- **Seven rules** of a fair test, most with our own mistake.
 
 The agent is the demo of [Chapters 1 to 4](README.md): an assistant for a pizza
 shop. It runs on a small local model, Gemma 4 E4B, and changes the cart through
@@ -53,7 +58,7 @@ setting of the bench, such as a check on or off. A **job** is one start of a
 bench command. An **interval** is the range that the true rate or gap likely
 lies in, at 95%.
 
-## 1. Six rules of a fair test
+## 1. Seven rules of a fair test
 
 ### Rule 1: write the promise before the run
 
@@ -163,25 +168,89 @@ To learn about the model and the prompt together, run every combination, as
 Compare now prints what differs between the sides, warns when they did not
 share a job, and beside a "can't tell" says how many chats would settle it.
 
+### Rule 7: clear the test before you blame the bot
+
+Rules 1 to 6 make a comparison fair: both sides face the same test. They do not
+ask whether the test measures what you think it does. Ours did not, and
+none of the six caught it.
+
+**Our miss.** Our scripted customer sends its next line whatever the bot says:
+
+> **Customer:** garlic bread too, and a coke
+>
+> **Assistant:** Do you want to add the Garlic Bread and a Coke?
+
+A person types "yes". Our script says nothing, the cart stays as it was, and the
+count says that the bot failed. So one number held two different things: orders
+the bot got wrong, and orders that needed one more message.
+
+**Why we did not see it.** We had noted that the script does not answer. We had not
+measured what that did to our results. The silence was the same on both sides, so the
+comparison looked fair. But a change that makes the bot ask less then looks
+exactly like a change that gets more orders right.
+
+So we played four of our tests again with a customer who answers by fixed rules:
+
+| What we changed | Silent customer: done | Customer who answers: right at the end | How we read it now |
+|---|---|---|---|
+| Temperature 1.0 to 0.2 ([Chapter 3](chapter-3.md#temperature-was-to-blame-for-the-order-customer)) | <!--temperature:order.whole.before done-->7<!--/--> to <!--temperature:order.whole.after count-->28 of 30<!--/--> | <!--answers:order.ended.before done-->29<!--/--> to <!--answers:order.ended.after count-->30 of 30<!--/--> | Saves messages, a median of two an order. No gap in right orders shown. |
+| The host's check, off to on ([Chapter 4](chapter-4.md#what-the-first-count-could-not-tell-us)) | <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/--> | <!--catch-answers:allergen.ended.before done-->100<!--/--> to <!--catch-answers:allergen.ended.after count-->100 of 102<!--/--> | Saves a message and a false "done". No gap in right orders seen. |
+| One prompt line, Gemma's first order (card 3) | <!--prompt-line:gemma-readme.whole.before done-->1<!--/--> to <!--prompt-line:gemma-readme.whole.after count-->18 of 18<!--/--> | <!--answers-readme:readme.ended.before done-->25<!--/--> to <!--answers-readme:readme.ended.after count-->30 of 30<!--/--> | Still gets more orders right: <!--answers-readme:readme.ended gap-->+17<!--/--> points (<!--answers-readme:readme.ended range-->+2 to +34<!--/-->), not <!--prompt-line:gemma-readme.whole gap-->+94<!--/-->. |
+| The add-on without "add", against with it (card 4) | 0 of 24, 17 of 18 | <!--answers:addon.ended.before count-->39 of 40<!--/-->, <!--answers:addon.ended.after count-->19 of 20<!--/--> | The wording costs a message, not the order. |
+
+Compare within a column, not across: the two customers played in separate jobs. In
+the check's row the customer judges by the reply alone. In the other three they stop
+answering once the record is right, which is kinder to the bot than a real customer
+([conditions](resources/conditions.md#chapter-5-the-customer-who-answers)).
+
+**What did not change.** Clearing the test does not clear the bot. With a
+customer who answers and the check off, <!--catch-answers:allergen.unseen.before count-->33 of 102<!--/--> customers still read
+that the cart had changed when it had not. And an answer can do harm: when we said "Yes, please." to a bot
+that had to resize a pizza in two steps, 9 of 30 carts ended with both pizzas.
+
+**The check.** Three steps, before you name a cause:
+
+1. **Read your failed chats first.** Did the bot fail, or did it ask something
+   that your test never answered?
+2. **Let the test customer answer,** by fixed rules, so that the same question
+   always gets the same answer: `make measure ANSWERS=2`. Copy the method, not
+   [our rules](src/agent_observability/evaluate/answers.py). Write yours from the
+   questions your own bot asks.
+3. **Report three numbers, not one:** orders right at the end, extra messages,
+   and false claims that the customer read.
+
+Keep the silent customer too. It shows what the first reply gets done, and so what
+is left for someone who reads "done" and leaves.
+
+**The limit.** Ours is a cooperative customer. They never say no and never leave,
+and a question that no rule knows gets "Yes, please." That is fine for comparing
+two versions of a bot. It does not forecast real customers. A customer played by a
+model is more varied but makes mistakes of its own: in one benchmark, in 40% of
+the retail chats and 47% of the airline chats that were checked
+([Barres et al., 2025](https://arxiv.org/abs/2506.07982)). Use one to find new
+faults, and turn each fault into a fixed test. For a claim about real customers,
+you need real customers.
+
 ## 2. Five experiments, as cards
 
 Each card is one tested change: its lesson, one figure, what a customer read,
-and one thing to do on Monday. The full card,
+and one thing to do on Monday. Unless a card says otherwise, its customer never
+answers the bot ([rule 7](#rule-7-clear-the-test-before-you-blame-the-bot)). The full card,
 with its sample, limits and rerun, is in [experiments/](experiments/).
 
 | card | what we asked | what we changed | what happened |
 |---|---|---|---|
-| 1 | Does checking the answer get the swap done? | the host's check, off and on | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026<!--/--> (Figure 1) |
+| 1 | Does checking the answer get the swap done? | the host's check, off and on | before the customer replies, <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026<!--/--> (Figure 1); with a customer who answers, <!--catch-answers:allergen.ended.before done-->100<!--/--> and <!--catch-answers:allergen.ended.after count-->100 of 102<!--/--> end right |
 | 2 | Is the new model broken, or our test? | the customer's order | 4-bit Bolt: <!--openings:bolt4-old.whole.before count-->2 of 48<!--/--> with our opening, <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> with four others, <!--openings:bolt4-old.whole gap-->+92<!--/--> points (<!--openings:bolt4-old.whole range-->+78 to +96<!--/-->), on the prompt before 24 December, separate runs (Figure 2) |
 | 3 | What does a prompt fix for one model do to the others? | one line of the prompt | Bolt 4-bit's swap <!--prompt-line:bolt4-swap.whole.before done-->3<!--/--> to <!--prompt-line:bolt4-swap.whole.after count-->53 of 54<!--/-->, <!--prompt-line:bolt4-swap.whole gap-->+93<!--/--> points (<!--prompt-line:bolt4-swap.whole range-->+80 to +97<!--/-->), separate runs (Figure 3) |
-| 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without (all stopped on a question), separate runs (Figure 4) |
+| 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without (all stopped on a question), separate runs (Figure 4); with a customer who answers, <!--answers:addon.ended.before count-->39 of 40<!--/--> without end right |
 | 5 | Is the new server version safe to ship? | rapid-mlx 1.1.0 to 1.1.8 | none shown worse, slower, likely Python (Figure 5) |
 
 ### Card 1: check the answer against the record
 
 **A model that says "done" is not proof. Checking each answer against the
-shop's record turned false claims into real changes: the swap went from six in
-ten chats to eight in ten.**
+shop's record turned false claims into real changes: the swap was done before the
+customer had to write again in eight of ten chats, up from six.**
 
 The test is the allergy customer from rule 1: swap the BBQ Chicken for a
 Margherita, counted on the cart. When an answer claims a change that the record
@@ -205,7 +274,8 @@ record. In the other 42 chats the only call was `faq_read`, which only reads.
 shows. Send a mismatch back once, before the customer reads it.
 
 The check does not fix every chat: with it on, 21 of 102 still ended without
-the swap. [Full card →](experiments/host-check.md)
+the swap. Nor does it add 21 points of right orders: with a customer who answers,
+<!--catch-answers:allergen.ended.before count-->100 of 102<!--/--> ended right without it and <!--catch-answers:allergen.ended.after count-->100 of 102<!--/--> with it. [Full card →](experiments/host-check.md)
 
 ### Card 2: one test sentence is not a test of a model
 
@@ -251,7 +321,8 @@ three items and a deal at once; we count the cart. On Gemma the line fixed it:
 On 4-bit Bolt that order already worked. Card 2's swap went from
 <!--prompt-line:bolt4-swap.whole.before done-->3<!--/--> to <!--prompt-line:bolt4-swap.whole.after count-->53 of 54<!--/-->,
 <!--prompt-line:bolt4-swap.whole gap-->+93<!--/--> points (<!--prompt-line:bolt4-swap.whole range-->+80 to +97<!--/-->).
-These are separate runs.
+These are separate runs. With a customer who answers, Gemma's order came right in
+<!--answers-readme:readme.ended.before count-->25 of 30<!--/--> chats before the line and <!--answers-readme:readme.ended.after count-->30 of 30<!--/--> after: still a gain, and a much smaller one.
 
 ![Figure 3. One prompt line, before and after. Gemma, README order: 1 and 18 of 18. Bolt 4-bit, allergy swap: 3 and 53 of 54. Bolt 8-bit: 21 and 54 of 54.](resources/figures/card-3-prompt-line.svg)
 
@@ -288,6 +359,10 @@ add-on in seven. Each wording ran six times, in separate runs.
 Messy typing was not the problem: eleven of twelve first orders work, and the
 one that does not is tidy.
 
+Those zeros are not lost orders. When the customer answers, the four wordings
+without "add" end with the right cart in <!--answers:addon.ended.before count-->39 of 40<!--/--> chats, after one more
+message in most.
+
 **Monday.** Write one promise three more ways, and run all four.
 
 One model, and we wrote every sentence. [Full card
@@ -323,7 +398,8 @@ would settle it. The probe shows a third of each call's loss. [Full card
 
 ## What this cannot do
 
-One shop, one machine, three versions of two small local models, and one
+The customer in the figures never answers, and the one who answers in rule 7 is
+always willing. One shop, one machine, three versions of two small local models, and one
 or two customer wishes for cards 1 to 3. The intervals treat chats as
 independent, and card 3 shows a model whose chats are not. The runs up to 6 December and
 the November code used an older description of the tool that places the order.
@@ -333,6 +409,9 @@ Those runs are the opening, the 85 of 180 and card 1's first job.
 
 - Write each promise before the run, against your record, in two wordings or
   more.
+- Before you blame the bot, read the failed chats. If it stopped on a question,
+  let the test customer answer, and count again.
+- Report orders right at the end, extra messages and false claims read.
 - Stamp every run: code, model, server, runtime.
 - Run both sides in one job, interleaved. When you cannot, alternate old, new,
   new, old, and say so.
@@ -342,6 +421,6 @@ Those runs are the opening, the 85 of 180 and card 1's first job.
 
 ## Next: Chapter 6
 
-Every customer in these experiments follows a script, and none answers back.
-Chapter 6 lets customers answer back, sorts the failures that follow, and asks
-what to fix first.
+This chapter found one wrong suspect: our own test. That leaves the harder
+question. When an agent fails, is the cause the test, our setup or the model, and
+do we know enough to release it? Chapter 6 is about that.

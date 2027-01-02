@@ -8,10 +8,10 @@
 #   reach      how far it has been seen to hold. Wider than this, it is a guess.
 
 [[finding]]
-says = "Checking the reply against the record gets more allergen swaps done."
+says = "Checking the reply against the record gets more allergen swaps done before the customer replies."
 rests_on = "catch:allergen.2"
 verdict = "better"
-reach = "one customer message, one model, one job"
+reach = "one customer message, one model, one job; the customer never answers the bot"
 
 [[finding]]
 says = "With the check on, no customer reads a false claim without a note."
@@ -56,10 +56,10 @@ verdict = "100%"
 reach = "one customer message, one model, check off"
 
 [[finding]]
-says = "A lower temperature gets more orders done start to finish."
+says = "A lower temperature gets more orders done when nobody answers the bot's questions."
 rests_on = "temperature:order.whole"
 verdict = "better"
-reach = "one customer, one model, one job"
+reach = "one customer, one model, one job; the customer never answers the bot"
 
 [[finding]]
 says = "We can't tell whether the receipt to the customer changes the swap, with the check off."
@@ -84,3 +84,15 @@ says = "When the customer can answer, the check gets more swaps done without ano
 rests_on = "catch-answers:allergen.2"
 verdict = "better"
 reach = "one customer message, one model, one job"
+
+[[finding]]
+says = "We can't tell whether a lower temperature gets more orders right when the customer can answer."
+rests_on = "answers:order.ended"
+verdict = "can't tell"
+reach = "one customer, one model, 30 chats a side; the customer stops answering once the record is right"
+
+[[finding]]
+says = "When the customer can answer, a lower temperature gets more orders done without an extra message."
+rests_on = "answers:order.whole"
+verdict = "better"
+reach = "one customer, one model, 30 chats a side"

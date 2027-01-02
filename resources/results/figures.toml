@@ -31,7 +31,7 @@ bars = [
 ]
 
 [chapter-3-temperature]
-title = "Orders done start to finish, {n} chats a side (95% interval)"
+title = "Orders done with no extra message, {n} a side (95% interval)"
 again = "make experiment CONFIG=experiments/temperature.toml"
 bars = [
     ["temperature 1.0", "the server's value if unset", "temperature:order.whole.before", "grey"],

@@ -38,7 +38,9 @@ send a false report back to the agent while it can still act.
 What you get:
 
 - **The gate:** a check that turned about half of the false claims into the swap the
-  customer asked for, on a small local model: [Figure 1](#2-what-the-check-does).
+  customer asked for, before the customer read a word, on a small local model:
+  [Figure 1](#2-what-the-check-does). It saves the customer a message and a false
+  "done". We did not see it save [more orders](#what-the-first-count-could-not-tell-us).
 - **Two files to copy:** [catch.py](src/agent_observability/agent/catch.py),
   the checks and the receipt, and
   [pizza/words.py](src/agent_observability/pizza/words.py), the shop's own
@@ -102,7 +104,7 @@ all in one job. After each chat we read the cart.
 
 ![Figure 1. Two pairs of bars, check off against check on: swap done, and false claim read with no note. Each with a 95% interval. The paragraph below gives the counts.](resources/figures/chapter-4-check.svg)
 
-*Figure 1. The same message, <!--catch:allergen.2.before of-->102<!--/--> times a side. Each black line is a 95%
+*Figure 1. The same message, <!--catch:allergen.2.before of-->102<!--/--> times a side, from a customer who never answers. Each black line is a 95%
 interval.*
 
 With the check off, the agent made the swap in
@@ -116,8 +118,13 @@ the check on, it made the swap in
 without a note. The gap is <!--catch:allergen.2 gap-->+21<!--/--> points, with a
 95% interval of <!--catch:allergen.2 range-->+8 to +32<!--/-->.
 
-**Finished orders and friction.** This customer never writes back, so those counts
-are swaps done before any reply. On <!--catch-answers: day-->1 Jan 2027<!--/--> we ran the same chat again with a
+### What the first count could not tell us
+
+On its own, that gap reads as about one order in five rescued. It is not, and the
+reason is our test. This customer never writes back, so those counts are swaps done
+before any reply. A
+chat where the bot asks "Is this correct?" and one where the order is lost look
+the same. On <!--catch-answers: day-->1 Jan 2027<!--/--> we ran the same chat again with a
 customer who answers the bot's questions by [fixed rules](src/agent_observability/evaluate/answers.py), at most twice. A fair
 comparison then needs two questions: did the customer get the right pizza, and
 what did it take?
@@ -136,7 +143,16 @@ extra messages and no unmarked false claims, for a slightly longer wait. So the
 customer who reads "I have removed the BBQ Chicken" and leaves: the celery is
 still in the cart.
 
-**Where the misses come from.** In the first job, with the check off, all <!--catch:allergen.2.before missed-->42<!--/--> missed chats ran
+A reader with only the first count would promise their boss more sales. With both,
+they can promise something smaller and true: less back-and-forth, and no "done"
+that the cart does not back. This customer is a cooperative one, who never says
+no and never leaves, so neither count forecasts real customers.
+[Chapter 5, rule 7](chapter-5.md#rule-7-clear-the-test-before-you-blame-the-bot) has the three steps we now take
+before we blame the bot.
+
+### Where the misses come from
+
+In the first job, with the check off, all <!--catch:allergen.2.before missed-->42<!--/--> missed chats ran
 only `faq_read`, a read tool, in the celery turn. No write tool ran, and
 the answer said the cart had changed (<!--catch:allergen.2.false-claim.before done-->37<!--/-->) or asked for permission the customer
 had already given (<!--catch:allergen.2.asked-permission.before done-->5<!--/-->). Every one of the <!--catch:allergen.2.before done-->60<!--/--> swaps ran a write tool. So the miss
@@ -280,8 +296,8 @@ two settings in one job, as Figure 1 does, use
 - **The receipt arrives after the answer.** It cannot stop a false claim in the
   turn where it is made. Only the check can.
 - **One customer script, one small model.** A gap of <!--catch:allergen.2 gap-->+21<!--/--> points at <!--catch:allergen.2.before of-->102<!--/--> chats a
-  side is a finding here. It says nothing yet about longer chats or other
-  customers.
+  side is a finding here, for a customer who never answers. It says nothing yet
+  about longer chats or other customers, such as one who says no or leaves.
 
 ## The receipt card
 

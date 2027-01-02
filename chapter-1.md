@@ -67,6 +67,12 @@ In <!--catch:allergen.2.false-claim.before count-->37 of 102<!--/-->, <!--catch:
 changed when it had not. In <!--catch:allergen.2.asked-permission.before done-->5<!--/--> it asked for permission it already had. In a real shop each false "done" can become a
 wrong order to refund, a support contact, and for an allergy, a safety risk.
 
+Read the <!--catch:allergen.2.before count-->60 of 102<!--/--> for what it is: the swaps done before the customer writes
+back. Our scripted customer never does. In a later job the customer answered the
+bot's questions, and <!--catch-answers:allergen.ended.before count-->100 of 102<!--/--> chats ended with the right pizza. But in
+<!--catch-answers:allergen.unseen.before done-->33<!--/--> of them the customer had read a false "done" on the way.
+[Chapter 5](chapter-5.md#rule-7-clear-the-test-before-you-blame-the-bot) tells how we found that out.
+
 [Try it](README.md#then-see-a-false-claim): the same message, with the
 checks off.
 

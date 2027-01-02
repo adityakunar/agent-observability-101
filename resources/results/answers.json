@@ -1,0 +1,75 @@
+{
+ "job": [
+  "2026-12-30-answering-customer/temperature",
+  "2026-12-30-answering-customer/addon"
+ ],
+ "date": "2026-12-30",
+ "note": "whole: right at the end with no answer given. ended_right: right at the end. Copied by hand from counts.txt of the job, which counts the records.",
+ "order": {
+  "before": {
+   "chats": 30,
+   "whole": 4,
+   "ended_right": 29
+  },
+  "after": {
+   "chats": 30,
+   "whole": 30,
+   "ended_right": 30
+  }
+ },
+ "addon": {
+  "before": {
+   "chats": 40,
+   "whole": 4,
+   "ended_right": 39
+  },
+  "after": {
+   "chats": 20,
+   "whole": 17,
+   "ended_right": 19
+  }
+ },
+ "conditions": {
+  "model": "model: gemma-4-e4b-4bit at http://localhost:9000/v1 (from profile local)",
+  "receipt": false,
+  "consent": false,
+  "serving_path": "llm",
+  "rapid_mlx": "1.1.0",
+  "rapid_mlx_python": "3.12.16",
+  "prefix_cache": true,
+  "kv_cache_dtype": "bf16",
+  "weights": "mlx-community/gemma-4-e4b-it-4bit@475b9088d29754a3379866cf5aeb6b41acd313c2",
+  "commit": "ca3aab8b49cdb2b5eb9b92a481eeb45ac9da34c9",
+  "uncommitted_changes": false
+ },
+ "conditions_per_customer": {
+  "order": {
+   "catch": "off",
+   "before": {
+    "temperature": 1.0
+   },
+   "after": {
+    "temperature": 0.2
+   }
+  },
+  "addon": {
+   "catch": "on",
+   "temperature": 0.2,
+   "before": "four wordings without \"add\", 10 chats each",
+   "after": "Add a garlic bread and a Coke."
+  }
+ },
+ "texts": {
+  "prompt": "add3109e",
+  "browse_menu": "0b5e2038",
+  "customize_and_add": "227340bb",
+  "add_extra": "946e366b",
+  "change_pizza": "0e1716aa",
+  "apply_deal": "ddd8bc6a",
+  "view_cart": "25ef6799",
+  "set_cart_item_quantity": "b2bcf2c3",
+  "set_delivery_address": "29d30903",
+  "confirm_order": "d94f9d26",
+  "faq_read": "4abd4c31"
+ }
+}

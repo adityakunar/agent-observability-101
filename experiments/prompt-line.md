@@ -45,6 +45,14 @@ line, the 8-bit asked again for the size and crust in <!--prompt-line:bolt8-aske
 BBQ Chicken to swap. After the second message it added the Margherita. There the line
 saved the customer a question, not an order.
 
+Gemma's README order is part of both. Before the line, it mostly stopped on a
+question, and our script never answers. On <!--answers-readme: day-->30 Dec 2026<!--/--> we played both prompts again with a
+customer who does: the cart and the deal were right at the end in <!--answers-readme:readme.ended.before count-->25 of 30<!--/--> chats before the
+line and <!--answers-readme:readme.ended.after count-->30 of 30<!--/--> after, <!--answers-readme:readme.ended gap-->+17<!--/--> points (<!--answers-readme:readme.ended range-->+2 to +34<!--/-->). In all five misses the model twice
+returned an empty answer, and our customer had nothing to reply to. We did not test one
+who tries again. So here the line did save orders, but far fewer than
+<!--prompt-line:gemma-readme.whole gap-->+94<!--/--> points suggests.
+
 We cannot tell whether the line moved Gemma's swap. A gain above 17 points or a drop
 above 13 is ruled out. A gap as small as the one we saw needs about 7,000 chats a side
 to settle. Two smaller runs from the day we wrote the line read the same way: Gemma

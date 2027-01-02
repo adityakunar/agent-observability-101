@@ -99,9 +99,7 @@ def test_a_changed_text_shows_beside_the_day_and_moves_no_count(
     assert pages.written("catch:allergen.2.before", "count") == "52 of 102"
     older = pages.on_older_texts()
     assert "catch.json, changed since: menu\n" in older
-    assert (
-        "- Checking the reply against the record gets more allergen swaps done. (chapter-1" in older
-    )
+    assert "- Checking the reply against the record gets more allergen swaps done before" in older
     assert now(prompt="new", menu="new", cart="c") == (
         "16 Dec 2026 (3 of the model's texts changed since)"
     )

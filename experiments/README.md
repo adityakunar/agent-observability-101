@@ -4,7 +4,12 @@ For anyone who changes an AI agent in front of customers: a prompt, a model, a
 dependency. Such a change usually ships on a few good demo chats, and a few chats
 can point the wrong way. These cards are five changes we tested on the pizza shop
 of this repository, with what we got wrong on the way.
-[Chapter 5](../chapter-5.md) tells them in short, after six rules of a fair test.
+[Chapter 5](../chapter-5.md) tells them in short, after seven rules of a fair test.
+
+The customers on these cards follow a script and never answer the bot, so a card
+counts what gets done without an extra message. Cards 1, 3 and 4 also say what
+happened when the customer could answer
+([rule 7](../chapter-5.md#rule-7-clear-the-test-before-you-blame-the-bot)).
 
 Each card opens with its lesson in bold, then the test in plain words, the
 situation, the challenge, what we tested and the finding with its figure. Where
@@ -23,10 +28,10 @@ drift falls on both sides.
 
 | Card | The lesson | Verdict |
 |---|---|---|
-| 1 [Check the answer against the record](host-check.md) | A model saying "done" is not proof; check each answer against the shop's record | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026<!--/--> |
+| 1 [Check the answer against the record](host-check.md) | A model saying "done" is not proof; check each answer against the shop's record | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/--> done before the customer replies, <!--catch: day-->24 Dec 2026<!--/--> |
 | 2 [One test sentence is not a test of a model](setup-or-model.md) | One sentence can make a working model look broken | 4-bit Bolt: <!--openings:bolt4-old.whole.before count-->2 of 48<!--/--> swaps with our usual opening, <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> with four others: <!--openings:bolt4-old.whole gap-->+92<!--/--> points (<!--openings:bolt4-old.whole range-->+78 to +96<!--/-->), on the prompt before 24 December, separate runs that took turns |
 | 3 [One prompt line, three models](prompt-line.md) | One new prompt line can act on a different message in each model | Gemma's README order <!--prompt-line:gemma-readme.whole.before done-->1<!--/--> to <!--prompt-line:gemma-readme.whole.after count-->18 of 18<!--/-->, <!--prompt-line:gemma-readme.whole gap-->+94<!--/--> points (<!--prompt-line:gemma-readme.whole range-->+68 to +99<!--/-->); Bolt 4-bit's swap <!--prompt-line:bolt4-swap.whole.before done-->3<!--/--> to <!--prompt-line:bolt4-swap.whole.after count-->53 of 54<!--/-->, <!--prompt-line:bolt4-swap.whole gap-->+93<!--/--> points (<!--prompt-line:bolt4-swap.whole range-->+80 to +97<!--/-->) (separate runs, one opening each) |
-| 4 [One wish, several wordings](messy-customers.md) | Your tests measure the sentences you wrote, not the bot | One add-on: 17 of 18 chats with the word "add", 0 of 24 without; 11 of 12 first orders work (separate runs) |
+| 4 [One wish, several wordings](messy-customers.md) | Your tests measure the sentences you wrote, not the bot | One add-on: 17 of 18 chats with the word "add", 0 of 24 without, though <!--answers:addon.ended.before count-->39 of 40<!--/--> end right when the customer answers; 11 of 12 first orders work (separate runs) |
 | 5 [An upgrade changes more than its version](dependency.md) | An upgrade can bring changes the stamp does not see | Keep 1.1.0; the slowdown likely came with Python 3.14 |
 
 **How to read a verdict.** "Better" or "worse" means the gap's interval does not
