@@ -65,7 +65,7 @@ change reaches a customer without that change, or without a note that says so.
 **Monday.** After each answer, compare what it claims with what your record
 shows. Send a mismatch back to the model once, before the customer sees it.
 
-**Sample and limits.** <!--catch: day-->24 Dec 2026<!--/-->, one `make experiment` job: batches of
+**Sample and limits.** <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/-->, one `make experiment` job: batches of
 34 chats in the order before, after, after, before, before, after, <!--catch:allergen.2.before of-->102<!--/--> chats a
 side. The same on both sides: Gemma 4 E4B 4-bit on rapid-mlx 1.1.0 (Python
 3.12.16, text-only path), temperature 0.2, receipt off, order lock off, commit

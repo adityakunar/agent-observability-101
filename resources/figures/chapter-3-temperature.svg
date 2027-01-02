@@ -21,6 +21,6 @@
 <rect x="230" y="70" width="317.3" height="16" fill="#00a86b"/>
 <line x1="497.5" x2="563.7" y1="78" y2="78" stroke="#111" stroke-width="1.5"/><line x1="497.5" x2="497.5" y1="73" y2="83" stroke="#111" stroke-width="1.5"/><line x1="563.7" x2="563.7" y1="73" y2="83" stroke="#111" stroke-width="1.5"/>
 <text x="569.7" y="82" fill="#111">28/30</text>
-<text x="10" y="136" fill="#777" font-size="11">25 Dec 2026, commit e43a8e5</text>
+<text x="10" y="136" fill="#777" font-size="11">25 Dec 2026 (3 of the model's texts changed since), commit e43a8e5</text>
 <text x="10" y="150" fill="#777" font-size="11">again: make experiment CONFIG=experiments/temperature.toml</text>
 </svg>

@@ -31,6 +31,6 @@
 <rect x="230" y="138" width="66.7" height="16" fill="#d6336c"/>
 <line x1="274.4" x2="326.4" y1="146" y2="146" stroke="#111" stroke-width="1.5"/><line x1="274.4" x2="274.4" y1="141" y2="151" stroke="#111" stroke-width="1.5"/><line x1="326.4" x2="326.4" y1="141" y2="151" stroke="#111" stroke-width="1.5"/>
 <text x="332.4" y="150" fill="#111">20/102</text>
-<text x="10" y="204" fill="#777" font-size="11">24 Dec 2026, commit e43a8e5</text>
+<text x="10" y="204" fill="#777" font-size="11">24 Dec 2026 (3 of the model's texts changed since), commit e43a8e5</text>
 <text x="10" y="218" fill="#777" font-size="11">again: make experiment CONFIG=experiments/catch.toml</text>
 </svg>

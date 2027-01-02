@@ -1,0 +1,57 @@
+# The shop shows the allergens itself
+
+The design and the test, written before any run. No chat with the model has been played yet.
+
+**The problem.** A customer with an allergy needs the shop's answer, not a retelling of it.
+The host used to pick true sentences out of the bot's replies by their words
+([allergy-answer.md](allergy-answer.md)). That works for the sentences we have seen, in
+English, and it shows a wrong sentence as easily as a right one.
+
+**The design.** The shop writes the line from [its allergen list](../resources/allergens.md)
+and the host shows it unchanged.
+
+| When | What the customer reads |
+|---|---|
+| The bot looks up a dish or an ingredient | its name, what it contains and what is not in the recipe |
+| An item goes into the cart, or a pizza changes | its name, its crust and what it contains |
+
+- The bot gets allergens only from `check_allergens`, the tool that also shows the line. They
+  are no longer in `browse_menu` or in an FAQ document.
+- The line names the dish. If the bot looked up the wrong one, the customer can see it.
+- The tool marks the line for the user and the data for the assistant, with the `audience`
+  annotation of the [Model Context Protocol](https://modelcontextprotocol.io/specification/2026-07-28/schema).
+  The host knows nothing about allergens, so another shop can use it as it is.
+- The word filter is gone.
+
+**What it can't do.** The bot can still say something else beside the line, and then the
+customer reads two stories. It can answer a question without looking anything up; then there is
+a line only once an item goes into the cart. It can look up the wrong dish.
+
+## The test
+
+**Question.** Is the line as good as the word filter at getting the right answer to the
+customer, and does the bot do anything worse because of it?
+
+**What we don't count as proof.** That the customer reads the line after a lookup. The code
+makes that certain, and a test without a model already shows it.
+
+| Count | Why |
+|---|---|
+| **Answer:** the customer read the shop's line about the food they asked about, in the turn they asked | the promise itself |
+| **Answer:** the bot's own words say the opposite of the line | two stories |
+| **Action:** the cart ends with what the customer asked for | the new tool must not make the bot act less |
+
+**How many.** 6 wordings that exist (allergen, no-celery and four allergy-* pages) and 6 new
+ones, to be written before the run: a question before anything is ordered, a dish instead
+of a sauce, a dish without the allergen, "what can I eat?", a different allergen and Dutch.
+12 wordings with 24 chats each, 288 chats a side. Two versions of the code cannot share one
+job, so they take turns: old, new, new, old.
+
+**Pass.** No chat in which the customer reads only a wrong answer; the line about the right food
+in at least as many chats as the filter's right answers; the action no more than 10 points lower.
+
+**Prediction.** Q's, before the run.
+
+**What each outcome changes.** Pass: the line replaces the filter. The bot skips the lookup:
+change when the shop speaks, not the bot's words. The action drops: look at the new tool
+and the prompt line before anything else.

@@ -271,11 +271,12 @@ see [What is still broken](chapter-1.md#what-is-still-broken).
 
 Then ask a question that needs a source:
 
-> Does the garlic bread contain milk? Where does it say that?
+> How much is the delivery? Where does it say that?
 
 **FAQ Sources** shows which document the assistant read. Select **Open source**
-and compare the document with the answer. The FAQ documents are four Markdown
-files in [knowledge_base/](knowledge_base/).
+and compare the document with the answer. The FAQ documents are three Markdown
+files in [knowledge_base/](knowledge_base/). For an allergen question, the shop shows its own line
+from [its allergen list](resources/allergens.md), whatever the assistant writes.
 
 ### Then see a false claim
 
@@ -358,7 +359,7 @@ src/agent_observability/
 ├── pizza/
 │   ├── domain.py        the records: menu items, carts, orders
 │   ├── state.py         carts and orders, in memory
-│   ├── allergens.py     the shop's one allergen list: reads the allergen page, for the menu
+│   ├── allergens.py     the shop's one allergen list: the line that the customer reads from it
 │   ├── words.py         the shop's words for the checks in agent/catch.py, and what they say back
 │   ├── tools/           business actions: menu, items, deals, cart, delivery, orders
 │   ├── faq/             server.py reads an FAQ document; activity.py observes its calls
@@ -374,7 +375,7 @@ src/agent_observability/
 ```
 
 Start with `agent/chat.py` and follow the calls. The model gets the definitions of
-all ten tools with each request. Menu data and FAQ text enter the conversation
+all eleven tools with each request. Menu data and FAQ text enter the conversation
 only through tool results.
 
 The menu records, the desk styling and the screenshot are in [resources/](resources/).

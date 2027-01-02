@@ -157,7 +157,7 @@ different counts.
 | **Information** | The agent sees the [prompt](src/agent_observability/pizza/prompt.py), the ten tool descriptions and what the tools return. |
 | **Conditions** | One: the same records as Chapter 1's Figure 1. |
 | **Metric** | For each turn 2: which tools the model asked for, what the host decided, whether the cart changed, and which inspector lines the record gives. |
-| **Sample** | Gemma 4 E4B, 4-bit, on a Mac with rapid-mlx 1.1.0, temperature 0.2. <!--catch:allergen.2.before of-->102<!--/--> chats in three batches of 34, one job, <!--catch: day-->24 Dec 2026<!--/-->. Conditions and recount: [resources/conditions.md](resources/conditions.md#chapter-2). |
+| **Sample** | Gemma 4 E4B, 4-bit, on a Mac with rapid-mlx 1.1.0, temperature 0.2. <!--catch:allergen.2.before of-->102<!--/--> chats in three batches of 34, one job, <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/-->. Conditions and recount: [resources/conditions.md](resources/conditions.md#chapter-2). |
 
 The run found two things.
 

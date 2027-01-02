@@ -39,28 +39,6 @@ REQUEST = Check(
 
 CHECKS = (CLAIM, REQUEST)  # in order: the first check that fails is the one that acts
 
-# Where a held reply stops being a fact for the customer: the bot speaks of itself ("I need
-# the line_id", "I will now ...") or about the customer ("The user has ..."), or of the cart
-# or the order, which a later step of the turn can still change.
-ASIDE = re.compile(r"\bI\b|\b([Uu]ser|[Cc]ustomer|[Cc]art|[Oo]rder)\b")
-
-
-def facts(reply: str) -> list[str]:
-    """The sentences at the start of a reply that the customer may read when the host holds
-    back the rest: "The BBQ sauce contains celery. I have removed ..." gives the first one.
-
-    Stop at the first sentence that reports an action, asks something, is an aside or does
-    not end: what follows often builds on it. Like the checks, this reads words: a fact
-    that stands after such a sentence, or inside it, stays hidden."""
-    kept = []
-    for sentence in re.split(r"(?<=[.!?])\s+", reply.strip()):
-        ends = sentence.endswith((".", "!"))
-        if not ends or WORDS.claim.search(sentence) or ASIDE.search(sentence):
-            break
-        kept.append(sentence)
-    return kept
-
-
 # The order lock (CONSENT=on): the customer's yes, read from their own message by the host.
 # A word list is a stand-in that fits a chat demo, and it guesses: "Do it" is no yes here.
 # A shop in production writes the confirmation itself ("Place order: ..., total €y?") and

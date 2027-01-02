@@ -24,9 +24,10 @@ class MenuItem(BaseModel):
         allergens_of(ingredients)  # raises when the allergen page has no such row
         return ingredients
 
-    @property
-    def allergens(self) -> list[str]:
-        return allergens_of(self.ingredients)
+    def made_with(self, crust: Crust | None) -> list[str]:
+        """The ingredients with the crust that the customer chose."""
+        chosen = f"{crust.title()} Crust" if crust else "Original Crust"
+        return [chosen if part == "Original Crust" else part for part in self.ingredients]
 
 
 class CartItem(BaseModel):

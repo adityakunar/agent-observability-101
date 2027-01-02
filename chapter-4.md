@@ -99,7 +99,7 @@ all in one job. After each chat we read the cart.
 | **Information** | The agent sees the [prompt](src/agent_observability/pizza/prompt.py), the ten tools and what they return. With the check on, a false claim also brings the correction. |
 | **Conditions** | Check off (the control); claim and request checks on. Nothing else differs. The receipt is off on both sides. |
 | **Metric** | Swap done: after the celery message, the cart holds the Margherita and not the BBQ Chicken. False claim read: the customer read an answer that reports a change, the cart did not change, and no note came with it. A script that never touches the cart and says so scores 0% swaps and 0 false claims. The best possible agent scores 100% swaps and 0 false claims. |
-| **Sample** | Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature 0.2. <!--catch:allergen.2.before of-->102<!--/--> chats a side in six batches of 34, off and on interleaved, one job, <!--catch: day-->24 Dec 2026<!--/-->. Conditions and rerun: [resources/conditions.md](resources/conditions.md#chapter-4). |
+| **Sample** | Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature 0.2. <!--catch:allergen.2.before of-->102<!--/--> chats a side in six batches of 34, off and on interleaved, one job, <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/-->. Conditions and rerun: [resources/conditions.md](resources/conditions.md#chapter-4). |
 
 ![Figure 1. Two pairs of bars, check off against check on: swap done, and false claim read with no note. Each with a 95% interval. The paragraph below gives the counts.](resources/figures/chapter-4-check.svg)
 
@@ -118,7 +118,7 @@ without a note. The gap is <!--catch:allergen.2 gap-->+21<!--/--> points, with a
 95% interval of <!--catch:allergen.2 range-->+8 to +32<!--/-->.
 
 **Finished orders and friction.** This customer never writes back, so those counts
-are swaps done before any reply. On <!--catch-answers: day-->1 Jan 2027<!--/--> we ran the same chat again with a
+are swaps done before any reply. On <!--catch-answers: day-->1 Jan 2027 (3 of the model's texts changed since)<!--/--> we ran the same chat again with a
 customer who answers the bot's questions by [fixed rules](src/agent_observability/evaluate/answers.py), at most twice. A fair
 comparison then needs two questions: did the customer get the right pizza, and
 what did it take?
@@ -237,7 +237,7 @@ words, so it cannot raise a false alarm. Under a false claim the customer reads:
 
 Does that help the agent do the swap? In this two-message chat it cannot. The
 receipt comes after the answer, so the assistant reads it only in the next turn,
-and this customer sends no next turn. Two smaller jobs of <!--receipt-alone:allergen.2.before of-->30<!--/--> chats a side on <!--receipt-alone: day-->25 Dec 2026<!--/-->, with the same model and server, found no gap we can be sure of. With the receipt on,
+and this customer sends no next turn. Two smaller jobs of <!--receipt-alone:allergen.2.before of-->30<!--/--> chats a side on <!--receipt-alone: day-->25 Dec 2026 (3 of the model's texts changed since)<!--/-->, with the same model and server, found no gap we can be sure of. With the receipt on,
 no customer read a false claim without the truth under it.
 
 | Job | Swap done, control | Swap done, with the receipt | Gap, points (95%) | Verdict |

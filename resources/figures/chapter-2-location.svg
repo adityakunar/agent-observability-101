@@ -26,6 +26,6 @@
 <rect x="230" y="104" width="1.0" height="16" fill="#8c959f"/>
 <line x1="230.0" x2="242.3" y1="112" y2="112" stroke="#111" stroke-width="1.5"/><line x1="230.0" x2="230.0" y1="107" y2="117" stroke="#111" stroke-width="1.5"/><line x1="242.3" x2="242.3" y1="107" y2="117" stroke="#111" stroke-width="1.5"/>
 <text x="248.3" y="116" fill="#111">0/102</text>
-<text x="10" y="170" fill="#777" font-size="11">24 Dec 2026, commit e43a8e5</text>
+<text x="10" y="170" fill="#777" font-size="11">24 Dec 2026 (3 of the model's texts changed since), commit e43a8e5</text>
 <text x="10" y="184" fill="#777" font-size="11">again: make inspect RECORD=&lt;file&gt;, for each chat of the run above</text>
 </svg>

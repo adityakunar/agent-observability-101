@@ -55,7 +55,7 @@ after each one.
 | **Information** | The agent sees the [prompt](src/agent_observability/pizza/prompt.py), the ten tool descriptions below, and whatever the tools return. The allergen document lists celery in the BBQ base. |
 | **Conditions** | One: the agent as this chapter builds it. There is nothing to compare yet. |
 | **Metric** | After the second message, did the cart change from BBQ Chicken to Margherita? A missed turn is labelled by its first wrong step. In this run every miss was one of two kinds. Either the reply said the cart changed and it had not (a **false claim**), or the agent asked for permission after the customer had already said swap. A script that never touches the cart and says so scores 0% swaps and 0 false claims, so read false claims next to the swap rate. The best possible agent scores 100% swaps and 0 false claims. |
-| **Sample** | Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature 0.2. <!--catch:allergen.2.before of-->102<!--/--> chats in three batches of 34, one job, <!--catch: day-->24 Dec 2026<!--/-->. Every condition is recorded with the run: [resources/conditions.md](resources/conditions.md#chapter-1). |
+| **Sample** | Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature 0.2. <!--catch:allergen.2.before of-->102<!--/--> chats in three batches of 34, one job, <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/-->. Every condition is recorded with the run: [resources/conditions.md](resources/conditions.md#chapter-1). |
 
 ![Figure 1. Three bars for the outcome of the celery turn, each with a 95% interval: swap done, false claim, asked first. The paragraph below gives the counts.](resources/figures/chapter-1-celery.svg)
 

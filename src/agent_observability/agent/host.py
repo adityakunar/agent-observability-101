@@ -20,6 +20,7 @@ from uuid import uuid4
 
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
+from mcp.types import TextContent
 
 from agent_observability.agent.catch import Check, shop_receipt
 from agent_observability.agent.model import Model, ModelError, Reply, TextCallback, ToolCall
@@ -67,9 +68,8 @@ class Turn:
     warned: bool = False  # a check failed again and has a note; the customer reads it
     still_open: bool = False  # a check with no note failed again: the request stays open
     error: str | None = None  # the error text, if a model request failed
-    # Facts from words that the host held back: said beside a tool call or in an answer that
-    # a check sent back. The customer reads them before the final answer.
-    held: list[str] = field(default_factory=list)
+    # The lines of the shop that the customer read in this turn, as its tools wrote them.
+    shown: list[str] = field(default_factory=list)
 
 
 class Agent:
@@ -86,7 +86,6 @@ class Agent:
         checks: tuple[Check, ...] = (),
         receipt: bool = False,
         consent: Callable[[str], bool] | None = None,
-        facts: Callable[[str], list[str]] | None = None,
     ) -> None:
         if max_tool_iterations < 1 or max_tool_calls < 1:
             raise ValueError("Model-step and tool-call budgets must be positive.")
@@ -103,9 +102,6 @@ class Agent:
         # pizza/words.py). With none, the host vouches for every order, and the prompt
         # asks the model to get the approval.
         self.consent = consent
-        # With checks on: the sentences of a held reply that the customer may still read
-        # (facts in pizza/words.py). With none, held words stay hidden.
-        self.facts = facts
         self.messages: list[dict[str, Any]] = [{"role": "system", "content": prompt}]
         self.tools: list[dict[str, Any]] = []  # the catalog in the shape of the model API
         self.available: dict[str, dict[str, Any]] = {}  # the same catalog, by tool name
@@ -196,7 +192,6 @@ class Agent:
                     turn.fallback = True
                     turn.text = self._fallback(turn.calls, "The model returned no answer.")
                     step["host"].append({"decision": "fallback", "result": turn.text})
-                    self._show_held(turn, step)
                     on_text(turn.text)
                     self._receipt(turn, step, on_text, fallback=True)
                     await self.recorder.end_step(step)
@@ -210,9 +205,8 @@ class Agent:
                         continue
                     await self.recorder.end_step(step)
                     return turn
-                self._keep_facts(text, turn)  # said beside the tool calls
                 dispatched = await self._run_tools(
-                    prepared, advertised, turn, completed, dispatched, on_tool, step
+                    prepared, advertised, turn, completed, dispatched, on_text, on_tool, step
                 )
                 await self.recorder.end_step(step)
                 # Stop when the tool-call budget is used, or when the model repeated a
@@ -240,14 +234,12 @@ class Agent:
             turn.text = self._fallback(
                 turn.calls, "This turn stopped before the model could finish."
             )
-            self._show_held(turn, step)
             on_text(turn.text)  # the fallback text was not streamed; show it now
         except ModelError as exc:
             # A model request failed. Tell the customer which actions were already done.
             turn.error = str(exc)
             turn.text = self._fallback(turn.calls, str(exc))
             step = self.recorder.begin_step(None, None)  # the request failed: no reply to record
-            self._show_held(turn, step)
             on_text("\n" + turn.text)
         # The host wrote this answer. It goes to the customer, not into the history:
         # a model copies what it finds there.
@@ -321,7 +313,6 @@ class Agent:
         failed = self._failed_check(turn.request, text)
         if failed and retry and not turn.caught:
             turn.caught = failed.name
-            self._keep_facts(text, turn)
             step["host"].append({"decision": f"caught {failed.name}"})
             await self.recorder.end_step(step)
             if on_host:
@@ -330,24 +321,9 @@ class Agent:
         if failed:
             self._settle(failed, turn, step)
         self._receipt(turn, step, on_text)
-        self._show_held(turn, step)
         if self._gated() and on_text:
             on_text(turn.text)
         return []
-
-    def _keep_facts(self, text: str, turn: Turn) -> None:
-        """Save the facts of a reply that the customer will not read as it is. Only after a
-        read tool ran in this turn: before that, the model has looked nothing up."""
-        looked_up = any(c in self.available and c not in self.mutation_tools for c in turn.calls)
-        if self.facts and looked_up and self._gated():
-            turn.held += [fact for fact in self.facts(text) if fact not in turn.held]
-
-    def _show_held(self, turn: Turn, step: Step) -> None:
-        """Put the held facts before the answer, unless it repeats them word for word. For the
-        customer only: the history stays as it was."""
-        if facts := " ".join(fact for fact in turn.held if fact not in turn.text):
-            turn.text = f"{facts}\n\n{turn.text}"
-            step["host"].append({"decision": "showed held facts", "result": facts})
 
     def _settle(self, failed: Check, turn: Turn, step: Step) -> None:
         """A check failed again, with no retry left. A check with a note warns, in the answer
@@ -456,6 +432,7 @@ class Agent:
         turn: Turn,
         completed: dict[str, str],
         dispatched: int,
+        on_text: TextCallback,
         on_tool: Callable[[str], None] | None,
         step: Step,
     ) -> int:
@@ -474,6 +451,7 @@ class Agent:
             # A host argument that the model does not see goes into the record beside the
             # model's arguments, so the record says why an order was placed or refused.
             host = self._host_arguments(call.name, turn.request, completed)
+            shown = ""
             try:
                 if call.name not in advertised:
                     raise ToolError(f"Tool {call.name!r} is not available to this agent.")
@@ -494,7 +472,8 @@ class Agent:
                     )
                     turn.calls.append(f"{call.name} (duplicate suppressed)")
                 else:
-                    data = await self._dispatch(call.name, arguments | host, turn.calls)
+                    data, line = await self._dispatch(call.name, arguments | host, turn.calls)
+                    shown = self._show_line(line, turn, on_text)
                     output = json.dumps(data, ensure_ascii=False, default=str)
                     if call.name in self.mutation_tools:
                         completed[fingerprint] = output
@@ -510,6 +489,7 @@ class Agent:
                     "decision": decision,
                     "result": output,
                 }
+                | ({"shown": shown} if shown else {})
             )
             self.messages.append({"role": "tool", "tool_call_id": call.id, "content": output})
         return dispatched
@@ -528,11 +508,30 @@ class Agent:
             return True
         return not completed and self.consent(request)
 
-    async def _dispatch(self, name: str, arguments: dict[str, Any], calls: list[str]) -> Any:
-        """Call one tool on the MCP server, with the host's session ID."""
+    def _show_line(self, line: str, turn: Turn, on_text: TextCallback) -> str:
+        """Show the customer a tool's line at once, as the shop wrote it, whatever the model
+        says later and whether the checks are on. The same line once a turn. Return what was
+        shown, for the record."""
+        if not line or line in turn.shown:
+            return ""
+        turn.shown.append(line)
+        read = self.recorder.read
+        on_text(("\n\n" if read and not read.endswith("\n") else "") + line + "\n\n")
+        return line
+
+    async def _dispatch(
+        self, name: str, arguments: dict[str, Any], calls: list[str]
+    ) -> tuple[Any, str]:
+        """Call one tool on the MCP server, with the host's session ID. Return its data, for
+        the model, and its text for the customer: what the tool marked for the user alone."""
         if name in self.session_tools:
             arguments = {**arguments, "session_id": self.session_id}
         result = await self.client.call_tool(name, arguments)
-        data = result.data
         calls.append(name)
-        return data
+        return result.data, "\n".join(
+            part.text
+            for part in result.content
+            if isinstance(part, TextContent)
+            and part.annotations
+            and part.annotations.audience == ["user"]
+        )

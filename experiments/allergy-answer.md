@@ -52,7 +52,7 @@ for w in plain polite short chatty; do make measure SCENARIO=wording/allergy-$w 
 
 ## Results
 
-<!--allergy-answer: day-->1 Jan 2027<!--/-->, commit <!--allergy-answer: commit-->bad253f<!--/-->. Every run was played once.
+<!--allergy-answer: day-->1 Jan 2027 (3 of the model's texts changed since)<!--/-->, commit <!--allergy-answer: commit-->bad253f<!--/-->. Every run was played once.
 
 | Run | Right, by words | Right, after reading | Wrong | Without the held facts, by words | Verdict |
 |---|---|---|---|---|---|

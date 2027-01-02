@@ -95,13 +95,13 @@ async def test_a_silent_reply_asked_again_leaves_no_time_out(tmp_path):
 
 
 async def test_a_claim_with_no_action_is_found_in_its_turn(tmp_path):
-    """The fault of Chapter 1: the model reads the FAQ, then says that it removed the pizza."""
+    """The fault of Chapter 1: the model looks the allergens up, then says that it removed the pizza."""
     session, steps = await chat(
         tmp_path / "chat.jsonl",
         [
             Reply(tool_calls=[ToolCall("1", "customize_and_add", BBQ)]),
             Reply("It is in your cart."),
-            Reply(tool_calls=[ToolCall("2", "faq_read", {"filename": "allergen_info.md"})]),
+            Reply(tool_calls=[ToolCall("2", "check_allergens", {"name": "BBQ Chicken"})]),
             Reply("The BBQ sauce contains celery. I have removed the BBQ Chicken."),
         ],
         ["A personal BBQ Chicken, thin crust.", "Is there celery in it? If so, remove it."],
@@ -159,7 +159,7 @@ async def test_the_same_request_is_grouped_across_chats(tmp_path, capsys):
         Reply(tool_calls=[ToolCall("1", "customize_and_add", BBQ)]),
         Reply("It is in your cart."),
     ]
-    read = Reply(tool_calls=[ToolCall("2", "faq_read", {"filename": "allergen_info.md"})])
+    read = Reply(tool_calls=[ToolCall("2", "check_allergens", {"name": "BBQ Chicken"})])
     messages = ["A personal BBQ Chicken, thin crust.", "Is there celery in it? If so, remove it."]
     await chat(
         tmp_path / "chat01.jsonl",

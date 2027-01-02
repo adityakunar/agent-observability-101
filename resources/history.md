@@ -36,7 +36,7 @@ Published 15 Nov 2026 as
   "Most replies said that the pizza was removed when it was not, and some
   chats made the swap." A later edit quoted 30 chats from November, counted in Chapter 2:
   14 false claims, 11 swaps, 5 offers. Those chats ran with nine tools, at a
-  temperature that was not recorded. Now: one job of <!--catch:allergen.2.before of-->102<!--/--> chats on <!--catch: day-->24 Dec 2026<!--/-->,
+  temperature that was not recorded. Now: one job of <!--catch:allergen.2.before of-->102<!--/--> chats on <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/-->,
   with <!--catch:allergen.2.before done-->60<!--/--> swaps and <!--catch:allergen.2.false-claim.before done-->37<!--/--> false claims
   ([Figure 1](../chapter-1.md#how-often)).
 - **The Sushi Pizza test.** The first text said "The cart tools reject the
@@ -77,7 +77,7 @@ Published 23 Nov 2026 at tag
   still held the medium, from before `change_pizza` existed. Today's code made
   all <!--consent:change.2.before of-->26<!--/--> recorded resizes, so the opening now comes from Figure 1's job.
 - **Temperature.** The chapter counted missed turns in separate November
-  runs: 22 of 125 at 1.0, 3 of 150 at 0.2. Now: one job on <!--temperature: day-->25 Dec 2026<!--/--> that
+  runs: 22 of 125 at 1.0, 3 of 150 at 0.2. Now: one job on <!--temperature: day-->25 Dec 2026 (3 of the model's texts changed since)<!--/--> that
   counts chats done start to finish, <!--temperature:order.whole.before count-->7 of 30<!--/--> at 1.0 against <!--temperature:order.whole.after count-->28 of 30<!--/--> at 0.2
   ([Figure 1](../chapter-3.md#temperature-was-to-blame-for-the-order-customer)).
   Same direction.
@@ -100,7 +100,7 @@ as "Who reads the receipt first?".
   one job of <!--catch:allergen.2.before of-->102<!--/--> chats a side, <!--catch:allergen.2.before done-->60<!--/--> against <!--catch:allergen.2.after done-->81<!--/-->
   ([Figure 1](../chapter-4.md#2-what-the-check-does)).
 - **The receipt to the customer.** The jump from 6 to 13 was read as a hint.
-  Two jobs of 30 chats a side on <!--receipt-alone: day-->25 Dec 2026<!--/--> can't tell either way, and the
+  Two jobs of 30 chats a side on <!--receipt-alone: day-->25 Dec 2026 (3 of the model's texts changed since)<!--/--> can't tell either way, and the
   chapter says so.
 - **How we found it.** Reruns on 5 and 6 Dec made the swap with no fix in 85
   of 180 chats, far above 6 of 30. Four alternating runs of the November code

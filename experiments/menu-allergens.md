@@ -2,7 +2,7 @@
 
 A brief, written before the run. No chat has been played yet.
 
-**The mistake.** The shop states its allergens twice. [allergen_info.md](../knowledge_base/allergen_info.md)
+**The mistake.** The shop states its allergens twice. [allergen_info.md](../resources/allergens.md)
 ticks celery and sulphites for the BBQ sauce. [menu.json](../resources/menu.json) gave the BBQ
 Chicken only gluten and milk, and none of the five pizzas had its sauce's sulphites. That is our
 set-up's fault, not the model's: `browse_menu` handed the bot the wrong list. The chicken

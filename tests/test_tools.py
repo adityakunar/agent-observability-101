@@ -28,8 +28,8 @@ async def test_full_order_with_deal_delivery_fee_and_faq():
         )
         assert quote.data["address"] == "Example Street 1, Testville"
         assert quote.data["delivery_fee"] == 1.99
-        facts = await client.call_tool("faq_read", {"filename": "allergen_info.md"})
-        assert "garlic" in facts.data.lower()
+        facts = await client.call_tool("faq_read", {"filename": "delivery.md"})
+        assert "Amsterdam" in facts.data
         result = await client.call_tool(
             "confirm_order", {"session_id": "order", "customer_said_yes": True}
         )
@@ -40,7 +40,7 @@ async def test_full_order_with_deal_delivery_fee_and_faq():
     assert "order" not in state.sessions and len(state.orders) == 1
     snapshot = get_operator_snapshot()
     assert snapshot["orders"][0]["total"] == "€20.96"
-    assert snapshot["faq_activity"][0]["question"] == "Read allergen_info.md"
+    assert snapshot["faq_activity"][0]["question"] == "Read delivery.md"
 
 
 async def test_missing_prerequisites_preserve_cart():
@@ -114,11 +114,12 @@ async def test_rejected_item_and_quantity_preserve_cart():
     assert state.sessions["cart"].model_dump() == original
 
 
-async def test_the_catalog_is_ten_tools_and_reading_the_cart_creates_no_business_state():
+async def test_the_catalog_is_eleven_tools_and_reading_the_cart_creates_no_business_state():
     async with Client(server.mcp) as client:
         tools = {tool.name: tool for tool in await client.list_tools()}
         assert set(tools) == {
             "browse_menu",
+            "check_allergens",
             "customize_and_add",
             "add_extra",
             "view_cart",
@@ -135,7 +136,7 @@ async def test_the_catalog_is_ten_tools_and_reading_the_cart_creates_no_business
             for name, tool in tools.items()
             if tool.annotations and tool.annotations.read_only_hint
         }
-        assert read_only == {"browse_menu", "view_cart", "faq_read"}
+        assert read_only == {"browse_menu", "check_allergens", "view_cart", "faq_read"}
         cart = (await client.call_tool("view_cart", {"session_id": "new"})).data
         assert cart["items"] == [] and cart["total"] == 0
     assert not state.sessions and not state.orders

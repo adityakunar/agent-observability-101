@@ -28,5 +28,5 @@ def _allow(filename: str) -> Path:
 
 @mcp.tool(annotations={"readOnlyHint": True})
 def faq_read(filename: str) -> str:
-    """Read one whole FAQ document, for example allergen_info.md. An unknown name returns the names of the documents."""
+    """Read one whole FAQ document, for example delivery.md. An unknown name returns the names of the documents."""
     return _allow(filename).read_text()

@@ -324,7 +324,7 @@ async def test_empty_wrapup_has_visible_fallback_and_keeps_progress():
         await agent.prepare()
         turn = await agent.send("One coke.", on_text=fragments.append)
     assert turn.exhausted and turn.fallback and "Completed actions: add_extra" in turn.text
-    assert fragments == [turn.text] and agent.messages[-1]["role"] == "tool"
+    assert fragments == [f"{turn.shown[0]}\n\n", turn.text] and agent.messages[-1]["role"] == "tool"
     assert len(state.sessions[agent.session_id].items) == 1
 
 
@@ -403,7 +403,7 @@ async def test_fallback_goes_to_the_customer_and_not_into_the_history():
         await agent.prepare()
         turn = await agent.send("One coke.", on_text=fragments.append)
         assert turn.fallback and "Completed actions: add_extra" in turn.text
-        assert fragments == [turn.text]
+        assert fragments == [f"{turn.shown[0]}\n\n", turn.text]
         # The model's next request must not hold the host's words as its own.
         await agent.send("What is in my cart?")
     assert not any("returned no answer" in str(m["content"]) for m in model.requests[-1][0])

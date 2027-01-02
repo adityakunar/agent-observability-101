@@ -171,7 +171,7 @@ with its sample, limits and rerun, is in [experiments/](experiments/).
 
 | card | what we asked | what we changed | what happened |
 |---|---|---|---|
-| 1 | Does checking the answer get the swap done? | the host's check, off and on | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026<!--/--> (Figure 1) |
+| 1 | Does checking the answer get the swap done? | the host's check, off and on | <!--catch:allergen.2 verdict-->better<!--/-->: <!--catch:allergen.2.before done-->60<!--/--> to <!--catch:allergen.2.after count-->81 of 102<!--/-->, <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/--> (Figure 1) |
 | 2 | Is the new model broken, or our test? | the customer's order | 4-bit Bolt: <!--openings:bolt4-old.whole.before count-->2 of 48<!--/--> with our opening, <!--openings:bolt4-old.whole.after count-->46 of 48<!--/--> with four others, <!--openings:bolt4-old.whole gap-->+92<!--/--> points (<!--openings:bolt4-old.whole range-->+78 to +96<!--/-->), on the prompt before 24 December, separate runs (Figure 2) |
 | 3 | What does a prompt fix for one model do to the others? | one line of the prompt | Bolt 4-bit's swap <!--prompt-line:bolt4-swap.whole.before done-->3<!--/--> to <!--prompt-line:bolt4-swap.whole.after count-->53 of 54<!--/-->, <!--prompt-line:bolt4-swap.whole gap-->+93<!--/--> points (<!--prompt-line:bolt4-swap.whole range-->+80 to +97<!--/-->), separate runs (Figure 3) |
 | 4 | Does a promise hold in the customer's own words? | only the customer's words | one add-on: 17 of 18 with "add", 0 of 24 without (all stopped on a question), separate runs (Figure 4) |

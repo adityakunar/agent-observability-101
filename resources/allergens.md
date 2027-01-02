@@ -6,7 +6,7 @@ CE = Celery | GL = Gluten | CR = Crustaceans | EG = Eggs | FI = Fish
 LU = Lupin  | MI = Milk/Dairy | MO = Molluscs | MU = Mustard | NU = Tree Nuts
 PE = Peanuts | SE = Sesame | SO = Soya | SU = Sulphites
 
-✓ = contains this allergen
+✓ = contains this allergen. An allergen with no column in a table is in none of its rows.
 
 ## Bases and Doughs
 

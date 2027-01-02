@@ -202,7 +202,7 @@ write tool and the record did not change, or it called no write tool at all.
 | **Conditions** | temperature 1.0 (control), 0.2 | two-step tools (control); with `change_pizza`; today's code, checks on | no lever (control); a prompt line; `change_pizza`; today's code |
 | **Metric** | chats with all five turns done | resizes done | swaps done |
 | **Baseline and ceiling** | a script that never touches the cart: 0%; best possible: 100% | the same | the same |
-| **Sample** | <!--temperature:order.whole.before of-->30<!--/--> chats a side, one job, <!--temperature: day-->25 Dec 2026<!--/-->, today's code | 30 chats each, separate runs, 23 Nov 2026; <!--consent:change.2.before of-->26<!--/--> resizes, <!--consent: day-->25 Dec 2026<!--/--> | 30 chats each, separate runs, 23 Nov 2026; <!--catch:allergen.2.before of-->102<!--/--> chats, <!--catch: day-->24 Dec 2026<!--/--> |
+| **Sample** | <!--temperature:order.whole.before of-->30<!--/--> chats a side, one job, <!--temperature: day-->25 Dec 2026 (3 of the model's texts changed since)<!--/-->, today's code | 30 chats each, separate runs, 23 Nov 2026; <!--consent:change.2.before of-->26<!--/--> resizes, <!--consent: day-->25 Dec 2026 (3 of the model's texts changed since)<!--/--> | 30 chats each, separate runs, 23 Nov 2026; <!--catch:allergen.2.before of-->102<!--/--> chats, <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/--> |
 
 All runs: Gemma 4 E4B, 4-bit, served on a Mac by rapid-mlx 1.1.0, temperature
 0.2 unless a row says 1.0. Each run's full conditions are in

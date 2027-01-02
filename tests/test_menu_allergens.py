@@ -1,19 +1,21 @@
 """Each allergen is stated once, per ingredient, on the allergen page. The menu lists what an
-item is made of, and its allergens follow from that."""
+item is made of, and its allergens follow from that. The shop shows them to the customer."""
 
 import json
 import re
 
 import pytest
+from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
-from agent_observability.pizza import allergens, state
+from agent_observability.pizza import allergens, server
 from agent_observability.pizza.allergens import read_page
 from agent_observability.pizza.domain import MenuItem
-from agent_observability.pizza.enums import Category
+from agent_observability.pizza.enums import Category, Crust
 from agent_observability.pizza.menu_data import MENU, MENU_BY_ID
 from agent_observability.settings.resources import project_path
 
-PAGE = project_path("knowledge_base/allergen_info.md").read_text()
+PAGE = project_path("resources/allergens.md").read_text()
 # A menu description's words, and the row of the allergen page they mean.
 ROWS = {
     "classic tomato sauce": "Classic Tomato",
@@ -45,7 +47,7 @@ ROWS = {
     ],
 )
 def test_an_item_has_the_allergens_of_what_it_is_made_of(item, contains):
-    assert MENU_BY_ID[item].allergens == contains
+    assert allergens.allergens_of(MENU_BY_ID[item].ingredients) == contains
 
 
 def test_the_menu_file_states_no_allergen():
@@ -69,17 +71,60 @@ def test_a_change_on_the_allergen_page_reaches_the_menu():
 def test_the_sausage_brings_its_allergens_to_the_meat_lovers():
     page = read_page(PAGE)
     assert page["Sausage"].contains == {"gluten", "sulphites"}
-    assert MENU_BY_ID["meat_lovers"].allergens == ["gluten", "milk", "sulphites"]
+    assert allergens.allergens_of(MENU_BY_ID["meat_lovers"].ingredients) == [
+        "gluten",
+        "milk",
+        "sulphites",
+    ]
 
 
-def test_the_bot_reads_which_ingredients_have_no_known_allergens(monkeypatch):
+async def test_an_ingredient_that_is_not_known_is_never_called_free(monkeypatch):
     """No row is marked ? today. A shop that does not know a recipe says so with one."""
-    meat = MENU_BY_ID["meat_lovers"]
-    assert "allergens_not_known_for" not in state.item_to_dict(meat)
     row = next(line for line in PAGE.splitlines() if line.startswith("| Ham "))
     unknown = read_page(PAGE.replace(row, "| Ham | ? | ? | ? | ? | ? |"))
     monkeypatch.setattr(allergens, "ROWS", unknown)
-    assert state.item_to_dict(meat)["allergens_not_known_for"] == ["Ham"]
+    async with Client(server.mcp) as client:
+        result = await client.call_tool("check_allergens", {"name": "Meat Lovers"})
+    assert result.data["allergens_not_known_for"] == ["Ham"]
+    assert "We do not know the allergens of: Ham." in result.content[1].text
+    assert "Not in the recipe" not in result.content[1].text
+
+
+async def test_the_bot_gets_allergens_only_together_with_the_customers_line():
+    async with Client(server.mcp) as client:
+        menu = await client.call_tool("browse_menu", {})
+        assert not any("allergens" in item for item in menu.data)
+        with pytest.raises(ToolError, match="No document"):
+            await client.call_tool("faq_read", {"filename": "allergens.md"})
+        result = await client.call_tool("check_allergens", {"name": "BBQ Chicken"})
+    data, line = result.content
+    assert data.annotations.audience == ["assistant"] and line.annotations.audience == ["user"]
+    assert "BBQ Chicken pizza contains gluten, milk, celery, sulphites." in line.text
+    assert result.data["contains"] == ["gluten", "milk", "celery", "sulphites"]
+
+
+async def test_every_item_can_be_looked_up_and_shows_its_allergens_when_it_is_added():
+    async with Client(server.mcp) as client:
+        for item in MENU:
+            await client.call_tool("check_allergens", {"name": item.name})
+        args = {"session_id": "a", "pizza_id": "margherita", "size": "large", "crust": "stuffed"}
+        added = await client.call_tool("customize_and_add", args)
+        drink = await client.call_tool("add_extra", {"session_id": "a", "item_id": "coke"})
+        line_id = added.data["items"][0]["line_id"]
+        args = {"session_id": "a", "line_id": line_id, "pizza_id": "bbq_chicken"}
+        changed = await client.call_tool("change_pizza", args)
+    read = [result.content[1].text for result in (added, drink, changed)]
+    assert read == [
+        "Shop allergen list: Margherita (stuffed crust) contains gluten, milk, sulphites.",
+        "Shop allergen list: Coke contains none of our 14 listed allergens.",
+        "Shop allergen list: BBQ Chicken (stuffed crust) contains gluten, milk, celery, sulphites.",
+    ]
+
+
+def test_a_pizza_has_the_allergens_of_the_crust_that_the_customer_chose():
+    margherita = MENU_BY_ID["margherita"]
+    assert margherita.made_with(Crust.STUFFED)[0] == "Stuffed Crust"
+    assert all(f"{crust.title()} Crust" in allergens.ROWS for crust in Crust)
 
 
 @pytest.mark.parametrize(

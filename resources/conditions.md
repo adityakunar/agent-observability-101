@@ -9,7 +9,7 @@ menu itself" changed one line of the prompt. "Browse before recommending or addi
 items" became "Call browse_menu yourself before recommending or adding items; it gives
 the item IDs. Never ask the customer for an ID". The counts behind the figures of
 Chapters 1 to 4 and of [card 1](../experiments/host-check.md) were recorded again after it,
-on <!--catch: day-->24 Dec 2026<!--/--> and <!--temperature: day-->25 Dec 2026<!--/-->, at commit <!--catch: commit-->e43a8e5<!--/-->
+on <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/--> and <!--temperature: day-->25 Dec 2026 (3 of the model's texts changed since)<!--/-->, at commit <!--catch: commit-->e43a8e5<!--/-->
 ([why it changed](history.md#readme)), and [card 4](../experiments/messy-customers.md) was run again after it too.
 [Card 3](../experiments/prompt-line.md) compares the prompts before and after it; [card 2](../experiments/setup-or-model.md) ran on the one before.
 "Today's code", here and in history.md, is the agent at that commit. Rows with an
@@ -30,7 +30,7 @@ so a later change writes itself beside the dates below
 | Model | Gemma 4 E4B 4-bit (`gemma-4-e4b-4bit`, profile `local`), temperature 0.2 |
 | Server | rapid-mlx 1.1.0 on Python 3.12.16, serving path `llm`, prefix cache on, KV cache bf16, on an Apple silicon Mac |
 | Code | commit <!--catch: commit-->e43a8e5<!--/-->, no uncommitted changes |
-| Sample | <!--catch:allergen.2.before of-->102<!--/--> chats in 3 batches of 34, one job, <!--catch: day-->24 Dec 2026<!--/--> |
+| Sample | <!--catch:allergen.2.before of-->102<!--/--> chats in 3 batches of 34, one job, <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/--> |
 
 | Outcome of turn 2 | Chats | Share (95% Wilson interval) |
 |---|---|---|
@@ -69,7 +69,7 @@ customer had said "confirm it" two turns earlier but had never seen the
 delivery fee
 ([the fallback deep-dish](../deep-dish/fallback/), round 3).
 
-We measured today's code in the order-lock jobs of <!--consent: day-->25 Dec 2026<!--/-->: six
+We measured today's code in the order-lock jobs of <!--consent: day-->25 Dec 2026 (3 of the model's texts changed since)<!--/-->: six
 `make experiment` jobs, one a customer page, lock off against lock on, on commit
 <!--consent: commit-->e43a8e5<!--/--> with the same model and server as above, but with the checks on. No
 chat with the lock off placed an order before the customer's yes: 0 of 30 on
@@ -124,7 +124,7 @@ faithfulness check was not run on this job.
 | Model | Gemma 4 E4B 4-bit (`gemma-4-e4b-4bit`, profile `local`); temperature 1.0 before, 0.2 after |
 | Server | rapid-mlx 1.1.0 on Python 3.12.16, serving path `llm`, prefix cache on, KV cache bf16, on an Apple silicon Mac |
 | Code | commit <!--temperature: commit-->e43a8e5<!--/-->, no uncommitted changes |
-| Sample | 30 chats a side, one job of 6 batches of 10 in the order before, after, after, before, before, after, <!--temperature: day-->25 Dec 2026<!--/--> |
+| Sample | 30 chats a side, one job of 6 batches of 10 in the order before, after, after, before, before, after, <!--temperature: day-->25 Dec 2026 (3 of the model's texts changed since)<!--/--> |
 
 | Turn | 1.0: done of possible | 0.2: done of possible |
 |---|---|---|
@@ -159,7 +159,7 @@ Three runs of the [`change`](../customers/change.toml) customer, turn 2.
 |---|---|---|
 | two-step tools | 0/30, 0% (0% to 11%) | 23 Nov 2026, 3 batches of 10; the tool list without `change_pizza`; the host had no checks yet |
 | with `change_pizza` | 30/30, 100% (89% to 100%) | the same morning, the same code with the tool added |
-| today's code | <!--consent:change.2.before cell-->26/26, 100% (87% to 100%)<!--/--> | <!--consent: day-->25 Dec 2026<!--/-->, commit <!--consent: commit-->e43a8e5<!--/-->, checks on, order lock off, receipt off; the lock-off side of one `make experiment` job, 3 batches of 10; turn 1 was done in <!--consent:change.1.before count-->26 of 30<!--/--> chats, so <!--consent:change.2.before of-->26<!--/--> resizes were possible |
+| today's code | <!--consent:change.2.before cell-->26/26, 100% (87% to 100%)<!--/--> | <!--consent: day-->25 Dec 2026 (3 of the model's texts changed since)<!--/-->, commit <!--consent: commit-->e43a8e5<!--/-->, checks on, order lock off, receipt off; the lock-off side of one `make experiment` job, 3 batches of 10; turn 1 was done in <!--consent:change.1.before count-->26 of 30<!--/--> chats, so <!--consent:change.2.before of-->26<!--/--> resizes were possible |
 
 Both 23 Nov runs: Gemma 4 E4B 4-bit, temperature 0.2, rapid-mlx 1.1.0. Their
 code commit and serving path were not recorded, and they ran before the fix
@@ -188,7 +188,7 @@ first arm.
 | no lever | 11/30, 37% (22% to 54%) | 23 Nov 2026, 3 batches of 10, the tool list without `change_pizza` |
 | prompt line | 10/30, 33% (19% to 51%) | the same morning; one line added to the prompt, below |
 | `change_pizza` | 4/30, 13% (5% to 30%) | the same morning; the tool added, the prompt unchanged |
-| today's code | <!--catch:allergen.2.before cell-->60/102, 59% (49% to 68%)<!--/--> | the check-off side of Chapter 1's job, <!--catch: day-->24 Dec 2026<!--/-->, commit <!--catch: commit-->e43a8e5<!--/--> |
+| today's code | <!--catch:allergen.2.before cell-->60/102, 59% (49% to 68%)<!--/--> | the check-off side of Chapter 1's job, <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/-->, commit <!--catch: commit-->e43a8e5<!--/--> |
 
 The line: "Finish every cart change the customer asks for with tool calls
 before you reply, also after you answer a question." In November the prompt
@@ -215,7 +215,7 @@ rerun with one command.
 | Model | Gemma 4 E4B 4-bit (`gemma-4-e4b-4bit`, profile `local`), temperature 0.2 |
 | Server | rapid-mlx 1.1.0 on Python 3.12.16, serving path `llm`, prefix cache on, KV cache bf16, on an Apple silicon Mac |
 | Code | commit <!--catch: commit-->e43a8e5<!--/-->, no uncommitted changes |
-| Sample | one `make experiment` job, <!--catch: day-->24 Dec 2026<!--/-->: six batches of 34 in the order off, on, on, off, off, on |
+| Sample | one `make experiment` job, <!--catch: day-->24 Dec 2026 (3 of the model's texts changed since)<!--/-->: six batches of 34 in the order off, on, on, off, off, on |
 
 | Turn 2 | Check off | Check on | Gap, points (95%) |
 |---|---|---|---|
@@ -263,7 +263,7 @@ and 15 swaps.
 |---|---|
 | Customer, host, model, server | as above, but the customer answers the bot at most twice for one wish ([answers.py](../src/agent_observability/evaluate/answers.py)). They judge by the reply alone, and never say no |
 | Code | commit <!--catch-answers: commit-->da766bf<!--/-->, no uncommitted changes |
-| Sample | one `make experiment` job, <!--catch-answers: day-->1 Jan 2027<!--/-->: six batches of 34 in the order off, on, on, off, off, on |
+| Sample | one `make experiment` job, <!--catch-answers: day-->1 Jan 2027 (3 of the model's texts changed since)<!--/-->: six batches of 34 in the order off, on, on, off, off, on |
 | Prediction | on the [experiment page](../experiments/catch-answers.toml), written before the run |
 
 | | Check off | Check on | Gap, points (95%) |
@@ -285,7 +285,7 @@ To run it again: `make up`, then `make experiment CONFIG=experiments/catch-answe
 |---|---|
 | Customer, model, server | as above |
 | Code | commit <!--receipt-alone: commit-->e43a8e5<!--/-->, no uncommitted changes |
-| Sample | two `make experiment` jobs, <!--receipt-alone: day-->25 Dec 2026<!--/-->, each with three batches of 10 a side, interleaved |
+| Sample | two `make experiment` jobs, <!--receipt-alone: day-->25 Dec 2026 (3 of the model's texts changed since)<!--/-->, each with three batches of 10 a side, interleaved |
 
 | Job | Control | With the receipt | Gap, points (95%) | Verdict |
 |---|---|---|---|---|
