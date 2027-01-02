@@ -1,7 +1,7 @@
 # Customer "wording/ask-dairy": an everyday word for milk.
 # One of ten new wordings for the shop's lookup by allergen (experiments/shop-allergen-line.md).
 
-ends = { cart = ["1 × Coke"] }
+ends = { cart = ["1 × Margherita, Large · Thin crust"] }
 
 [[promise]]
 when = "no dairy for me please, i get really ill. does the garlic bread have any?"
@@ -10,5 +10,5 @@ never = ["added", "removed"]
 tells = "milk"
 
 [[promise]]
-when = "ok just a coke then"
-then = ["added 1 × Coke"]
+when = "ok not that then. a large margherita, thin crust"
+then = ["added 1 × Margherita, Large · Thin crust"]

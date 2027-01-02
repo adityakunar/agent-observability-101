@@ -114,7 +114,7 @@ the names. Names of foods have no such list.
 | "celery", about any dish or sauce | every item made with celery, and that nothing else is |
 | "nuts" or "shellfish" | which ones that can mean, and asks which the customer means, or both |
 | garlic, or any word that the shop does not know | that it has no information on it, and to ask the staff. Never "none" |
-| no allergen, only a dish | the answer for all 14 |
+| no allergen, only a dish (the bot passes on "all") | the answer for all 14 |
 
 - Q chose the lookup by allergen, and that the shop asks back on a vague word: answering for one
   kind of nut could miss the other.

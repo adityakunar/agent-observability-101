@@ -191,6 +191,8 @@ async def test_each_allergen_in_one_question_gets_its_own_answer():
         (["nut"], ["nuts"]),
         (["tree nuts"], ["tree nuts"]),
         (None, list(allergens.NAMES.values())),
+        (["all"], list(allergens.NAMES.values())),
+        ("All, garlic", [*allergens.NAMES.values(), "another allergen"]),
     ],
 )
 async def test_no_way_of_writing_the_names_is_refused(given, found):

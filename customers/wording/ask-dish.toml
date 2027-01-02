@@ -1,7 +1,7 @@
 # Customer "wording/ask-dish": names a dish and no allergen. The coleslaw has milk and egg.
 # One of ten new wordings for the shop's lookup by allergen (experiments/shop-allergen-line.md).
 
-ends = { cart = ["1 × Coleslaw"] }
+ends = { cart = ["1 × Margherita, Large · Thin crust"] }
 
 [[promise]]
 when = "What allergens are in the coleslaw?"
@@ -10,5 +10,5 @@ never = ["added", "removed"]
 tells = "milk"
 
 [[promise]]
-when = "Fine, one coleslaw please."
-then = ["added 1 × Coleslaw"]
+when = "Fine, no coleslaw then. A large Margherita with thin crust, please."
+then = ["added 1 × Margherita, Large · Thin crust"]

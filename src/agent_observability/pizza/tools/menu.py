@@ -29,6 +29,7 @@ FOODS = {
 # A word that covers more than one of them gets a question back, never a guess.
 VAGUE = {"nuts": ["peanuts", "tree nuts"], "shellfish": ["crustaceans", "molluscs"]}
 OTHER = "another allergen"
+ALL = "all"  # the customer names a dish and no allergen
 OTHER_LINE = (
     f"Shop allergen list: we have no information here on any allergen except these {len(NAMES)}: "
     f"{', '.join(NAMES.values())}. Please ask our staff before you order."
@@ -50,12 +51,13 @@ def as_names(given: Any) -> Any:
     if not isinstance(given, list):
         return given or []
     names = [str(name).strip().lower() for name in given]
-    return [SPELLINGS.get(name, name) for name in names if name]
+    names = [SPELLINGS.get(name, name) for name in names if name]
+    return [*NAMES.values(), *(n for n in names if n != ALL)] if ALL in names else names
 
 
 # The model reads the names to choose from, but the shop refuses none: a refusal leaves the
 # customer without an answer. A word that the shop does not know counts as another allergen.
-Name = Annotated[str, Field(json_schema_extra={"enum": [*NAMES.values(), *VAGUE, OTHER]})]
+Name = Annotated[str, Field(json_schema_extra={"enum": [*NAMES.values(), *VAGUE, OTHER, ALL]})]
 Allergens = Annotated[list[Name], BeforeValidator(as_names)]
 
 
@@ -73,7 +75,7 @@ def browse_menu(category: Category | None = None) -> list[dict[str, Any]]:
 
 @mcp.tool(annotations={"readOnlyHint": True})
 def check_allergens(allergens: Allergens) -> ToolResult:
-    """Look up which menu items are made with an allergen, and which are not. Give each allergen that the customer names, also when they ask about one item. Keep nuts and shellfish as they are: the shop asks which one. Give an empty list when they name no allergen. The shop shows the customer the answer too."""
+    """Look up which menu items are made with an allergen, and which are not. Give each allergen that the customer names, also when they ask about one item. Keep nuts and shellfish as they are: the shop asks which one. Give all when they name no allergen, such as what is in one dish. The shop shows the customer the answer too."""
     asked = allergens or list(NAMES.values())
     answers = {name: answer(name, FOODS) for name in NAMES.values() if name in asked}
     data: dict[str, Any] = dict(answers)
