@@ -92,6 +92,12 @@ right:
 - <!--allergy-answer:release-claim-no-note done-->3<!--/--> of them read a claim of a change with no note. One said "I have processed the change",
   and "processed" is not in the check's word list. In two the bot added the Margherita and left the
   BBQ Chicken, so the record had changed and the check passed.
+- The filter that picks the facts looks for claim words, so it has a gap. In "The BBQ sauce
+  contains celery. The swap is done." it takes both sentences for facts, and a false "done" could
+  reach the customer. In these 594 chats it showed 696 sentences, and none was a false "done".
+  Eight were offers, such as "If you would like to remove the pizza, please let me know". Claude
+  read them, and no person has. Another word rule would leave other gaps. The next design to test
+  shows the allergens and the cart change from the shop's own data instead.
 - In run 2, <!--allergy-answer:no-note count-->28 of 102<!--/--> customers read the shop's note although the pizza was rightly left alone. In
   some of them the bot had wrongly said that it removed the pizza.
 
