@@ -42,11 +42,19 @@ whether to add them or how many.
 *Figure 4. The same request, seven ways. Only the wordings with "add" got the
 garlic bread.*
 
-**With a customer who answers.** Our script does not reply to that question. On
+**Why it asked.** The customer had already said what they wanted. Part of the cause is
+our own prompt, which says: "Never add a side or drink until the customer chooses it and
+agrees to it." On <!--agrees-line: day-->24 Dec 2026<!--/--> we took that line out. The four wordings without "add" then got both
+items in <!--agrees-line:addon.whole.after count-->12 of 24<!--/--> chats, against <!--agrees-line:addon.whole.before count-->0 of 24<!--/--> with the line: <!--agrees-line:addon.whole gap-->+50<!--/--> points (<!--agrees-line:addon.whole range-->+27 to +69<!--/-->), with the order lock
+on. "garlic bread and coke too pls" stayed at 0 of 6, so the line is not the whole cause.
+We have not tested what the line protects against, a side that nobody agreed to, so it
+is still in the prompt ([conditions](../resources/conditions.md#chapter-5-why-the-bot-did-not-act)).
+
+**A second test, with a customer who answers.** On
 <!--answers: day-->30 Dec 2026<!--/--> we played the add-ons again with a customer who does, at most twice. The cart
 was right at the end in <!--answers:addon.ended.before count-->39 of 40<!--/--> chats without "add" and <!--answers:addon.ended.after count-->19 of 20<!--/--> with it. With no
-extra message it was right in <!--answers:addon.whole.before count-->4 of 40<!--/--> and <!--answers:addon.whole.after count-->17 of 20<!--/-->. So the wording costs the
-customer a message, not the order. This customer stops answering once the cart is
+extra message it was right in <!--answers:addon.whole.before count-->4 of 40<!--/--> and <!--answers:addon.whole.after count-->17 of 20<!--/-->. A patient customer gets the
+order, after an extra message about something they already said. This customer stops answering once the cart is
 right, which a real one cannot see ([conditions](../resources/conditions.md#chapter-5-the-customer-who-answers)).
 
 **What the customer saw.** Word for word from the records, chat 1 of the first
@@ -61,8 +69,7 @@ run of each wording:
 
 **Real-world impact.** A team with one sentence for each promise sees 6 of 6
 and ships. Customers who type "garlic bread too" got a question back in all 6 of
-our chats, and a count that says "failed" does not tell the team that one more
-message would do. The team never learns that the bot asks first,
+our chats, about something they had just said. The team never learns that the bot asks first,
 because the test passed. No rule of thumb would have warned them:
 the wording that let a first order down was a polite, complete sentence. What a
 team would ship: several wordings for each promise, taken from real chat logs
@@ -102,7 +109,8 @@ design, with its cut-offs, was written before the run.
 - We wrote every sentence, from four patterns and seven add-on lines. Real
   chat logs would vary more.
 - Six chats a wording show a large difference, not a small one.
-- "Add" is a pattern across seven sentences on one model, not a cause.
+- "Add" is a pattern across seven sentences on one model. Our prompt line explains
+  part of it.
 - Earlier runs the same day: the plain BBQ sentence was done in 4 of 12
   chats, between our cut-offs for fails and works. With the order lock on,
   each of the seven add-on wordings landed on the same side as here.

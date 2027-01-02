@@ -6,10 +6,10 @@ can point the wrong way. These cards are five changes we tested on the pizza sho
 of this repository, with what we got wrong on the way.
 [Chapter 5](../chapter-5.md) tells them in short, after seven rules of a fair test.
 
-The customers on these cards follow a script and never answer the bot, so a card
-counts what gets done without an extra message. Cards 1, 3 and 4 also say what
-happened when the customer could answer
-([rule 7](../chapter-5.md#rule-7-clear-the-test-before-you-blame-the-bot)).
+The customers on these cards say what they want in full and never answer the bot, so
+a card counts how often the bot acts on a full request. Cards 1, 3 and 4 also give a
+second test, where the customer answers
+([rule 7](../chapter-5.md#rule-7-state-the-terms-of-a-test-before-you-read-its-score)).
 
 Each card opens with its lesson in bold, then the test in plain words, the
 situation, the challenge, what we tested and the finding with its figure. Where

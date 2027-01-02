@@ -31,11 +31,13 @@ first wrong step was a false claim: <!--catch:allergen.2.false-claim.before done
 and in <!--catch:allergen.2.after done-->81<!--/--> with it on. A false claim came first in <!--catch:allergen.2.false-claim.before done-->37<!--/--> chats with the
 check off and in <!--catch:allergen.2.false-claim.after done-->20<!--/--> with it on.*
 
-**What this count leaves out.** This customer never answers the bot. On <!--catch-answers: day-->1 Jan 2027<!--/-->
-we ran both sides again with a customer who does. The right pizza was in the cart
-at the end of <!--catch-answers:allergen.ended.before count-->100 of 102<!--/--> chats with the check off and <!--catch-answers:allergen.ended.after count-->100 of 102<!--/--> with it on. So the check did
-not save more orders there. It saved messages (swap done at once: <!--catch-answers:allergen.2.before done-->65<!--/--> against <!--catch-answers:allergen.2.after done-->88<!--/-->)
-and false claims read with no note (<!--catch-answers:allergen.unseen.before done-->33<!--/--> against <!--catch-answers:allergen.unseen.after done-->0<!--/-->).
+**The terms.** The customer gives the full request once and never answers the bot. So
+the count says how often the bot acts on it. On <!--catch-answers: day-->1 Jan 2027<!--/--> we ran a second test, with a
+customer who does answer. The right pizza was in the cart at the end of
+<!--catch-answers:allergen.ended.before count-->100 of 102<!--/--> chats with the check off and <!--catch-answers:allergen.ended.after count-->100 of 102<!--/--> with it on. That does not make the check
+useless: without it, more customers had to write again (swap done at once: <!--catch-answers:allergen.2.before done-->65<!--/--> against <!--catch-answers:allergen.2.after done-->88<!--/-->)
+and more read a false claim with no note (<!--catch-answers:allergen.unseen.before done-->33<!--/--> against <!--catch-answers:allergen.unseen.after done-->0<!--/-->). It does mean that the
+check did not win more orders there.
 [Chapter 4](../chapter-4.md#what-the-first-count-could-not-tell-us) has the table.
 
 **Why the swap was missed.** A tool either changes the record, such as

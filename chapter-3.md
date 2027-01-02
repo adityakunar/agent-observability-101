@@ -27,12 +27,12 @@ Three messages later the customer says "Yes, that's all correct. Place the
 order." The agent places it: one Pepperoni, €16.98 with delivery. The customer
 asked for three items and gets one.
 
-Look again at that chat, because our test has a share in it. The assistant asked
-a question, and our scripted customer never answers one. It went on to its next
-line and then said "that's all correct". So this chapter counts what gets done
-**when nobody answers the bot**. That is not the same as the orders a real
-customer ends up with. We saw this only later; each result below now says what it
-means for the count.
+Two things went wrong in that chat. The assistant had everything it needed, and asked
+instead of acting. That is the fault this chapter counts. Then our scripted customer
+went on to its next line, as it always does, and said "that's all correct". A real
+customer might have answered the question. So the terms here are: the customer says
+each wish in full, once, and never answers the bot. What happens when they do answer
+is [another test](chapter-5.md#rule-7-state-the-terms-of-a-test-before-you-read-its-score).
 
 That chat ran at temperature 1.0, the value our model server picks when the
 request leaves it out. Is this one chat in fifty, or one in three? And when you
@@ -113,7 +113,7 @@ A **missed step** is a promise that could be kept and was not. It doesn't always
 page also names its `ends`: what the record must hold after the last message. `make measure`
 prints both counts. The end says whether we failed the customer, the steps say where it went
 wrong. A chat that stops on a question from the bot needs reading: the script does not answer
-([Chapter 5, rule 7](chapter-5.md#rule-7-clear-the-test-before-you-blame-the-bot)).
+([Chapter 5, rule 7](chapter-5.md#rule-7-state-the-terms-of-a-test-before-you-read-its-score)).
 
 A rate has a top and a bottom. The top is the turns whose promise held. The
 bottom needs a decision, written as `given`: what the record must hold when the
@@ -231,18 +231,20 @@ of <!--temperature:order.all.after of-->146<!--/-->. None of the <!--temperature
 bread and the Coke, all <!--temperature:order.2.before missed-->17<!--/--> misses read the menu and then turned back to the
 customer instead of adding.
 
-**What this does to real orders is another question.** Most of those misses were
-questions, like the one that opens this chapter. On <!--answers: day-->30 Dec 2026<!--/--> we ran
-both temperatures again with a customer who answers, at most twice for each request:
+**What a patient customer gets is another question.** Most of those misses asked for
+something the customer had already said, like the question that opens this chapter.
+On <!--answers: day-->30 Dec 2026<!--/--> we ran both temperatures again with a customer who answers, at most
+twice for each request:
 
 | <!--answers:order.ended.before of-->30<!--/--> chats a side | Temperature 1.0 | Temperature 0.2 | Gap, points (95%) |
 |---|---|---|---|
 | Right order placed at the end | <!--answers:order.ended.before done-->29<!--/--> | <!--answers:order.ended.after done-->30<!--/--> | <!--answers:order.ended gap-->+3<!--/--> (<!--answers:order.ended range-->-8 to +17<!--/-->), <!--answers:order.ended verdict-->can't tell<!--/--> |
 | Right order with no extra message | <!--answers:order.whole.before done-->4<!--/--> | <!--answers:order.whole.after done-->30<!--/--> | <!--answers:order.whole gap-->+87<!--/--> (<!--answers:order.whole range-->+67 to +95<!--/-->), <!--answers:order.whole verdict-->better<!--/--> |
 
-So the temperature was to blame for the extra questions, a median of two an
-order. We can't say that it lost orders. This customer is a generous one: they
-stop answering once the record is right, and they never give up
+At 1.0 the customer had to do extra work, a median of two messages an order, to get
+what they had asked for. We can't say that the temperature lost this patient
+customer's orders. Other customers would give up sooner: this one
+stops answering once the record is right, and never leaves
 ([conditions](resources/conditions.md#chapter-5-the-customer-who-answers)).
 
 A value that you leave out is still a value. Someone else chose it, and you
@@ -265,8 +267,8 @@ EUR." That is the total with the medium.
 With one tool that changes the line in place, the model resized in 30 of 30
 chats that same morning. On today's code, in runs with the checks on, it called
 `change_pizza` in its first step in <!--consent:change.2.before count-->26 of 26<!--/--> resizes. A small model that fails
-a two-step edit may manage a one-step edit. Here our silent customer
-explains only part of the misses. We played the old tools again, on a slightly
+a two-step edit may manage a one-step edit. An extra message
+is no cure for this one. We played the old tools again, on a slightly
 shorter prompt, with a "Yes, please." after the reply: the cart was right in 11 of 30
 chats, and 9 held both pizzas
 ([conditions](resources/conditions.md#chapter-5-the-customer-who-answers)). The tool is in
@@ -302,9 +304,9 @@ chats, <!--catch:allergen.2.before rate-->59% (49% to 68%)<!--/-->, and all <!--
 November's first run, 18 of the 19 missed replies said the swap was done.
 
 With a customer who answers, today's code ended with the right pizza in
-<!--catch-answers:allergen.ended.before count-->100 of 102<!--/--> chats, still with the checks off (<!--catch-answers: day-->1 Jan 2027<!--/-->). So the bars
-show who got the swap without having to write again. They do not show who was left
-with the celery.
+<!--catch-answers:allergen.ended.before count-->100 of 102<!--/--> chats, still with the checks off (<!--catch-answers: day-->1 Jan 2027<!--/-->). That does
+not clear the agent: the bars show how often it acted on a full request, and in the
+other chats the customer had to write again or read a "done" that was false.
 
 When no lever moves the count, look at what checks the agent's words. That is
 [Chapter 4](chapter-4.md).
@@ -314,9 +316,9 @@ When no lever moves the count, look at what checks the agent's words. That is
 **It sees one script for each customer.** Real customers are less tidy;
 [Chapter 5](chapter-5.md) tests one wish in several wordings.
 
-**Its customer never answers.** A question from the bot counts as a miss, whether
-it was one question too many or a lost order. `make measure ANSWERS=2` lets the
-customer answer.
+**Its customer never answers.** That is right for asking whether the bot acts on a
+full request. It can't say how the chat would have ended. `make measure ANSWERS=2`
+lets the customer answer, and is a second test, not a better one.
 
 **It knows done, not good.** The events are only as good as the promises you
 write.
@@ -340,8 +342,8 @@ points, and it still reads "can't tell": its interval runs from -1 to +44.
   version and commit. Set the temperature in code or a committed profile.
 - Keep the raw record of each turn. A new rule can then count old runs again,
   with no new chats.
-- Before you blame a lever, read the misses. If the bot stopped on a question, let
-  the test customer answer it and count again.
+- Before you blame a lever, read the misses. If the bot asked a question, check
+  whether it already had the answer, and whether your own prompt told it to ask.
 - To find the cause of a miss, change one lever at a time, with both sides in
   one job when you can.
 - If an edit needs several write calls, try one tool that does it in one call.

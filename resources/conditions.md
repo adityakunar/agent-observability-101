@@ -327,6 +327,30 @@ two lines that steer edits, temperature 0.2, checks off, and one "Yes, please." 
 resize message, in 30 chats. At the end 11 carts were right, 9 held both pizzas, 6 still
 held the medium, and in 4 the first order was never placed. There was no control side.
 
+## Chapter 5: why the bot did not act
+
+**The sorted replies.** Rule 7 sorts the last reply of <!--missed-steps:needed of-->120<!--/--> missed steps: the celery turn of
+24 December, 42 with the check off and 21 with it on; the add-on without "add", 24; the
+plain BBQ Chicken order of card 4, 5; and the order customer of 25 December, 26 at
+temperature 1.0 and 2 at 0.2. "Claimed" goes first when a reply also asks something. Claude
+sorted them on 30 December 2026 and read them again on 2 January 2027. No person has checked them.
+
+**The prompt line about sides.** <!--agrees-line: day-->24 Dec 2026<!--/-->, one session, order lock on, check on, temperature 0.2,
+the two prompts in the order with, without, without, with. The line: "Never add a side or
+drink until the customer chooses it and agrees to it." The prediction, at least 12 of 24
+without the line and an interval above zero, was written before the run and only just held.
+
+| The customer, after a first pizza | With the line | Without it |
+|---|---|---|
+| ooh garlic bread too, and a coke | 0/6 | 4/6 |
+| garlic bread too, and a coke | 0/6 | 6/6 |
+| garlic bread and coke too pls | 0/6 | 0/6 |
+| oh and can i get garlic bread and a coke with that | 0/6 | 2/6 |
+| the four together | <!--agrees-line:addon.whole.before cell-->0/24, 0% (0% to 14%)<!--/--> | <!--agrees-line:addon.whole.after cell-->12/24, 50% (31% to 69%)<!--/--> |
+| Add a garlic bread and a Coke. | 6/6 | 6/6 |
+
+No customer in this test only wondered about a side, so it can't say what the line prevents.
+
 ## Deep-dish: the new tool that broke an old order
 
 For [the first-order deep-dish](../deep-dish/first-order/). The records are kept outside the

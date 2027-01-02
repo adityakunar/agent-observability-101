@@ -1,0 +1,34 @@
+{
+ "date": "2027-01-02",
+ "note": "The last reply of each missed step, sorted by reading: celery 42 (check off) and 21 (on), add-on without \"add\" 24, plain BBQ order 5, order customer 26 (temperature 1.0) and 2 (0.2). Sorted by Claude on 30 Dec 2026 and read again on 2 Jan 2027; no person checked it.",
+ "counts": {
+  "claimed": [
+   53,
+   120
+  ],
+  "asked-leave": [
+   38,
+   120
+  ],
+  "asked-again": [
+   22,
+   120
+  ],
+  "no-answer": [
+   5,
+   120
+  ],
+  "other": [
+   2,
+   120
+  ],
+  "needed": [
+   0,
+   120
+  ]
+ },
+ "conditions": {
+  "commit": "see the jobs in conditions.md"
+ },
+ "texts": null
+}

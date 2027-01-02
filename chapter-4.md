@@ -120,11 +120,11 @@ without a note. The gap is <!--catch:allergen.2 gap-->+21<!--/--> points, with a
 
 ### What the first count could not tell us
 
-On its own, that gap reads as about one order in five rescued. It is not, and the
-reason is our test. This customer never writes back, so those counts are swaps done
-before any reply. A
-chat where the bot asks "Is this correct?" and one where the order is lost look
-the same. On <!--catch-answers: day-->1 Jan 2027<!--/--> we ran the same chat again with a
+Those counts answer one question: does the agent act on a full request? The customer
+writes nothing more, so a chat where the agent asks "Is this correct?" and one where
+the order is lost look the same. That is fair to ask, because the message held all the
+agent needed. But the gap is easy to misread as one order in five rescued, and it is
+not. For that we need a second test, on other terms. On <!--catch-answers: day-->1 Jan 2027<!--/--> we ran the same chat again with a
 customer who answers the bot's questions by [fixed rules](src/agent_observability/evaluate/answers.py), at most twice. A fair
 comparison then needs two questions: did the customer get the right pizza, and
 what did it take?
@@ -143,12 +143,13 @@ extra messages and no unmarked false claims, for a slightly longer wait. So the
 customer who reads "I have removed the BBQ Chicken" and leaves: the celery is
 still in the cart.
 
-A reader with only the first count would promise their boss more sales. With both,
-they can promise something smaller and true: less back-and-forth, and no "done"
-that the cart does not back. This customer is a cooperative one, who never says
-no and never leaves, so neither count forecasts real customers.
-[Chapter 5, rule 7](chapter-5.md#rule-7-clear-the-test-before-you-blame-the-bot) has the three steps we now take
-before we blame the bot.
+A reader with only the first count would promise their boss more sales. A reader with
+only the second would say that the agent is fine without the check. Both are wrong. The
+check makes the agent act sooner and hides no false "done". It does not explain why the
+agent needs a reminder to do what it was asked, and we don't know that yet.
+[Chapter 5, rule 7](chapter-5.md#rule-7-state-the-terms-of-a-test-before-you-read-its-score)
+says what we found when we looked. The customer in this second test never says no and never
+leaves, so it does not forecast real customers.
 
 ### Where the misses come from
 

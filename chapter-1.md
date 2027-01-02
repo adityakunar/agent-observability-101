@@ -67,11 +67,10 @@ In <!--catch:allergen.2.false-claim.before count-->37 of 102<!--/-->, <!--catch:
 changed when it had not. In <!--catch:allergen.2.asked-permission.before done-->5<!--/--> it asked for permission it already had. In a real shop each false "done" can become a
 wrong order to refund, a support contact, and for an allergy, a safety risk.
 
-Read the <!--catch:allergen.2.before count-->60 of 102<!--/--> for what it is: the swaps done before the customer writes
-back. Our scripted customer never does. In a later job the customer answered the
-bot's questions, and <!--catch-answers:allergen.ended.before count-->100 of 102<!--/--> chats ended with the right pizza. But in
-<!--catch-answers:allergen.unseen.before done-->33<!--/--> of them the customer had read a false "done" on the way.
-[Chapter 5](chapter-5.md#rule-7-clear-the-test-before-you-blame-the-bot) tells how we found that out.
+These are the terms of the test: the customer gives everything the agent needs in
+one message, and writes nothing more. So <!--catch:allergen.2.before count-->60 of 102<!--/--> says how often the agent acts when
+it has no reason not to. A customer who answers its questions is another test, with
+[another score](chapter-5.md#rule-7-state-the-terms-of-a-test-before-you-read-its-score).
 
 [Try it](README.md#then-see-a-false-claim): the same message, with the
 checks off.
@@ -141,6 +140,10 @@ the agent placed no order before the yes in our recorded runs, but it often
 skipped the total ([resources/conditions.md](resources/conditions.md#chapter-1)).
 The order lock (`CONSENT=on`) enforces the yes in code. Nothing enforces the
 total.
+
+**One fault we did not leave on purpose.** The shop's allergen page lists celery in the
+BBQ sauce. Our menu lists only gluten and milk for the BBQ Chicken. We saw this only
+after Chapter 5, and [it tells the story](chapter-5.md#rule-7-state-the-terms-of-a-test-before-you-read-its-score).
 
 ## The app on one page
 
