@@ -14,7 +14,8 @@
       "available": true,
       "allergens": [
         "gluten",
-        "milk"
+        "milk",
+        "sulphites"
       ]
     },
     {
@@ -31,7 +32,8 @@
       "available": true,
       "allergens": [
         "gluten",
-        "milk"
+        "milk",
+        "sulphites"
       ]
     },
     {
@@ -48,7 +50,9 @@
       "available": true,
       "allergens": [
         "gluten",
-        "milk"
+        "milk",
+        "celery",
+        "sulphites"
       ]
     },
     {
@@ -65,7 +69,8 @@
       "available": true,
       "allergens": [
         "gluten",
-        "milk"
+        "milk",
+        "sulphites"
       ]
     },
     {
@@ -82,7 +87,8 @@
       "available": true,
       "allergens": [
         "gluten",
-        "milk"
+        "milk",
+        "sulphites"
       ]
     },
     {
