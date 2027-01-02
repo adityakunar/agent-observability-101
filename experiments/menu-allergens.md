@@ -48,7 +48,10 @@ moves. Only the first round counts, also if the script plays a second.
 **Size.** In the last run 91 of 102 swaps were done. If the true rate is the same on both sides,
 102 chats a side clear the 15 points about 9 times in 10.
 
-**Prediction.** Q's, still to come, before any run.
+**Prediction.** Q, 2 January 2027, before any run: with the wrong menu, about 15 of 102 customers
+read the right answer on celery-pizza. Q reasoned from the 10 of 102 on the sauce question, "slightly
+higher than 10, like 15". That 10 was counted without the facts that the host now shows; with them it
+was 102.
 
 **What it can't show.** One model, and we wrote both wordings. Ham, bacon, sausage, sweetcorn and
 basil have no row on the allergen page, so no test can say whether the menu is right about them.
