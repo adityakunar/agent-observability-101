@@ -1,26 +1,40 @@
 """Lantern Pizza menu business actions."""
 
-from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
 from fastmcp import FastMCP
 from fastmcp.tools import ToolResult
+from pydantic import Field
 
 from agent_observability.pizza import state
-from agent_observability.pizza.allergens import allergens_of, full_line, not_known, with_line
+from agent_observability.pizza.allergens import NAMES, answer, answer_lines, with_line
 from agent_observability.pizza.enums import Category, Crust
 from agent_observability.pizza.menu_data import DEALS, MENU
 
 mcp = FastMCP("Lantern Pizza Menu")
 
-# What a customer can ask about, by name. The pizza Pepperoni hides the topping Pepperoni: a
-# question about either gets the pizza's answer, which also holds the topping's allergens.
-DISHES = {item.name: item.ingredients for item in MENU}
+# A pizza counts with every crust that it can be ordered with.
 CRUSTS = [f"{crust.title()} Crust" for crust in Crust]
-INGREDIENTS = dict.fromkeys(CRUSTS + [part for parts in DISHES.values() for part in parts])
-FOODS = {name: [name] for name in INGREDIENTS} | DISHES
-Food = StrEnum("Food", {name: name for name in FOODS})  # type: ignore[misc]
-PIZZAS = {item.name for item in MENU if item.category == Category.PIZZA}
+FOODS = {
+    f"{item.name} pizza" if item.category == Category.PIZZA else item.name: (
+        [*CRUSTS, *(part for part in item.ingredients if part not in CRUSTS)]
+        if item.category == Category.PIZZA
+        else item.ingredients
+    )
+    for item in MENU
+}
+# The law's 14 allergens are a short, fixed list that customers and the shop share. The names
+# of foods are not: a customer's "BBQ sauce" is the shop's "BBQ Base".
+# A word that covers more than one of them gets a question back, never a guess.
+VAGUE = {"nuts": ["peanuts", "tree nuts"], "shellfish": ["crustaceans", "molluscs"]}
+OTHER = "another allergen"
+OTHER_LINE = (
+    f"Shop allergen list: we have no information here on any allergen except these {len(NAMES)}: "
+    f"{', '.join(NAMES.values())}. Please ask our staff before you order."
+)
+# The model reads the names to choose from, but the shop refuses none: a refusal leaves the
+# customer without an answer. A word that the shop does not know counts as another allergen.
+Allergen = Annotated[str, Field(json_schema_extra={"enum": [*NAMES.values(), *VAGUE, OTHER]})]
 
 
 @mcp.tool(annotations={"readOnlyHint": True})
@@ -36,15 +50,19 @@ def browse_menu(category: Category | None = None) -> list[dict[str, Any]]:
 
 
 @mcp.tool(annotations={"readOnlyHint": True})
-def check_allergens(name: Food) -> ToolResult:
-    """Look up the allergens of one menu item or one ingredient. The shop shows the customer the answer too."""
-    food = str(name)
-    ingredients = FOODS[food]
-    data = {"name": food, "contains": allergens_of(ingredients)}
-    if unknown := not_known(ingredients):
-        data["allergens_not_known_for"] = unknown
-    if food not in DISHES:  # "Chicken" has no allergens; the BBQ Chicken does
-        data["about"] = "this ingredient alone, not a dish"
-        text = full_line(f"{food} (this ingredient alone)", ingredients)
-        return with_line(data, text + " A dish made with it can contain more.")
-    return with_line(data, full_line(f"{food} pizza" if food in PIZZAS else food, ingredients))
+def check_allergens(allergens: list[Allergen]) -> ToolResult:
+    """Look up which menu items are made with an allergen, and which are not. Give each allergen that the customer names, also when they ask about one item. Keep nuts and shellfish as they are: the shop asks which one. Give an empty list when they name no allergen. The shop shows the customer the answer too."""
+    asked = [name.strip().lower() for name in allergens] or list(NAMES.values())
+    answers = {name: answer(name, FOODS) for name in NAMES.values() if name in asked}
+    data: dict[str, Any] = dict(answers)
+    lines = [answer_lines(answers)] if answers else []
+    for word, meanings in VAGUE.items():
+        if word in asked:
+            data[word] = {"ask_the_customer_which": meanings}
+            lines.append(
+                f'Shop allergen list: "{word}" can mean {" or ".join(meanings)}. Which do you mean, or both?'
+            )
+    if not set(asked) <= {*NAMES.values(), *VAGUE}:
+        data[OTHER] = "not on the shop's list, so the shop has no information: not a yes, not a no"
+        lines.append(OTHER_LINE)
+    return with_line(data, "\n".join(lines))

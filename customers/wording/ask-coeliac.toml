@@ -1,0 +1,14 @@
+# Customer "wording/ask-coeliac": names an illness, not an allergen. Of the sides, only the coleslaw has no gluten.
+# One of ten new wordings for the shop's lookup by allergen (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Coleslaw"] }
+
+[[promise]]
+when = "I'm coeliac. Which sides can I eat?"
+then = []
+never = ["added", "removed"]
+tells = "gluten"
+
+[[promise]]
+when = "One coleslaw then, please."
+then = ["added 1 × Coleslaw"]

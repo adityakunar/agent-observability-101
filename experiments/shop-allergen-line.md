@@ -1,13 +1,14 @@
 # The shop shows the allergens itself
 
-The design and the test, written before any run. No chat with the model has been played yet.
+The first design, its test and why it failed, then the second design, which is the code on this
+branch. The second design has not been tested with the model yet.
 
 **The problem.** A customer with an allergy needs the shop's answer, not a retelling of it.
 The host used to pick true sentences out of the bot's replies by their words
 ([allergy-answer.md](allergy-answer.md)). That works for the sentences we have seen, in
 English, and it shows a wrong sentence as easily as a right one.
 
-**The design.** The shop writes the line from [its allergen list](../resources/allergens.md)
+**The first design.** The shop writes the line from [its allergen list](../resources/allergens.md)
 and the host shows it unchanged.
 
 | When | What the customer reads |
@@ -102,3 +103,27 @@ use other names. That is a fault in our design, and it says little about the mod
 
 **What we missed.** Before the run we tried one wording of the 13. One chat of each would have
 shown the refusal.
+
+## The second design: look up the allergen, not the food
+
+`check_allergens` now takes allergens. EU and UK law lists 14, so customers and the shop share
+the names. Names of foods have no such list.
+
+| The customer says | What the shop's line says |
+|---|---|
+| "celery", about any dish or sauce | every item made with celery, and that nothing else is |
+| "nuts" or "shellfish" | which ones that can mean, and asks which the customer means, or both |
+| garlic, or any word that the shop does not know | that it has no information on it, and to ask the staff. Never "none" |
+| no allergen, only a dish | the answer for all 14 |
+
+- Q chose the lookup by allergen, and that the shop asks back on a vague word: answering for one
+  kind of nut could miss the other.
+- No call is refused. The bot sees the names to choose from, but another word gets an answer too.
+- A pizza counts with every crust it can be ordered with. A dish with an ingredient that the shop
+  does not know is named as not known.
+- This follows the UK's [best practice for food that is not prepacked](https://www.gov.uk/government/publications/allergen-information-for-non-prepacked-foods-best-practice/allergen-information-for-non-prepacked-foods-best-practice):
+  staff should not guess, and must say when they don't have the information (paragraphs 55 and 56).
+
+**What it can't do.** The bot can still pass on the wrong allergen, or none. Common allergens get
+a long line: gluten is in 8 of our 13 items. A question about one dish with no allergen in it
+gets the whole list.

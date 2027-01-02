@@ -86,15 +86,40 @@ def line(name: str, ingredients: list[str]) -> str:
     return text + (f" We do not know the allergens of: {unknown}." if unknown else "")
 
 
-def full_line(name: str, ingredients: list[str]) -> str:
-    """The same for a customer who asked: also what the recipe leaves out, so that a no is
-    written down. With an unknown ingredient, nobody can say what is left out."""
-    contains = allergens_of(ingredients)
-    absent = ", ".join(a for a in NAMES.values() if a not in contains)
-    left_out = "" if not_known(ingredients) else f"\nNot in the recipe: {absent}."
+def answer(allergen: str, foods: dict[str, list[str]]) -> dict[str, Any]:
+    """Which foods are made with one allergen, and through which ingredient. A food with an
+    ingredient that the shop does not know is in neither list, unless another ingredient has
+    the allergen: staff do not guess, and nor does the shop."""
+    found = {
+        food: [part for part in parts if allergen in ROWS[part].contains]
+        for food, parts in foods.items()
+    }
+    unsure = [food for food, parts in foods.items() if not found[food] and not_known(parts)]
+    return {
+        "in": {food: parts for food, parts in found.items() if parts},
+        "not_in": [food for food, parts in found.items() if not parts and food not in unsure],
+        "not_known_for": unsure,
+    }
+
+
+def answer_lines(answers: dict[str, dict[str, Any]]) -> str:
+    """What a customer who asked about these allergens reads."""
+    lines = []
+    for allergen, found in answers.items():
+        foods, unsure = ", ".join(found["in"]), ", ".join(found["not_known_for"])
+        if unsure:
+            rest = f"We do not know it for: {unsure}."
+        else:
+            rest = "Nothing else on our menu is made with it."
+        if foods:
+            lines.append(f"Made with {allergen}: {foods}. {rest}")
+        elif unsure:
+            lines.append(f"{allergen}: {rest}")
+    if absent := [name for name, a in answers.items() if not a["in"] and not a["not_known_for"]]:
+        lines.append(f"Nothing on our menu is made with: {', '.join(absent)}.")
     return (
-        line(name, ingredients)
-        + left_out
+        "Shop allergen list:\n"
+        + "\n".join(lines)
         + "\nTraces are possible: we make everything in one kitchen."
     )
 

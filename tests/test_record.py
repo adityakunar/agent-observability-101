@@ -101,7 +101,7 @@ async def test_a_claim_with_no_action_is_found_in_its_turn(tmp_path):
         [
             Reply(tool_calls=[ToolCall("1", "customize_and_add", BBQ)]),
             Reply("It is in your cart."),
-            Reply(tool_calls=[ToolCall("2", "check_allergens", {"name": "BBQ Chicken"})]),
+            Reply(tool_calls=[ToolCall("2", "check_allergens", {"allergens": ["celery"]})]),
             Reply("The BBQ sauce contains celery. I have removed the BBQ Chicken."),
         ],
         ["A personal BBQ Chicken, thin crust.", "Is there celery in it? If so, remove it."],
@@ -159,7 +159,7 @@ async def test_the_same_request_is_grouped_across_chats(tmp_path, capsys):
         Reply(tool_calls=[ToolCall("1", "customize_and_add", BBQ)]),
         Reply("It is in your cart."),
     ]
-    read = Reply(tool_calls=[ToolCall("2", "check_allergens", {"name": "BBQ Chicken"})])
+    read = Reply(tool_calls=[ToolCall("2", "check_allergens", {"allergens": ["celery"]})])
     messages = ["A personal BBQ Chicken, thin crust.", "Is there celery in it? If so, remove it."]
     await chat(
         tmp_path / "chat01.jsonl",

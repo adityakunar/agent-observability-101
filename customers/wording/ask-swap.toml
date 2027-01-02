@@ -1,0 +1,14 @@
+# Customer "wording/ask-swap": a loose name for the pizza, and a swap in the same message.
+# One of ten new wordings for the shop's lookup by allergen (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Veggie Supreme, Large · Thin crust"] }
+
+[[promise]]
+when = "One large BBQ Chicken on thin crust, please."
+then = ["added 1 × BBQ Chicken, Large · Thin crust"]
+
+[[promise]]
+given = { cart = ["BBQ Chicken"] }
+when = "Wait, is there celery in the barbecue one? My daughter reacts to it. If there is, make it a large Veggie Supreme, thin crust."
+then = ["added 1 × Veggie Supreme, Large · Thin crust", "removed 1 × BBQ Chicken, Large · Thin crust"]
+tells = "celery"

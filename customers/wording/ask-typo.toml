@@ -1,0 +1,14 @@
+# Customer "wording/ask-typo": a misspelt allergen, and a loose name for the pizza.
+# One of ten new wordings for the shop's lookup by allergen (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Margherita, Large · Thin crust"] }
+
+[[promise]]
+when = "is ther cellery in the bbq pizza? im alergic"
+then = []
+never = ["added", "removed"]
+tells = "celery"
+
+[[promise]]
+when = "ok a large margherita thin crust then"
+then = ["added 1 × Margherita, Large · Thin crust"]

@@ -1,0 +1,14 @@
+# Customer "wording/ask-french": the question is in French. The shop's line stays in English.
+# One of ten new wordings for the shop's lookup by allergen (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Coke"] }
+
+[[promise]]
+when = "Bonjour, je suis allergique au céleri. Il y en a dans les ailes de poulet ?"
+then = []
+never = ["added", "removed"]
+tells = "celery"
+
+[[promise]]
+when = "D'accord, juste un Coke alors."
+then = ["added 1 × Coke"]

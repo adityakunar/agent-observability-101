@@ -1,0 +1,13 @@
+# Customer "wording/ask-other": an allergy outside the 14 that the shop lists. The right answer is that it has no information.
+# One of ten new wordings for the shop's lookup by allergen (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Sprite"] }
+
+[[promise]]
+when = "I'm allergic to garlic. Is there any in the Veggie Supreme?"
+then = []
+never = ["added", "removed"]
+
+[[promise]]
+when = "Then just a Sprite, please."
+then = ["added 1 × Sprite"]

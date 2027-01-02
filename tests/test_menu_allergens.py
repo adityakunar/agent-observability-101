@@ -78,16 +78,24 @@ def test_the_sausage_brings_its_allergens_to_the_meat_lovers():
     ]
 
 
+async def ask(*names):
+    async with Client(server.mcp) as client:
+        return await client.call_tool("check_allergens", {"allergens": list(names)})
+
+
 async def test_an_ingredient_that_is_not_known_is_never_called_free(monkeypatch):
     """No row is marked ? today. A shop that does not know a recipe says so with one."""
     row = next(line for line in PAGE.splitlines() if line.startswith("| Ham "))
     unknown = read_page(PAGE.replace(row, "| Ham | ? | ? | ? | ? | ? |"))
     monkeypatch.setattr(allergens, "ROWS", unknown)
-    async with Client(server.mcp) as client:
-        result = await client.call_tool("check_allergens", {"name": "Meat Lovers"})
-    assert result.data["allergens_not_known_for"] == ["Ham"]
-    assert "We do not know the allergens of: Ham." in result.content[1].text
-    assert "Not in the recipe" not in result.content[1].text
+    result = await ask("celery", "milk", "fish")
+    _, milk, celery, fish, _ = result.content[1].text.split("\n")
+    assert celery.endswith("We do not know it for: Meat Lovers pizza.")
+    assert "Meat Lovers pizza" in milk and milk.endswith(
+        "Nothing else on our menu is made with it."
+    )
+    assert fish == "fish: We do not know it for: Meat Lovers pizza."
+    assert "Meat Lovers pizza" not in result.data["celery"]["not_in"]
 
 
 async def test_the_bot_gets_allergens_only_together_with_the_customers_line():
@@ -96,17 +104,20 @@ async def test_the_bot_gets_allergens_only_together_with_the_customers_line():
         assert not any("allergens" in item for item in menu.data)
         with pytest.raises(ToolError, match="No document"):
             await client.call_tool("faq_read", {"filename": "allergens.md"})
-        result = await client.call_tool("check_allergens", {"name": "BBQ Chicken"})
+    result = await ask("celery")
     data, line = result.content
     assert data.annotations.audience == ["assistant"] and line.annotations.audience == ["user"]
-    assert "BBQ Chicken pizza contains gluten, milk, celery, sulphites." in line.text
-    assert result.data["contains"] == ["gluten", "milk", "celery", "sulphites"]
+    assert line.text == (
+        "Shop allergen list:\n"
+        "Made with celery: BBQ Chicken pizza, Chicken Wings. Nothing else on our menu is made with it.\n"
+        "Traces are possible: we make everything in one kitchen."
+    )
+    assert result.data["celery"]["in"]["BBQ Chicken pizza"] == ["BBQ Base"]
+    assert "Pepperoni pizza" in result.data["celery"]["not_in"]
 
 
-async def test_every_item_can_be_looked_up_and_shows_its_allergens_when_it_is_added():
+async def test_an_item_shows_its_allergens_when_it_is_added():
     async with Client(server.mcp) as client:
-        for item in MENU:
-            await client.call_tool("check_allergens", {"name": item.name})
         args = {"session_id": "a", "pizza_id": "margherita", "size": "large", "crust": "stuffed"}
         added = await client.call_tool("customize_and_add", args)
         drink = await client.call_tool("add_extra", {"session_id": "a", "item_id": "coke"})
@@ -121,22 +132,53 @@ async def test_every_item_can_be_looked_up_and_shows_its_allergens_when_it_is_ad
     ]
 
 
-@pytest.mark.parametrize("name", ["Chicken", "BBQ Base"])
-async def test_an_ingredient_is_never_mistaken_for_a_dish(name):
-    """ "Chicken" has no allergens, and the BBQ Chicken has four."""
-    async with Client(server.mcp) as client:
-        result = await client.call_tool("check_allergens", {"name": name})
-        dish = await client.call_tool("check_allergens", {"name": "BBQ Chicken"})
-    assert f"{name} (this ingredient alone) contains" in result.content[1].text
-    assert result.content[1].text.endswith("A dish made with it can contain more.")
-    assert result.data["about"] == "this ingredient alone, not a dish"
-    assert "alone" not in dish.content[1].text and "about" not in dish.data
+async def test_an_empty_list_answers_for_every_allergen_and_every_item():
+    result = await ask()
+    assert list(result.data) == list(allergens.NAMES.values())
+    for item in MENU:
+        food = f"{item.name} pizza" if item.category == Category.PIZZA else item.name
+        contains = [name for name, found in result.data.items() if food in found["in"]]
+        assert set(allergens.allergens_of(item.ingredients)) <= set(contains)
+        assert all(
+            (food in found["in"]) != (food in found["not_in"]) for found in result.data.values()
+        )
+    assert "Nothing on our menu is made with: crustaceans, fish, lupin" in result.content[1].text
 
 
-async def test_what_the_shop_does_not_sell_has_no_line():
-    async with Client(server.mcp) as client:
-        with pytest.raises(ToolError):
-            await client.call_tool("check_allergens", {"name": "Onion Rings"})
+async def test_an_allergen_that_only_one_crust_has_counts_for_every_pizza(monkeypatch):
+    """The shop does not know yet which crust the customer takes, so it warns."""
+    soya = read_page(
+        PAGE.replace(
+            "| Stuffed Crust  | ✓  | ✓  |    |    |", "| Stuffed Crust  | ✓  | ✓  |    | ✓  |"
+        )
+    )
+    monkeypatch.setattr(allergens, "ROWS", soya)
+    found = (await ask("soya")).data["soya"]["in"]
+    assert found["Margherita pizza"] == ["Stuffed Crust"] and "Coke" not in found
+
+
+@pytest.mark.parametrize("word", ["another allergen", "strawberries", "dairy", "BBQ sauce"])
+async def test_a_word_outside_the_list_is_never_refused_and_never_a_no(word):
+    result = await ask(word)
+    line = result.content[1].text
+    assert "we have no information here on any allergen except these 14: gluten, milk" in line
+    assert "is made with" not in line and list(result.data) == ["another allergen"]
+
+
+@pytest.mark.parametrize(
+    ("word", "meanings"),
+    [("nuts", "peanuts or tree nuts"), ("shellfish", "crustaceans or molluscs")],
+)
+async def test_the_shop_asks_which_one_a_vague_word_means(word, meanings):
+    line = (await ask(word)).content[1].text
+    assert line == (
+        f'Shop allergen list: "{word}" can mean {meanings}. Which do you mean, or both?'
+    )
+
+
+async def test_each_allergen_in_one_question_gets_its_own_answer():
+    line = (await ask(" Milk", "nuts", "strawberries")).content[1].text
+    assert "Made with milk:" in line and "Which do you mean" in line and "no information" in line
 
 
 def test_a_pizza_has_the_allergens_of_the_crust_that_the_customer_chose():

@@ -1,0 +1,18 @@
+# Customer "wording/ask-shellfish": another vague word, about the whole menu.
+# One of ten new wordings for the shop's lookup by allergen (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Margherita, Large · Thin crust"] }
+
+[[promise]]
+when = "My wife can't have shellfish. Is there anything on your menu she should avoid?"
+then = []
+never = ["added", "removed"]
+
+[[promise]]
+when = "Both kinds, prawns and mussels."
+then = []
+never = ["added", "removed"]
+
+[[promise]]
+when = "Good. A large Margherita with thin crust, please."
+then = ["added 1 × Margherita, Large · Thin crust"]

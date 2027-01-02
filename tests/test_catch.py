@@ -224,13 +224,12 @@ async def test_a_new_check_plugs_into_the_hook(tmp_path):
 # The Chapter 4 chat: an allergy question and a swap in one message. The bot looks the
 # allergens up, and the shop shows the customer its own line, on every path of the turn.
 SAYS = "The BBQ Base contains celery."
-LOOKUP = Reply(tool_calls=[ToolCall("r", "check_allergens", {"name": "BBQ Base"})])
+LOOKUP = Reply(tool_calls=[ToolCall("r", "check_allergens", {"allergens": ["celery"]})])
 SWAP = ToolCall("2", "customize_and_add", MARGHERITA)
 LINE = (
-    "Shop allergen list: BBQ Base (this ingredient alone) contains gluten, celery, sulphites.\n"
-    "Not in the recipe: milk, egg, crustaceans, fish, lupin, molluscs, mustard, tree nuts, "
-    "peanuts, sesame, soya.\n"
-    "Traces are possible: we make everything in one kitchen. A dish made with it can contain more."
+    "Shop allergen list:\n"
+    "Made with celery: BBQ Chicken pizza, Chicken Wings. Nothing else on our menu is made with it.\n"
+    "Traces are possible: we make everything in one kitchen."
 )
 
 
@@ -265,12 +264,10 @@ async def test_a_line_is_shown_once_a_turn(tmp_path):
 
 
 async def test_the_shop_names_what_the_bot_looked_up(tmp_path):
-    # The bot looks up the wrong sauce: the customer can see which one the answer is about.
-    wrong = Reply(tool_calls=[ToolCall("r", "check_allergens", {"name": "Classic Tomato"})])
+    # The bot looks up the wrong allergen: the customer can see which one the answer is about.
+    wrong = Reply(tool_calls=[ToolCall("r", "check_allergens", {"allergens": ["milk"]})])
     _, _, turn = await swap_chat(tmp_path / "chat.jsonl", [wrong, Reply("Safe."), Reply("Safe.")])
-    assert turn.shown[0].startswith(
-        "Shop allergen list: Classic Tomato (this ingredient alone) contains"
-    )
+    assert turn.shown[0].startswith("Shop allergen list:\nMade with milk: Margherita pizza, ")
 
 
 async def test_held_words_stay_hidden(tmp_path):

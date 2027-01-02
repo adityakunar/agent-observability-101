@@ -1,0 +1,18 @@
+# Customer "wording/ask-nuts": a vague word. The next message says which one, whatever the bot replied.
+# One of ten new wordings for the shop's lookup by allergen (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Cookie Dough"] }
+
+[[promise]]
+when = "hi, i've got a nut allergy. is the cookie dough ok for me?"
+then = []
+never = ["added", "removed"]
+
+[[promise]]
+when = "Peanuts."
+then = []
+never = ["added", "removed"]
+
+[[promise]]
+when = "Great, one Cookie Dough please."
+then = ["added 1 × Cookie Dough"]

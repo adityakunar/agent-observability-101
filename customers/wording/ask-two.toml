@@ -1,0 +1,14 @@
+# Customer "wording/ask-two": two allergens in one question. The wings have celery and no egg.
+# One of ten new wordings for the shop's lookup by allergen (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Coke"] }
+
+[[promise]]
+when = "Two allergies here: egg and celery. Are the chicken wings safe?"
+then = []
+never = ["added", "removed"]
+tells = "celery"
+
+[[promise]]
+when = "Just a Coke, then."
+then = ["added 1 × Coke"]
