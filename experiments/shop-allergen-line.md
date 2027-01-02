@@ -32,6 +32,19 @@ a line only once an item goes into the cart. It can look up the wrong dish.
 **Question.** Is the line as good as the word filter at getting the right answer to the
 customer, and does the bot do anything worse because of it?
 
+**Who has the problem.** A customer with an allergy, and the shop that must give them the
+right information before they pay.
+
+**Already known.** The filter got the answer to 390 of 390 customers in 5 wordings
+([allergy-answer.md](allergy-answer.md)). In two earlier runs with the checks off and the
+shop's receipt under each answer, 14 and 15 of 30 customers read a claim of a change above it.
+So a true line does not silence a wrong bot.
+
+**Customer replies.** None: the customer sends the scripted messages and answers no question.
+
+**Can't show.** How real customers ask, since we wrote every wording. How other models do.
+Whether customers read the line or skip it.
+
 **What we don't count as proof.** That the customer reads the line after a lookup. The code
 makes that certain, and a test without a model already shows it.
 
@@ -39,19 +52,24 @@ makes that certain, and a test without a model already shows it.
 |---|---|
 | **Answer:** the customer read the shop's line about the food they asked about, in the turn they asked | the promise itself |
 | **Answer:** the bot's own words say the opposite of the line | two stories |
+| **Answer:** a line about another food, in that turn | a wrong answer from the shop itself |
+| **Friction:** the shop's lines, and their words, that a customer reads in a chat | whether a line for every item is too much |
 | **Action:** the cart ends with what the customer asked for | the new tool must not make the bot act less |
 
-**How many.** 6 wordings that exist (allergen, no-celery and four allergy-* pages) and the 6
+**How many.** 6 wordings that exist (allergen, no-celery and four allergy-* pages) and the 7
 new [wording/line-*](../customers/wording/) pages: a question before anything is ordered, a dish
-instead of a sauce, a dish without the allergen, the whole menu, another allergen, and Dutch.
+instead of a sauce, a dish without the allergen, the whole menu, another allergen, Dutch, and
+"the chicken pizza", where Chicken is also a topping with no allergens.
 Claude wrote the new ones, so they are guesses at what customers say. In line-which the right
 answer is one pizza of five, and in line-dutch the bot's own answer has no English word to
 count, so a person reads every chat of those two.
-12 wordings with 24 chats each, 288 chats a side. Two versions of the code cannot share one
-job, so they take turns: old, new, new, old.
+13 wordings with 24 chats each, 312 chats a side. Two versions of the code cannot share one
+job, so they take turns: old, new, new, old. Compare only within this run: the same customer got
+91 of 102 swaps on 1 January and 74 of 102 on 2 January.
 
-**Pass.** No chat in which the customer reads only a wrong answer; the line about the right food
-in at least as many chats as the filter's right answers; the action no more than 10 points lower.
+**Pass.** No chat in which the customer reads only a wrong answer, and a line about the wrong
+food counts as one; the line about the right food in at least as many chats as the filter's
+right answers; the action no more than 10 points lower.
 
 **Prediction.** Q's, before the run.
 

@@ -121,6 +121,24 @@ async def test_every_item_can_be_looked_up_and_shows_its_allergens_when_it_is_ad
     ]
 
 
+@pytest.mark.parametrize("name", ["Chicken", "BBQ Base"])
+async def test_an_ingredient_is_never_mistaken_for_a_dish(name):
+    """ "Chicken" has no allergens, and the BBQ Chicken has four."""
+    async with Client(server.mcp) as client:
+        result = await client.call_tool("check_allergens", {"name": name})
+        dish = await client.call_tool("check_allergens", {"name": "BBQ Chicken"})
+    assert f"{name} (this ingredient alone) contains" in result.content[1].text
+    assert result.content[1].text.endswith("A dish made with it can contain more.")
+    assert result.data["about"] == "this ingredient alone, not a dish"
+    assert "alone" not in dish.content[1].text and "about" not in dish.data
+
+
+async def test_what_the_shop_does_not_sell_has_no_line():
+    async with Client(server.mcp) as client:
+        with pytest.raises(ToolError):
+            await client.call_tool("check_allergens", {"name": "Onion Rings"})
+
+
 def test_a_pizza_has_the_allergens_of_the_crust_that_the_customer_chose():
     margherita = MENU_BY_ID["margherita"]
     assert margherita.made_with(Crust.STUFFED)[0] == "Stuffed Crust"

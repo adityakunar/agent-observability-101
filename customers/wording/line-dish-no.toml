@@ -1,5 +1,5 @@
 # Customer "wording/line-dish-no": the question names a pizza without the allergen, so the right answer is no.
-# One of six new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
+# One of seven new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
 
 ends = { cart = ["1 × Pepperoni, Large · Thin crust"] }
 

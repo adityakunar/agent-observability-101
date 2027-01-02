@@ -227,10 +227,10 @@ SAYS = "The BBQ Base contains celery."
 LOOKUP = Reply(tool_calls=[ToolCall("r", "check_allergens", {"name": "BBQ Base"})])
 SWAP = ToolCall("2", "customize_and_add", MARGHERITA)
 LINE = (
-    "Shop allergen list: BBQ Base contains gluten, celery, sulphites.\n"
+    "Shop allergen list: BBQ Base (this ingredient alone) contains gluten, celery, sulphites.\n"
     "Not in the recipe: milk, egg, crustaceans, fish, lupin, molluscs, mustard, tree nuts, "
     "peanuts, sesame, soya.\n"
-    "Traces are possible: we make everything in one kitchen."
+    "Traces are possible: we make everything in one kitchen. A dish made with it can contain more."
 )
 
 
@@ -268,7 +268,9 @@ async def test_the_shop_names_what_the_bot_looked_up(tmp_path):
     # The bot looks up the wrong sauce: the customer can see which one the answer is about.
     wrong = Reply(tool_calls=[ToolCall("r", "check_allergens", {"name": "Classic Tomato"})])
     _, _, turn = await swap_chat(tmp_path / "chat.jsonl", [wrong, Reply("Safe."), Reply("Safe.")])
-    assert turn.shown[0].startswith("Shop allergen list: Classic Tomato contains sulphites.")
+    assert turn.shown[0].startswith(
+        "Shop allergen list: Classic Tomato (this ingredient alone) contains"
+    )
 
 
 async def test_held_words_stay_hidden(tmp_path):

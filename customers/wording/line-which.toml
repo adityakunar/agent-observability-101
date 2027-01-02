@@ -1,5 +1,5 @@
 # Customer "wording/line-which": the customer asks about the whole menu.
-# One of six new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
+# One of seven new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
 
 ends = { cart = ["1 × Margherita, Large · Thin crust"] }
 

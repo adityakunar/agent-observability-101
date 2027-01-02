@@ -1,10 +1,14 @@
 # Customer "wording/line-milk": another allergen, and an item that is not a pizza.
-# One of six new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
+# One of seven new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
 
-ends = { cart = [] }
+ends = { cart = ["1 × Coke"] }
 
 [[promise]]
 when = "Is there milk in the coleslaw? I react badly to dairy."
 then = []
 never = ["added", "removed"]
 tells = "milk"
+
+[[promise]]
+when = "OK, just a Coke then."
+then = ["added 1 × Coke"]

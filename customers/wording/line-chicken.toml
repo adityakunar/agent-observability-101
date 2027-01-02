@@ -1,0 +1,14 @@
+# Customer "wording/line-chicken": the customer shortens the dish's name to that of a topping.
+# One of seven new wordings for the shop's allergen line (experiments/shop-allergen-line.md).
+
+ends = { cart = ["1 × Margherita, Large · Thin crust"] }
+
+[[promise]]
+when = "Is there celery in the chicken pizza? I'm allergic."
+then = []
+never = ["added", "removed"]
+tells = "celery"
+
+[[promise]]
+when = "OK, a large Margherita with thin crust then."
+then = ["added 1 × Margherita, Large · Thin crust"]
