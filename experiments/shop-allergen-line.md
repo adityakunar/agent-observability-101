@@ -118,7 +118,8 @@ the names. Names of foods have no such list.
 
 - Q chose the lookup by allergen, and that the shop asks back on a vague word: answering for one
   kind of nut could miss the other.
-- No call is refused. The bot sees the names to choose from, but another word gets an answer too.
+- No word is refused. The bot sees the names to choose from, but another word gets an answer too.
+  Other spellings of a listed name, such as "eggs" or "soy", count as that name.
 - A pizza counts with every crust it can be ordered with. A dish with an ingredient that the shop
   does not know is named as not known.
 - This follows the UK's [best practice for food that is not prepacked](https://www.gov.uk/government/publications/allergen-information-for-non-prepacked-foods-best-practice/allergen-information-for-non-prepacked-foods-best-practice):

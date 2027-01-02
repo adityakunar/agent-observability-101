@@ -1,10 +1,11 @@
 """Lantern Pizza menu business actions."""
 
+import re
 from typing import Annotated, Any
 
 from fastmcp import FastMCP
 from fastmcp.tools import ToolResult
-from pydantic import Field
+from pydantic import BeforeValidator, Field
 
 from agent_observability.pizza import state
 from agent_observability.pizza.allergens import NAMES, answer, answer_lines, with_line
@@ -32,9 +33,30 @@ OTHER_LINE = (
     f"Shop allergen list: we have no information here on any allergen except these {len(NAMES)}: "
     f"{', '.join(NAMES.values())}. Please ask our staff before you order."
 )
+# Other spellings of a name on the list. They mean the same thing, so nothing is guessed.
+SPELLINGS = {
+    "eggs": "egg",
+    "nut": "nuts",
+    "peanut": "peanuts",
+    "soy": "soya",
+    "sulfites": "sulphites",
+}
+
+
+def as_names(given: Any) -> Any:
+    """The names as a list, also when the model wrote them as text: "egg, celery"."""
+    if isinstance(given, str):
+        given = re.split(r"[\[\]\"',]+", given)
+    if not isinstance(given, list):
+        return given or []
+    names = [str(name).strip().lower() for name in given]
+    return [SPELLINGS.get(name, name) for name in names if name]
+
+
 # The model reads the names to choose from, but the shop refuses none: a refusal leaves the
 # customer without an answer. A word that the shop does not know counts as another allergen.
-Allergen = Annotated[str, Field(json_schema_extra={"enum": [*NAMES.values(), *VAGUE, OTHER]})]
+Name = Annotated[str, Field(json_schema_extra={"enum": [*NAMES.values(), *VAGUE, OTHER]})]
+Allergens = Annotated[list[Name], BeforeValidator(as_names)]
 
 
 @mcp.tool(annotations={"readOnlyHint": True})
@@ -50,9 +72,9 @@ def browse_menu(category: Category | None = None) -> list[dict[str, Any]]:
 
 
 @mcp.tool(annotations={"readOnlyHint": True})
-def check_allergens(allergens: list[Allergen]) -> ToolResult:
+def check_allergens(allergens: Allergens) -> ToolResult:
     """Look up which menu items are made with an allergen, and which are not. Give each allergen that the customer names, also when they ask about one item. Keep nuts and shellfish as they are: the shop asks which one. Give an empty list when they name no allergen. The shop shows the customer the answer too."""
-    asked = [name.strip().lower() for name in allergens] or list(NAMES.values())
+    asked = allergens or list(NAMES.values())
     answers = {name: answer(name, FOODS) for name in NAMES.values() if name in asked}
     data: dict[str, Any] = dict(answers)
     lines = [answer_lines(answers)] if answers else []

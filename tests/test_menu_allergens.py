@@ -181,6 +181,24 @@ async def test_each_allergen_in_one_question_gets_its_own_answer():
     assert "Made with milk:" in line and "Which do you mean" in line and "no information" in line
 
 
+@pytest.mark.parametrize(
+    ("given", "found"),
+    [
+        ("celery", ["celery"]),
+        ("egg, celery", ["egg", "celery"]),
+        ('["celery"]', ["celery"]),
+        (["Eggs", "soy"], ["egg", "soya"]),
+        (["nut"], ["nuts"]),
+        (["tree nuts"], ["tree nuts"]),
+        (None, list(allergens.NAMES.values())),
+    ],
+)
+async def test_no_way_of_writing_the_names_is_refused(given, found):
+    async with Client(server.mcp) as client:
+        result = await client.call_tool("check_allergens", {"allergens": given})
+    assert list(result.data) == found
+
+
 def test_a_pizza_has_the_allergens_of_the_crust_that_the_customer_chose():
     margherita = MENU_BY_ID["margherita"]
     assert margherita.made_with(Crust.STUFFED)[0] == "Stuffed Crust"
